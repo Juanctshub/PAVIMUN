@@ -8,6 +8,15 @@ import { Link } from 'react-router-dom';
    Dystopian Ministry of Truth Aesthetic · Live News API
    ═══════════════════════════════════════════════════════════ */
 
+// Optional live-news key. Never commit the real value: set VITE_NEWS_API_KEY
+// in `.env.local` (ignored by git) or in the Vercel project settings.
+const NEWS_API_KEY = import.meta.env.VITE_NEWS_API_KEY as string | undefined;
+
+type NewsArticle = {
+  title: string;
+  source?: { name?: string };
+};
+
 const MesaPrensa = () => {
   useEffect(() => { window.scrollTo(0, 0); }, []);
 
@@ -33,12 +42,12 @@ const MesaPrensa = () => {
   const toggleMute = () => { if (audioRef.current) { audioRef.current.muted = !muted; setMuted(!muted); } };
 
   // NewsAPI Integration
-  const [articles, setArticles] = useState<any[]>([]);
-  const NEWS_API_KEY = '95c3fa4d082646649edd8049594c9655';
+  const [articles, setArticles] = useState<NewsArticle[]>([]);
 
   useEffect(() => {
     const fetchNews = async () => {
       try {
+        if (!NEWS_API_KEY) throw new Error('News API key not configured');
         const response = await fetch(`https://newsapi.org/v2/top-headlines?q=UN&apiKey=${NEWS_API_KEY}`);
         const data = await response.json();
         if (data.articles && data.articles.length > 0) {
@@ -46,7 +55,7 @@ const MesaPrensa = () => {
         } else {
           throw new Error('No articles');
         }
-      } catch (err) {
+      } catch {
         setArticles([
           { title: "SISTEMA DE VERDAD ACTUALIZADO: PROTOCOLO DE DESINFORMACIÓN NIVEL 5 ACTIVADO.", source: { name: "MINISTRY" } },
           { title: "PAVIMUN 2026: NUEVA DIMENSIÓN DE PERIODISMO DIPLOMÁTICO.", source: { name: "CENTRAL" } },
