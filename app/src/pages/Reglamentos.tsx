@@ -60,7 +60,7 @@ const Reglamentos = () => {
           </div>
           <div className="hidden md:block">
             <div className="flex items-center gap-2 px-4 py-2 bg-amber-50 rounded-full border border-amber-100 text-amber-700 text-sm font-semibold">
-              <span>📅 Disponible desde el 9 de Marzo</span>
+              <span>📅 Disponible desde el 9 de Marzo de 2026</span>
             </div>
           </div>
         </div>
@@ -105,7 +105,7 @@ const Reglamentos = () => {
         {/* Mobile Date Note */}
         <div className="mt-12 text-center md:hidden animate-fade-in-up">
           <span className="inline-block px-4 py-2 bg-amber-50 rounded-full border border-amber-100 text-amber-700 text-sm font-semibold">
-            📅 Disponible desde el 9 de Marzo
+            📅 Disponible desde el 9 de Marzo de 2026
           </span>
         </div>
       </div>

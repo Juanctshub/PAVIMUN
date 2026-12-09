@@ -144,7 +144,7 @@ const Home = () => {
                   <div className="flex items-center justify-center gap-3 mb-10">
                     <Calendar className="w-5 h-5 text-[#4fc3f7]" />
                     <span className="text-[#4fc3f7] font-bold text-xs md:text-[11px] uppercase tracking-[0.25em]">
-                      I Edición · Marzo 2025
+                      II Edición · Marzo 2026
                     </span>
                   </div>
 

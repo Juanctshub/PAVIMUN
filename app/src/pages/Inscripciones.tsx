@@ -71,7 +71,7 @@ const Inscripciones = () => {
 
               <div className="flex items-baseline gap-2 mb-2">
                 <span className="text-4xl md:text-5xl font-black text-[#1d1d1f] tracking-tighter">20, 21 y 22</span>
-                <span className="text-2xl font-semibold text-[#86868b] ml-1">de Marzo</span>
+                <span className="text-2xl font-semibold text-[#86868b] ml-1">de Marzo de 2026</span>
               </div>
               <p className="text-[#86868b] font-medium text-lg border-t border-gray-100 pt-4 mt-4">
                 Tres días de debate intenso, negociación y diplomacia de alto nivel.
