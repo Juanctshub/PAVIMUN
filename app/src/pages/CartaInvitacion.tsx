@@ -819,6 +819,7 @@ function Decision({ data, reducir }: { data: Invitacion; reducir: boolean }) {
         className="pointer-events-none absolute inset-0 h-full w-full object-cover"
       />
       <div className="pointer-events-none absolute inset-0 bg-[#1a237e]/78" aria-hidden />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-black/50" aria-hidden />
       <div className="relative mx-auto w-full max-w-[42rem]">
         <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#EFDB28]">
           04 · La respuesta
