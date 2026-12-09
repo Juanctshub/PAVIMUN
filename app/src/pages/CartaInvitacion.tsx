@@ -1198,12 +1198,12 @@ export default function CartaInvitacion() {
 
             {/* decoracion lateral en pantallas anchas: foto de archivo a cada lado */}
             <div aria-hidden className="pointer-events-none absolute inset-y-0 left-10 z-0 hidden w-52 flex-col justify-center gap-16 xl:flex">
-              <img src={DECO_PORTADA[3].src} alt="" loading="lazy" className={`w-full rotate-[2deg] border border-white/20 object-cover shadow-2xl saturate-[0.65] ${DECO_PORTADA[3].clase}`} />
-              <img src={DECO_PORTADA[2].src} alt="" loading="lazy" className={`w-full border border-white/20 object-cover shadow-2xl saturate-[0.65] ${DECO_PORTADA[2].clase}`} />
+              <div className={`bg-[#efe9d8] p-[7px] shadow-[0_18px_40px_rgba(0,0,0,.55)] ring-1 ring-black/60 ${DECO_PORTADA[3].clase}`}><img src={DECO_PORTADA[3].src} alt="" loading="lazy" className="block w-full object-cover saturate-[0.65]" /></div>
+              <div className={`bg-[#efe9d8] p-[7px] shadow-[0_18px_40px_rgba(0,0,0,.55)] ring-1 ring-black/60 ${DECO_PORTADA[2].clase}`}><img src={DECO_PORTADA[2].src} alt="" loading="lazy" className="block w-full object-cover saturate-[0.65]" /></div>
             </div>
             <div aria-hidden className="pointer-events-none absolute inset-y-0 right-10 z-0 hidden w-52 flex-col justify-center gap-16 xl:flex">
-              <img src={DECO_PORTADA[0].src} alt="" loading="lazy" className={`w-full border border-white/20 object-cover shadow-2xl saturate-[0.65] ${DECO_PORTADA[0].clase}`} />
-              <img src={DECO_PORTADA[1].src} alt="" loading="lazy" className={`w-full border border-white/20 object-cover shadow-2xl saturate-[0.65] ${DECO_PORTADA[1].clase}`} />
+              <div className={`bg-[#efe9d8] p-[7px] shadow-[0_18px_40px_rgba(0,0,0,.55)] ring-1 ring-black/60 ${DECO_PORTADA[0].clase}`}><img src={DECO_PORTADA[0].src} alt="" loading="lazy" className="block w-full object-cover saturate-[0.65]" /></div>
+              <div className={`bg-[#efe9d8] p-[7px] shadow-[0_18px_40px_rgba(0,0,0,.55)] ring-1 ring-black/60 ${DECO_PORTADA[1].clase}`}><img src={DECO_PORTADA[1].src} alt="" loading="lazy" className="block w-full object-cover saturate-[0.65]" /></div>
             </div>
             <div className="relative mx-auto w-full max-w-[42rem]">
               <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.3em] text-[#EFDB28]">
@@ -1242,13 +1242,14 @@ export default function CartaInvitacion() {
               {/* collage movil/tablet: la foto de archivo ocupa el aire bajo el nombre */}
               <div aria-hidden className="mt-10 grid grid-cols-4 gap-2 lg:hidden">
                 {DECO_PORTADA.map((d) => (
-                  <img
-                    key={d.src}
-                    src={d.src}
-                    alt=""
-                    loading="lazy"
-                    className={`aspect-[4/5] w-full border border-white/15 object-cover saturate-[0.7] ${d.clase}`}
-                  />
+                  <div key={d.src} className={`bg-[#efe9d8] p-[3px] shadow-lg ring-1 ring-black/50 ${d.clase}`}>
+                    <img
+                      src={d.src}
+                      alt=""
+                      loading="lazy"
+                      className="block aspect-[4/5] w-full object-cover saturate-[0.7]"
+                    />
+                  </div>
                 ))}
               </div>
             </div>
