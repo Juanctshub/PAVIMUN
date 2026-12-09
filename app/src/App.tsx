@@ -35,6 +35,8 @@ const MesaOIEA = lazy(() => import('./pages/MesaOIEA'));
 const ArchiveFirstEdition = lazy(() => import('./pages/ArchiveFirstEdition'));
 const PaviTopStars = lazy(() => import('./pages/PaviTopStars'));
 const Banco = lazy(() => import('./pages/Banco'));
+// Privada: solo se llega con el token exacto, fuera del menú y con noindex.
+const CartaInvitacion = lazy(() => import('./pages/CartaInvitacion'));
 
 
 
@@ -46,8 +48,14 @@ function ScrollToTop() {
   return null;
 }
 
+/** Rutas privadas: sin menú, sin reproductor global y sin splash. */
+function esRutaPrivada(pathname: string) {
+  return pathname === '/carta' || pathname.startsWith('/carta/');
+}
+
 function AppContent() {
   const location = useLocation();
+  const privada = esRutaPrivada(location.pathname);
   const [hideNavSpacing, setHideNavSpacing] = useState(false);
 
   // Pages where the nav is transparent/overlaid — no top padding needed
@@ -73,9 +81,9 @@ function AppContent() {
   return (
     <>
       <ScrollToTop />
-      <Navigation />
-      <GlobalMusicPlayer />
-      <main className={`transition-all duration-500 ease-in-out ${hideNavSpacing || isOverlaidNav ? "" : "pt-[72px]"} ${isDarkPath ? "bg-[#020202]" : "bg-white"}`}>
+      {!privada && <Navigation />}
+      {!privada && <GlobalMusicPlayer />}
+      <main className={`transition-all duration-500 ease-in-out ${privada || hideNavSpacing || isOverlaidNav ? "" : "pt-[72px]"} ${isDarkPath || privada ? "bg-[#020202]" : "bg-white"}`}>
         <Suspense fallback={null}>
           <AnimatePresence mode="wait">
             <Routes location={location} key={location.pathname}>
@@ -104,6 +112,8 @@ function AppContent() {
               <Route path="/i-edicion/prensa/mesa" element={<PageTransition><MesaPrensa /></PageTransition>} />
               <Route path="/pavi-top-stars" element={<PageTransition><PaviTopStars /></PageTransition>} />
               <Route path="/banco" element={<PageTransition><Banco /></PageTransition>} />
+              <Route path="/carta/:token" element={<CartaInvitacion />} />
+              <Route path="/carta" element={<CartaInvitacion />} />
               <Route path="*" element={<PageTransition><MinistryOfTruth /></PageTransition>} />
             </Routes>
           </AnimatePresence>
@@ -113,19 +123,28 @@ function AppContent() {
   );
 }
 
-function App() {
-  const [showSplash, setShowSplash] = useState(true);
+function Shell() {
+  const { pathname } = useLocation();
+  const [showSplash, setShowSplash] = useState(!esRutaPrivada(pathname));
 
   const handleSplashComplete = useCallback(() => {
     setShowSplash(false);
   }, []);
 
   return (
-    <Router>
+    <>
       {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
       <div className={`w-full overflow-x-hidden min-h-screen transition-colors duration-700 ${showSplash ? 'opacity-0' : 'opacity-100'}`}>
         <AppContent />
       </div>
+    </>
+  );
+}
+
+function App() {
+  return (
+    <Router>
+      <Shell />
     </Router>
   );
 }
