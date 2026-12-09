@@ -1,12 +1,21 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { motion, useAnimationControls, useReducedMotion } from 'framer-motion';
 import {
+  Activity,
   ArrowDown,
+  Building2,
+  CalendarDays,
   Check,
   ChevronRight,
+  Gavel,
+  LifeBuoy,
   Lock,
+  MapPin,
   MessageCircle,
+  Scale,
+  TrendingDown,
+  Users,
   Volume2,
   VolumeX,
 } from 'lucide-react';
@@ -18,8 +27,8 @@ const MUSIC_START = 53.5;
 const MUSIC_FADE_MS = 4200;
 const MUSIC_VOLUME = 0.5;
 const VIDEO_VOLUME = 0.22;
-/** La pantalla de arranque dura esto; el botón de saltar sigue disponible. */
-const GATE_TOTAL = 5850;
+/** La pantalla de arranque dura esto; no se puede saltar. Debe superar al CRT (halo a 6220 ms). */
+const GATE_TOTAL = 6300;
 
 /** Cierres reales del Dow Jones durante el colapso de 2008. */
 const VELAS = [
@@ -118,15 +127,15 @@ const TIEMPOS: ReadonlyArray<[Fase, number]> = [
   ['cierre', 4400],
   ['vuelco', 4820],
   ['caida', 5060],
-  ['apagon', 5340],
-  ['crt', 5540],
+  ['apagon', 5220],
+  ['crt', 5420],
 ];
 
 const GOLPES = [3350, 3600, 3840, 4080, 4300];
 
 const EN_TERMINAL: ReadonlyArray<Fase> = ['terminal', 'crash', 'cierre', 'vuelco', 'caida'];
 
-function Vela({ v, i }: { v: { o: number; c: number }; i: number }) {
+const Vela = memo(function Vela({ v, i }: { v: { o: number; c: number }; i: number }) {
   const x = 12 + i * 18;
   const y = (n: number) => 92 - ((n - 7200) / (11700 - 7200)) * 82;
   const alto = Math.max(3, Math.abs(y(v.o) - y(v.c)));
@@ -149,7 +158,7 @@ function Vela({ v, i }: { v: { o: number; c: number }; i: number }) {
       />
     </g>
   );
-}
+});
 
 function Reloj() {
   const [tick, setTick] = useState(0);
@@ -199,8 +208,6 @@ function Gate({ onDone, reducir }: { onDone: () => void; reducir: boolean }) {
     });
   }, [golpe, reducir, shake]);
 
-  const saltar = () => finish();
-
   const cuarto = fase !== 'negro' && fase !== 'apagon' && fase !== 'crt';
   const enTerminal = EN_TERMINAL.includes(fase);
   const mercado = golpe === 0 ? MERCADO_BASE : HITOS[Math.min(golpe, HITOS.length) - 1];
@@ -209,7 +216,7 @@ function Gate({ onDone, reducir }: { onDone: () => void; reducir: boolean }) {
   return (
     <div className="fixed inset-0 z-50 overflow-hidden bg-[#05070b]" aria-busy="true">
       <p role="status" className="sr-only">
-        Cargando la invitación. Puede saltar la animación con el botón «Saltar animación».
+        Cargando la invitación.
       </p>
 
       {/* el cuarto */}
@@ -251,8 +258,8 @@ function Gate({ onDone, reducir }: { onDone: () => void; reducir: boolean }) {
             transition={{ duration: 6, repeat: Infinity, delay: Number.parseFloat(m.d), ease: 'linear' }}
           />
         ))}
-        <div className="absolute inset-x-0 bottom-0 h-[32%] bg-[linear-gradient(180deg,#0b0f16,#05070b)]" />
-        <div className="absolute inset-x-0 bottom-[32%] h-px bg-white/10" />
+        <div className="absolute inset-x-0 bottom-0 h-[33%] bg-[linear-gradient(180deg,#0b0f16,#05070b)]" />
+        <div className="absolute inset-x-0 bottom-[33%] h-px bg-white/10" />
       </motion.div>
 
       {/* escenario */}
@@ -273,14 +280,14 @@ function Gate({ onDone, reducir }: { onDone: () => void; reducir: boolean }) {
           }
         >
           <motion.div
-            className="absolute inset-x-0 bottom-[10%] flex justify-center px-5"
+            className="absolute inset-x-0 bottom-[33%] flex justify-center px-3"
             initial={{ opacity: 0, y: 26 }}
             animate={{ opacity: fase === 'negro' ? 0 : 1, y: fase === 'negro' ? 26 : 0 }}
             transition={{ type: 'spring', stiffness: 120, damping: 18 }}
             style={{ perspective: 1400, transformPerspective: 1400 }}
           >
             <motion.div
-              className="relative w-[min(88vw,560px)]"
+              className="relative w-[min(92vw,560px,88svh)]"
               animate={
                 fase === 'caida'
                   ? { rotate: -20, scale: 0.94 }
@@ -545,20 +552,11 @@ function Gate({ onDone, reducir }: { onDone: () => void; reducir: boolean }) {
       )}
 
       <div
-        className="pointer-events-none absolute inset-x-0 bottom-4 flex items-center justify-between px-5 text-[8px] tracking-[0.28em] text-white/30"
+        className="pointer-events-none absolute inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] flex items-center justify-between px-5 text-[8px] tracking-[0.28em] text-white/30"
         aria-hidden
       >
         <span>PAVIMUN · II EDICIÓN</span>
       </div>
-
-      <button
-        type="button"
-        onClick={saltar}
-        className="absolute bottom-3 right-4 z-50 inline-flex min-h-11 items-center gap-1.5 border border-white/30 bg-black/70 px-3 text-[10px] font-bold tracking-[0.18em] text-white/80 transition-colors hover:border-[#EFDB28] hover:text-[#EFDB28] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EFDB28] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
-      >
-        {fase === 'crt' ? 'ENTRANDO' : 'SALTAR ANIMACIÓN'}
-        <ChevronRight className="h-3.5 w-3.5" aria-hidden />
-      </button>
     </div>
   );
 }
@@ -588,10 +586,27 @@ function Motivo({ reducir }: { reducir: boolean }) {
           Usted no va a debatir: va a sostener la sala.
         </motion.h2>
         <p className="mt-6 text-[15px] leading-[1.8] text-[#3f4652] sm:text-[17px]">
-          No basta con conocer el reglamento: hace falta criterio, imparcialidad y manejo de grupo.
-          En una sala que se cae, eso se nota en los primeros diez minutos.
+          No basta con conocer el reglamento. En una sala que se cae, lo que sostiene el debate es
+          esto:
         </p>
-        <p className="mt-5 text-[15px] font-bold leading-[1.6] text-[#2e7d32] sm:text-[17px]">
+
+        <ul className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+          {[
+            { Icono: Scale, texto: 'Criterio' },
+            { Icono: Gavel, texto: 'Imparcialidad' },
+            { Icono: Users, texto: 'Manejo de grupo' },
+          ].map(({ Icono, texto }) => (
+            <li
+              key={texto}
+              className="flex items-center gap-3 border border-[#1a237e]/15 bg-white px-4 py-3"
+            >
+              <Icono className="h-4 w-4 shrink-0 text-[#1a237e]" aria-hidden />
+              <span className="text-[13px] font-semibold text-[#141c2e]">{texto}</span>
+            </li>
+          ))}
+        </ul>
+
+        <p className="mt-8 text-[15px] font-bold leading-[1.6] text-[#2e7d32] sm:text-[17px]">
           Por eso pensamos en usted.
         </p>
       </div>
@@ -617,6 +632,19 @@ function Comite({ reducir }: { reducir: boolean }) {
           donde cada decisión mueve millones. Los delegados tendrán que distinguir entre el pánico y
           la estrategia.
         </p>
+
+        <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[12px] font-semibold text-[#1a237e]">
+          {[
+            { Icono: TrendingDown, texto: 'Quiebras' },
+            { Icono: LifeBuoy, texto: 'Rescates' },
+            { Icono: Activity, texto: 'Pánico' },
+          ].map(({ Icono, texto }) => (
+            <li key={texto} className="inline-flex items-center gap-2">
+              <Icono className="h-4 w-4" aria-hidden />
+              {texto}
+            </li>
+          ))}
+        </ul>
 
         <figure className="mt-8">
           <div className="relative overflow-hidden rounded-xl bg-black">
@@ -673,6 +701,27 @@ function Invitacion({ data, reducir }: { data: Invitacion; reducir: boolean }) {
         <h2 id="t-invitacion" className="mt-4 text-[clamp(1.8rem,7vw,2.8rem)] font-black leading-[1.08] tracking-[-0.03em] text-[#1a237e]">
           La invitación.
         </h2>
+
+        <dl className="mt-6 grid grid-cols-1 gap-px overflow-hidden border border-[#1a237e]/15 bg-[#1a237e]/15 sm:grid-cols-2">
+          {[
+            { Icono: CalendarDays, etiqueta: 'Fecha', valor: data.fecha },
+            { Icono: MapPin, etiqueta: 'Sede', valor: `${data.ciudad} · Colegio Pablo VI` },
+            { Icono: Building2, etiqueta: 'Evento', valor: data.evento },
+            { Icono: Users, etiqueta: 'Comité', valor: `${data.comiteCodigo} · Crisis de 2008` },
+          ].map(({ Icono, etiqueta, valor }) => (
+            <div key={etiqueta} className="flex items-start gap-3 bg-[#fafaf7] px-4 py-3">
+              <Icono className="mt-0.5 h-4 w-4 shrink-0 text-[#1a237e]" aria-hidden />
+              <div>
+                <dt className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#1a237e]/70">
+                  {etiqueta}
+                </dt>
+                <dd className="mt-0.5 text-[13px] font-semibold leading-snug text-[#141c2e]">
+                  {valor}
+                </dd>
+              </div>
+            </div>
+          ))}
+        </dl>
 
         <div className="mt-6 space-y-5 text-[15px] leading-[1.85] text-[#2b3342] hyphens-auto sm:text-[17px]">
           {parrafos.map((t, i) => (
@@ -1104,7 +1153,7 @@ export default function CartaInvitacion() {
             </div>
           </header>
 
-          <section aria-labelledby="t-portada" className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#0b1220] px-5 pb-10 pt-24 text-white sm:px-8">
+          <section aria-labelledby="t-portada" className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#0b1220] px-5 pb-[calc(2.5rem+env(safe-area-inset-bottom))] pt-24 text-white sm:px-8">
             <div
               className="pointer-events-none absolute inset-0"
               style={{
@@ -1135,8 +1184,15 @@ export default function CartaInvitacion() {
                   {data.cargo} · Comité {data.comiteCodigo}
                 </p>
                 <p className="mt-1 text-[13px] text-white/80">{comite}</p>
-                <p className="mt-3 text-[11px] tracking-[0.14em] text-white/70">
-                  {data.ciudad} · {data.fecha}
+                <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] tracking-[0.14em] text-white/70">
+                  <span className="inline-flex items-center gap-1.5">
+                    <MapPin className="h-3.5 w-3.5" aria-hidden />
+                    {data.ciudad}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <CalendarDays className="h-3.5 w-3.5" aria-hidden />
+                    {data.fecha}
+                  </span>
                 </p>
               </div>
             </div>
