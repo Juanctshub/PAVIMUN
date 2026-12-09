@@ -54,6 +54,14 @@ const HITOS = [
 
 const MERCADO_BASE = { djia: '11.421', vix: '25,66' };
 
+/** Foto de archivo 2008 para decorar los alrededores de la portada. */
+const DECO_PORTADA = [
+  { src: `${BASE}/prensa-wsj.jpg`, clase: 'rotate-[2deg]' },
+  { src: `${BASE}/archivo-1.jpg`, clase: 'rotate-[-2deg]' },
+  { src: `${BASE}/archivo-2.jpg`, clase: 'rotate-[-1.5deg]' },
+  { src: `${BASE}/archivo-3.jpg`, clase: 'rotate-[1.5deg]' },
+];
+
 const BOOT = [
   'PAVIMUN BIOS v2.08',
   'Memoria .......... 640K OK',
@@ -773,7 +781,7 @@ function Invitacion({ data, reducir }: { data: Invitacion; reducir: boolean }) {
   );
 }
 
-function Decision({ data }: { data: Invitacion }) {
+function Decision({ data, reducir }: { data: Invitacion; reducir: boolean }) {
   const [abierto, setAbierto] = useState<'aceptar' | 'info' | null>(null);
 
   const opciones = [
@@ -798,8 +806,20 @@ function Decision({ data }: { data: Invitacion }) {
   const activo = opciones.find((o) => o.id === abierto);
 
   return (
-    <section id="respuesta" aria-labelledby="t-respuesta" className="relative scroll-mt-16 bg-[#1a237e] px-5 py-16 text-white sm:px-8 sm:py-24">
-      <div className="mx-auto w-full max-w-[42rem]">
+    <section id="respuesta" aria-labelledby="t-respuesta" className="relative scroll-mt-16 overflow-hidden bg-[#1a237e] px-5 py-16 text-white sm:px-8 sm:py-24">
+      <video
+        src={`${BASE}/crash-2008.mp4`}
+        poster={`${BASE}/archivo-1.jpg`}
+        autoPlay={!reducir}
+        loop
+        muted
+        playsInline
+        preload="metadata"
+        aria-hidden
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+      />
+      <div className="pointer-events-none absolute inset-0 bg-[#1a237e]/78" aria-hidden />
+      <div className="relative mx-auto w-full max-w-[42rem]">
         <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#EFDB28]">
           04 · La respuesta
         </p>
@@ -1153,15 +1173,38 @@ export default function CartaInvitacion() {
             </div>
           </header>
 
-          <section aria-labelledby="t-portada" className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#0b1220] px-5 pb-[calc(2.5rem+env(safe-area-inset-bottom))] pt-24 text-white sm:px-8">
+          <section aria-labelledby="t-portada" className="relative flex flex-col justify-start overflow-hidden bg-[#0b1220] px-5 pb-[calc(2.5rem+env(safe-area-inset-bottom))] pt-24 text-white sm:min-h-[100svh] sm:justify-between sm:px-8">
+            {/* fondo: el video del crash, con velo minimo del color del apartado */}
+            <video
+              src={`${BASE}/crash-2008.mp4`}
+              poster={`${BASE}/archivo-1.jpg`}
+              autoPlay={!reducir}
+              loop
+              muted
+              playsInline
+              preload="metadata"
+              aria-hidden
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+            />
+            <div className="pointer-events-none absolute inset-0 bg-[#0b1220]/60" aria-hidden />
             <div
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  'radial-gradient(70% 45% at 50% 8%, rgba(26,35,126,.55), transparent 65%), radial-gradient(50% 40% at 85% 90%, rgba(239,219,40,.10), transparent 70%)',
+                  'linear-gradient(180deg, rgba(11,18,32,.55) 0%, rgba(11,18,32,.30) 42%, rgba(11,18,32,.72) 100%)',
               }}
               aria-hidden
             />
+
+            {/* decoracion lateral en pantallas anchas: foto de archivo a cada lado */}
+            <div aria-hidden className="pointer-events-none absolute inset-y-0 left-10 z-0 hidden w-52 flex-col justify-center gap-16 xl:flex">
+              <img src={DECO_PORTADA[3].src} alt="" loading="lazy" className={`w-full rotate-[2deg] border border-white/20 object-cover shadow-2xl saturate-[0.65] ${DECO_PORTADA[3].clase}`} />
+              <img src={DECO_PORTADA[2].src} alt="" loading="lazy" className={`w-full border border-white/20 object-cover shadow-2xl saturate-[0.65] ${DECO_PORTADA[2].clase}`} />
+            </div>
+            <div aria-hidden className="pointer-events-none absolute inset-y-0 right-10 z-0 hidden w-52 flex-col justify-center gap-16 xl:flex">
+              <img src={DECO_PORTADA[0].src} alt="" loading="lazy" className={`w-full border border-white/20 object-cover shadow-2xl saturate-[0.65] ${DECO_PORTADA[0].clase}`} />
+              <img src={DECO_PORTADA[1].src} alt="" loading="lazy" className={`w-full border border-white/20 object-cover shadow-2xl saturate-[0.65] ${DECO_PORTADA[1].clase}`} />
+            </div>
             <div className="relative mx-auto w-full max-w-[42rem]">
               <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.3em] text-[#EFDB28]">
                 <Lock className="h-3 w-3" aria-hidden />
@@ -1195,9 +1238,22 @@ export default function CartaInvitacion() {
                   </span>
                 </p>
               </div>
+
+              {/* collage movil/tablet: la foto de archivo ocupa el aire bajo el nombre */}
+              <div aria-hidden className="mt-10 grid grid-cols-4 gap-2 lg:hidden">
+                {DECO_PORTADA.map((d) => (
+                  <img
+                    key={d.src}
+                    src={d.src}
+                    alt=""
+                    loading="lazy"
+                    className={`aspect-[4/5] w-full border border-white/15 object-cover saturate-[0.7] ${d.clase}`}
+                  />
+                ))}
+              </div>
             </div>
 
-            <div className="relative mx-auto flex w-full max-w-[42rem] items-end justify-between gap-4">
+            <div className="relative mx-auto mt-10 flex w-full max-w-[42rem] items-end justify-between gap-4 sm:mt-0">
               <button
                 type="button"
                 onClick={() => irA('motivo')}
@@ -1217,7 +1273,7 @@ export default function CartaInvitacion() {
           <Motivo reducir={reducir} />
           <Comite reducir={reducir} />
           <Invitacion data={data} reducir={reducir} />
-          <Decision data={data} />
+          <Decision data={data} reducir={reducir} />
         </>
       )}
     </div>
