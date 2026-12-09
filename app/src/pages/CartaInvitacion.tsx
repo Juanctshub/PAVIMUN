@@ -36,14 +36,14 @@ const VELAS = [
 ];
 
 const HITOS = [
-  { hora: '15 SEP 2008 · LEHMAN BROTHERS', dato: '10.917', djia: '10.917', vix: '31,2' },
-  { hora: '16 SEP · RESCATE A AIG', dato: '85.000 M', djia: '10.609', vix: '38,4' },
-  { hora: '29 SEP · VOTO FALLIDO', dato: '−777', djia: '10.365', vix: '46,9' },
-  { hora: '10 OCT · PÁNICO', dato: '8.451', djia: '8.451', vix: '57,3' },
+  { hora: '15 SEP 2008 · LEHMAN BROTHERS', dato: '10.917', djia: '10.917', vix: '31,70' },
+  { hora: '16 SEP · RESCATE A AIG', dato: '85.000 M', djia: '10.609', vix: '36,22' },
+  { hora: '29 SEP · VOTO FALLIDO', dato: '−777', djia: '10.365', vix: '46,98' },
+  { hora: '10 OCT · PÁNICO', dato: '8.451', djia: '8.451', vix: '69,95' },
   { hora: '20 NOV · CIERRE', dato: '−33,8 %', djia: '7.552', vix: '80,86' },
 ];
 
-const MERCADO_BASE = { djia: '11.421', vix: '23,5' };
+const MERCADO_BASE = { djia: '11.421', vix: '25,66' };
 
 const BOOT = [
   'PAVIMUN BIOS v2.08',
