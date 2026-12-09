@@ -1,35 +1,18 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
-  Activity,
-  ArrowDownRight,
-  ArrowUpRight,
-  ChartCandlestick,
+  ArrowDown,
   Check,
   ChevronRight,
-  CircleCheckBig,
-  Clock,
-  Disc3,
   FileText,
-  Headphones,
-  Image as ImageIcon,
-  Layers,
-  Maximize2,
+  Lock,
   MessageCircle,
   Printer,
-  Radio,
-  ShieldCheck,
-  Stamp,
-  Terminal,
-  TrendingDown,
-  Video,
-  VideoOff,
   Volume2,
   VolumeX,
-  X,
-  Zap,
+  Video,
+  VideoOff,
 } from 'lucide-react';
 import { INVITACIONES_POR_HASH, type Invitacion } from '../data/invitaciones';
 
@@ -39,130 +22,29 @@ const MUSIC_START = 53.5;
 const MUSIC_FADE_MS = 4200;
 const MUSIC_VOLUME = 0.5;
 const VIDEO_VOLUME = 0.22;
-const BOOT_MS = 1900;
 
-type TabId = 'carta' | 'mercado' | 'archivo' | 'audio' | 'decidir';
-
-const TABS: ReadonlyArray<{ id: TabId; label: string; hint: string }> = [
-  { id: 'carta', label: 'CARTA', hint: '1' },
-  { id: 'mercado', label: 'MERCADO', hint: '2' },
-  { id: 'archivo', label: 'ARCHIVO', hint: '3' },
-  { id: 'audio', label: 'AUDIO', hint: '4' },
-  { id: 'decidir', label: 'DECIDIR', hint: '5' },
-];
-
-const TICKER: ReadonlyArray<{ sym: string; val: string; change: string; up: boolean }> = [
-  { sym: 'DJIA', val: '7.552', change: '-33,8%', up: false },
-  { sym: 'LEHMAN', val: '0,00', change: 'QUIEBRA', up: false },
-  { sym: 'AIG', val: '1,35', change: '-60,8%', up: false },
-  { sym: 'BEAR STEARNS', val: '2,00', change: '-99%', up: false },
-  { sym: 'MERRILL', val: '29,00', change: 'VENDIDO', up: false },
-  { sym: 'VIX', val: '80,86', change: 'RÉCORD', up: true },
-  { sym: 'TED SPREAD', val: '4,58%', change: '+458 pb', up: true },
-  { sym: 'FANNIE/FREDDIE', val: 'RESCATE', change: '200 MM', up: true },
-  { sym: 'LIBOR-OIS', val: '364 pb', change: 'CONGELADO', up: true },
-];
-
-/** Cierres reales del Dow Jones entre septiembre y noviembre de 2008. */
-const CIERRES: ReadonlyArray<{ d: string; v: number; nota: string }> = [
-  { d: '12 SEP', v: 11421, nota: 'Último cierre antes de la quiebra' },
-  { d: '15 SEP', v: 10917, nota: 'Lehman Brothers se declara en quiebra' },
-  { d: '17 SEP', v: 10609, nota: 'La Fed rescata a AIG por 85.000 millones' },
-  { d: '26 SEP', v: 11143, nota: 'Colapsa Washington Mutual' },
-  { d: '29 SEP', v: 10365, nota: 'El Congreso rechaza el rescate: -777 puntos' },
-  { d: '06 OCT', v: 9955, nota: 'El Dow pierde los 10.000 puntos' },
-  { d: '10 OCT', v: 8451, nota: 'Pánico global · TED spread en 4,58%' },
-  { d: '24 OCT', v: 8378, nota: 'La semana más volátil de la historia' },
-  { d: '20 NOV', v: 7552, nota: 'Mínimo del ciclo · VIX en 80,86' },
-];
-
-const RANGOS = [
-  { id: 'todo', label: 'TODO', from: 0, to: 8 },
-  { id: 'sep', label: 'SEP', from: 0, to: 3 },
-  { id: 'oct', label: 'OCT', from: 3, to: 7 },
-  { id: 'nov', label: 'NOV', from: 7, to: 8 },
-] as const;
-
-type RangoId = (typeof RANGOS)[number]['id'];
-
-const MOVERS = [
-  { nom: 'DOW JONES', val: '7.552', pct: -33.8, idx: 8 },
-  { nom: 'VIX', val: '80,86', pct: 115.6, idx: 8 },
-  { nom: 'LEHMAN', val: '0,00', pct: -99.9, idx: 1 },
-  { nom: 'AIG', val: '1,35', pct: -60.8, idx: 2 },
-  { nom: 'TED SPREAD', val: '4,58%', pct: 458, idx: 6 },
-];
-
-const FOTOS = [
-  { src: `${BASE}/archivo-1.jpg`, alt: 'Pánico en el parqué de Wall Street en septiembre de 2008', cap: 'EL PARQUÉ', pie: 'Septiembre de 2008' },
-  { src: `${BASE}/archivo-2.jpg`, alt: 'Operadores siguiendo la caída de los mercados en 2008', cap: 'LA CAÍDA', pie: 'El Dow pierde los 10.000' },
-  { src: `${BASE}/archivo-3.jpg`, alt: 'Consecuencias de la quiebra de Lehman Brothers', cap: 'EL DÍA DESPUÉS', pie: 'Cuando el mercado dejó de creer' },
+/** Cierres reales del Dow Jones durante el colapso de 2008. */
+const VELAS = [
+  { o: 11630, c: 11421 },
+  { o: 11421, c: 10917 },
+  { o: 10917, c: 11059 },
+  { o: 11059, c: 10609 },
+  { o: 10609, c: 11020 },
+  { o: 11020, c: 10850 },
+  { o: 10850, c: 11143 },
+  { o: 11143, c: 10365 },
+  { o: 10365, c: 10831 },
+  { o: 10831, c: 9955 },
+  { o: 9955, c: 8451 },
+  { o: 8451, c: 8990 },
+  { o: 8990, c: 8378 },
+  { o: 8378, c: 7552 },
 ];
 
 const FIRMAS = [
   { nombre: 'Oriana Bernal', cargo: 'Secretaria General', img: `${BASE}/firma-oriana.webp` },
   { nombre: 'Samuel Agreda', cargo: 'Secretario Académico', img: null },
 ];
-
-const CSS = `
-  .inv-root { --ink:#05070d; --panel:#0a0f18; --line:rgba(255,255,255,.09); --gold:#EFDB28; }
-  .inv-grain::before {
-    content:''; position:absolute; inset:0; pointer-events:none; opacity:.5;
-    background-image: radial-gradient(rgba(255,255,255,.055) 1px, transparent 1px);
-    background-size: 3px 3px;
-  }
-  .inv-tick { animation: inv-tick 58s linear infinite; }
-  .inv-tick:hover, .inv-tick:focus-within { animation-play-state: paused; }
-  @keyframes inv-tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-  .inv-blink { animation: inv-blink 1.8s steps(1,end) infinite; }
-  @keyframes inv-blink { 0%,100% { opacity:1; } 50% { opacity:.12; } }
-  .inv-boot-line { animation: inv-line .42s ease both; }
-  @keyframes inv-line { from { opacity:0; transform: translateY(4px); } to { opacity:1; transform:none; } }
-  .inv-eq span { transform-origin: bottom; animation: inv-eq 1.1s ease-in-out infinite; }
-  @keyframes inv-eq { 0%,100% { transform: scaleY(.18); } 50% { transform: scaleY(1); } }
-  .inv-stamp { animation: inv-stamp .5s cubic-bezier(.2,1.4,.4,1) both; }
-  @keyframes inv-stamp {
-    0% { opacity:0; transform: scale(1.7) rotate(-16deg); }
-    70% { opacity:1; transform: scale(.95) rotate(-8deg); }
-    100% { opacity:1; transform: scale(1) rotate(-8deg); }
-  }
-  .inv-paper {
-    background:
-      radial-gradient(120% 90% at 100% 0%, rgba(239,219,40,.12), transparent 55%),
-      linear-gradient(178deg, #fcf8ec 0%, #f4eedd 62%, #efe7d3 100%);
-  }
-  .inv-paper::after {
-    content:''; position:absolute; inset:0; pointer-events:none; opacity:.35;
-    background-image:
-      radial-gradient(rgba(20,28,48,.09) 1px, transparent 1px),
-      radial-gradient(rgba(20,28,48,.05) 1px, transparent 1px);
-    background-size: 4px 4px, 7px 5px;
-    background-position: 0 0, 2px 3px;
-    mix-blend-mode: multiply;
-  }
-  .inv-scroll { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.18) transparent; }
-  .inv-scroll::-webkit-scrollbar { height: 4px; width: 4px; }
-  .inv-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,.18); }
-  .inv-snap { scroll-snap-type: x mandatory; }
-  .inv-snap > * { scroll-snap-align: center; }
-  .inv-slider { accent-color: #EFDB28; }
-  .inv-hide-scroll::-webkit-scrollbar { display: none; }
-  .inv-hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
-  @media (prefers-reduced-motion: reduce) {
-    .inv-tick, .inv-blink, .inv-eq span, .inv-boot-line, .inv-stamp { animation: none !important; }
-  }
-  @media print {
-    @page { margin: 14mm; }
-    body.printing-letter { background:#fff !important; }
-    body.printing-letter * { visibility: hidden; }
-    body.printing-letter .print-letter,
-    body.printing-letter .print-letter * { visibility: visible; }
-    body.printing-letter .print-letter {
-      position: absolute; left:0; top:0; width:100%;
-      box-shadow:none !important; border-radius:0 !important;
-    }
-  }
-`;
 
 // ---------------------------------------------------------------- utilidades
 
@@ -190,193 +72,258 @@ function useSha256Hex(value: string): string | null {
   return hash;
 }
 
-function puntajeVisible(pct: number) {
-  return `${pct > 0 ? '+' : ''}${pct.toLocaleString('es-VE', { maximumFractionDigits: 1 })}%`;
-}
+// ---------------------------------------------------------------- arranque
 
-// ---------------------------------------------------------------- preloader
+type Fase = 'apagado' | 'arranque' | 'programa' | 'caida' | 'suelo' | 'tv';
 
-function Gate({ progress, onOpen }: { progress: number; onOpen: () => void }) {
+const TIEMPOS: ReadonlyArray<[Fase, number]> = [
+  ['arranque', 500],
+  ['programa', 1650],
+  ['caida', 3150],
+  ['suelo', 3700],
+  ['tv', 4350],
+];
+
+function Vela({ v, i }: { v: { o: number; c: number }; i: number }) {
+  const x = 8 + i * 13;
+  const y = (n: number) => 88 - ((n - 7300) / 4400) * 72;
+  const alto = Math.max(2.5, Math.abs(y(v.o) - y(v.c)));
+  const arriba = Math.min(y(v.o), y(v.c));
+  const sube = v.c >= v.o;
+  const color = sube ? '#43a047' : '#e53935';
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-[#05070d] text-white">
-      <div className="inv-grain relative flex flex-1 flex-col items-center justify-center overflow-hidden px-6">
-        <div className="pointer-events-none absolute inset-4 border border-white/10 sm:inset-6" />
-
-        <div className="pointer-events-none absolute left-6 top-5 hidden text-[9px] tracking-[0.34em] text-white/35 sm:block">
-          EXP. BIS-2008-014
-        </div>
-        <div className="pointer-events-none absolute right-6 top-5 hidden text-[9px] tracking-[0.34em] text-white/35 sm:block">
-          CONFIDENCIAL
-        </div>
-
-        <motion.div
-          initial={{ opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-          className="relative"
-        >
-          <div
-            className="pointer-events-none absolute inset-0 -z-10 blur-3xl"
-            style={{ background: 'radial-gradient(circle at 50% 50%, rgba(239,219,40,.22), transparent 68%)' }}
-          />
-          <img
-            src={`${BASE}/logo-amarillo.webp`}
-            alt="PAVIMUN"
-            draggable={false}
-            className="w-[min(58vw,290px)] select-none"
-            style={{ filter: 'drop-shadow(0 24px 60px rgba(239,219,40,.16))' }}
-          />
-        </motion.div>
-
-        <div className="relative mt-10 w-[min(86vw,340px)]">
-          <div className="flex items-center justify-between text-[9px] tracking-[0.34em] text-white/40">
-            <span className="inline-flex items-center gap-2">
-              <span className="inv-blink inline-block h-1.5 w-1.5 rounded-full bg-[#EFDB28]" />
-              CARGANDO EXPEDIENTE
-            </span>
-            <span className="tabular-nums text-[#EFDB28]">{String(Math.round(progress)).padStart(3, '0')}%</span>
-          </div>
-          <div className="mt-2 h-px w-full bg-white/15">
-            <div className="h-px bg-[#EFDB28] transition-[width] duration-200" style={{ width: `${progress}%` }} />
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={onOpen}
-          className="group relative mt-8 inline-flex items-center gap-3 bg-[#EFDB28] px-7 py-4 text-[11px] font-black tracking-[0.26em] text-[#05070d] transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 active:translate-y-0 active:scale-[.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EFDB28] focus-visible:ring-offset-2 focus-visible:ring-offset-[#05070d]"
-          style={{ fontFamily: "'JetBrains Mono', monospace" }}
-        >
-          ABRIR CARTA
-          <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden />
-        </button>
-
-        <p className="relative mt-4 flex items-center gap-1.5 text-[9px] tracking-[0.26em] text-white/35">
-          <Headphones className="h-3 w-3" aria-hidden />
-          CON AUDÍFONOS · SUENA MEJOR
-        </p>
-      </div>
-
-      <div className="flex items-center justify-between border-t border-white/10 px-6 py-3 text-[8px] tracking-[0.28em] text-white/25">
-        <span>PAVIMUN · II EDICIÓN</span>
-        <span>COMITÉ BIS</span>
-      </div>
-    </div>
+    <g opacity={0.95} style={{ color }}>
+      <line x1={x + 2.5} x2={x + 2.5} y1={arriba - 3} y2={arriba + alto + 3} stroke={color} strokeWidth="0.8" opacity="0.7" />
+      <rect x={x} y={arriba} width="5" height={alto} fill={color} rx="0.5" />
+    </g>
   );
 }
 
-// ---------------------------------------------------------------- piezas UI
+function Gate({ onDone, reducir }: { onDone: () => void; reducir: boolean }) {
+  const [fase, setFase] = useState<Fase>(reducir ? 'tv' : 'apagado');
+  const ids = useRef<number[]>([]);
 
-function Ticker() {
-  const fila = (k: string) => (
-    <div key={k} className="flex shrink-0 items-center">
-      {TICKER.map((t) => (
-        <span
-          key={`${k}-${t.sym}`}
-          className="flex items-center gap-2 whitespace-nowrap px-4 text-[10px] tracking-[0.14em]"
-        >
-          <span className="text-white/40">{t.sym}</span>
-          <span className="tabular-nums text-white/85">{t.val}</span>
-          <span className={`tabular-nums ${t.up ? 'text-[#31d0aa]' : 'text-[#ff5c5c]'}`}>{t.change}</span>
-          <span className="ml-2 text-white/15">/</span>
-        </span>
-      ))}
-    </div>
-  );
-
-  return (
-    <div className="relative overflow-hidden border-y border-white/10 bg-black/50 py-1.5">
-      <div className="inv-tick flex w-max">
-        {fila('a')}
-        {fila('b')}
-      </div>
-    </div>
-  );
-}
-
-function SessionClock() {
-  const [now, setNow] = useState(() => new Date());
   useEffect(() => {
-    const id = window.setInterval(() => setNow(new Date()), 1000);
-    return () => window.clearInterval(id);
-  }, []);
-  const p = (n: number) => String(n).padStart(2, '0');
-  return (
-    <span className="tabular-nums">
-      {p(now.getHours())}:{p(now.getMinutes())}:{p(now.getSeconds())}
-    </span>
-  );
-}
+    if (reducir) {
+      const id = window.setTimeout(onDone, 120);
+      return () => window.clearTimeout(id);
+    }
+    ids.current = TIEMPOS.map(([f, ms]) => window.setTimeout(() => setFase(f), ms));
+    return () => ids.current.forEach((id) => window.clearTimeout(id));
+  }, [onDone, reducir]);
 
-function PanelHead({
-  tag,
-  title,
-  right,
-}: {
-  tag: string;
-  title: string;
-  right?: ReactNode;
-}) {
-  return (
-    <div className="flex items-end justify-between gap-3 border-b border-white/10 px-4 py-3 sm:px-5">
-      <div className="min-w-0">
-        <p className="flex items-center gap-2 text-[8px] tracking-[0.36em] text-white/35">
-          <span className="h-1 w-1 bg-[#EFDB28]" aria-hidden />
-          {tag}
-        </p>
-        <h2 className="mt-1 truncate text-[15px] font-black tracking-tight text-white sm:text-base">{title}</h2>
-      </div>
-      {right}
-    </div>
-  );
-}
-
-function Dock({ tab, onChange }: { tab: TabId; onChange: (t: TabId) => void }) {
-  const icons: Record<TabId, ReactNode> = {
-    carta: <FileText className="h-[18px] w-[18px]" aria-hidden />,
-    mercado: <ChartCandlestick className="h-[18px] w-[18px]" aria-hidden />,
-    archivo: <ImageIcon className="h-[18px] w-[18px]" aria-hidden />,
-    audio: <Headphones className="h-[18px] w-[18px]" aria-hidden />,
-    decidir: <CircleCheckBig className="h-[18px] w-[18px]" aria-hidden />,
+  const saltar = () => {
+    if (fase === 'tv') return;
+    ids.current.forEach((id) => window.clearTimeout(id));
+    setFase('tv');
   };
 
   return (
-    <nav
-      aria-label="Secciones de la carta"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#070b12]/95 backdrop-blur-md"
-    >
-      <div className="mx-auto flex max-w-xl items-stretch">
-        {TABS.map((t) => {
-          const activo = tab === t.id;
-          return (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => onChange(t.id)}
-              aria-current={activo ? 'page' : undefined}
-              className={`relative flex min-h-[56px] flex-1 flex-col items-center justify-center gap-1 px-1 pb-[max(6px,env(safe-area-inset-bottom))] pt-2 transition-colors duration-200 focus:outline-none focus-visible:bg-white/5 ${
-                activo ? 'text-[#EFDB28]' : 'text-white/45 hover:text-white/80'
-              }`}
-            >
-              <span
-                className={`absolute inset-x-3 top-0 h-px transition-colors duration-200 ${
-                  activo ? 'bg-[#EFDB28]' : 'bg-transparent'
-                }`}
+    <div className="fixed inset-0 z-50 overflow-hidden bg-black">
+      <motion.div
+        className="relative flex h-full w-full items-end justify-center"
+        animate={fase === 'tv' ? { scaleY: [1, 0.012, 0.012], scaleX: [1, 1, 0.004], opacity: [1, 1, 0] } : {}}
+        transition={{ duration: 0.62, times: [0, 0.58, 1], ease: 'easeIn' }}
+        onAnimationComplete={() => {
+          if (fase === 'tv') onDone();
+        }}
+        style={{ transformOrigin: 'center' }}
+      >
+        {/* luz de la habitación */}
+        <motion.div
+          className="pointer-events-none absolute inset-0"
+          animate={{ opacity: fase === 'apagado' ? 0 : fase === 'suelo' ? 0.2 : 1 }}
+          transition={{ duration: 0.6 }}
+          style={{
+            background:
+              'radial-gradient(60% 34% at 50% 26%, rgba(70,90,140,.20), transparent 70%), radial-gradient(90% 60% at 50% 100%, rgba(20,26,40,.9), #000 72%)',
+          }}
+          aria-hidden
+        />
+
+        {/* laptop */}
+        <motion.div
+          className="relative mb-[9vh] w-[min(84vw,540px)]"
+          animate={
+            fase === 'suelo'
+              ? { y: '72vh', rotate: 11, opacity: 0.7 }
+              : fase === 'caida'
+                ? { x: [0, -3, 3, -2, 2, 0] }
+                : {}
+          }
+          transition={
+            fase === 'suelo'
+              ? { duration: 0.55, ease: [0.55, 0, 1, 1] }
+              : { duration: 0.32, repeat: 0 }
+          }
+        >
+          {/* tapa */}
+          <div
+            className="relative mx-auto aspect-[16/10] w-full rounded-t-[10px] border-x-[6px] border-t-[6px] border-[#22262f] bg-[#05070b] shadow-[0_30px_80px_rgba(0,0,0,.9)]"
+          >
+            <div className="absolute inset-0 overflow-hidden rounded-t-[4px]">
+              {/* encendido */}
+              <motion.div
+                className="absolute inset-0 bg-white"
+                animate={{ opacity: fase === 'apagado' ? 0 : fase === 'arranque' ? [0, 0.9, 0] : 0 }}
+                transition={{ duration: 0.55, times: [0, 0.18, 1] }}
                 aria-hidden
               />
-              {icons[t.id]}
-              <span className="text-[8px] font-bold tracking-[0.18em]">{t.label}</span>
-            </button>
-          );
-        })}
+
+              {/* arranque del sistema */}
+              <motion.div
+                className="absolute inset-0 flex flex-col items-center justify-center gap-2.5"
+                animate={{ opacity: fase === 'arranque' ? 1 : 0 }}
+                transition={{ duration: 0.2 }}
+                aria-hidden
+              >
+                <p className="text-[5.5px] tracking-[0.42em] text-white/45 sm:text-[7px]">PAVIMUN OS</p>
+                <div className="h-[2px] w-[40%] bg-white/10">
+                  <motion.div
+                    className="h-full bg-[#EFDB28]"
+                    initial={{ width: 0 }}
+                    animate={{ width: fase === 'arranque' ? '100%' : 0 }}
+                    transition={{ duration: 1.05, ease: 'linear' }}
+                  />
+                </div>
+              </motion.div>
+
+              <motion.div
+                className="absolute inset-0"
+                animate={{ opacity: fase === 'apagado' || fase === 'arranque' ? 0 : 1 }}
+                transition={{ duration: 0.25 }}
+                aria-hidden
+              >
+                {/* barra del sistema */}
+                <div className="flex items-center justify-between border-b border-white/[0.06] bg-[#0a0e15] px-2 py-[5px]">
+                  <div className="flex items-center gap-1">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#ff5f57]" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#febc2e]" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#28c840]" />
+                    <span className="ml-1.5 text-[5px] font-medium tracking-[0.14em] text-white/35 sm:text-[6px]">
+                      BIS TERMINAL
+                    </span>
+                  </div>
+                  <span className="text-[5px] tabular-nums tracking-[0.12em] text-white/30 sm:text-[6px]">15:28:04</span>
+                </div>
+
+                {/* programa de trading */}
+                <div className="flex h-[calc(100%-18px)]">
+                  <div className="relative flex-1 overflow-hidden">
+                    <svg viewBox="0 0 200 100" className="h-full w-full" preserveAspectRatio="none" aria-hidden>
+                      <defs>
+                        <linearGradient id="gateArea" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#43a047" stopOpacity="0.22" />
+                          <stop offset="100%" stopColor="#43a047" stopOpacity="0" />
+                        </linearGradient>
+                      </defs>
+                      {[24, 44, 64].map((y) => (
+                        <line key={y} x1="0" x2="200" y1={y} y2={y} stroke="rgba(255,255,255,.05)" strokeWidth="0.5" />
+                      ))}
+                      {VELAS.map((v, i) => (
+                        <Vela key={i} v={v} i={i} />
+                      ))}
+                    </svg>
+                    <motion.div
+                      className="absolute inset-x-0 top-0 h-full"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: fase === 'caida' || fase === 'suelo' ? 0.18 : 0 }}
+                      transition={{ duration: 0.3 }}
+                      style={{ background: 'linear-gradient(180deg, transparent, rgba(229,57,53,.85))' }}
+                      aria-hidden
+                    />
+                    <div className="absolute left-2 top-1.5 text-[5px] tracking-[0.18em] text-white/35 sm:text-[6px]">
+                      DJIA · 1D
+                    </div>
+                    <motion.div
+                      className="absolute right-2 top-1.5 text-right"
+                      animate={{ opacity: fase === 'caida' || fase === 'suelo' ? 1 : 0 }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      <p className="text-[9px] font-bold tabular-nums text-[#ff6b6b] sm:text-[11px]">7.552</p>
+                      <p className="text-[5px] tabular-nums tracking-[0.1em] text-[#ff6b6b]/80 sm:text-[6px]">−33,8%</p>
+                    </motion.div>
+                  </div>
+
+                  <div className="hidden w-[42px] shrink-0 flex-col gap-[3px] border-l border-white/[0.06] bg-[#080b11] px-1.5 py-2 sm:flex">
+                    {[
+                      ['DJIA', '7.552', false],
+                      ['VIX', '80,86', true],
+                      ['LEH', '0,00', false],
+                      ['AIG', '1,35', false],
+                      ['TED', '4,58', true],
+                    ].map(([k, v, up]) => (
+                      <div key={k as string} className="flex items-center justify-between gap-1">
+                        <span className="text-[5px] tracking-[0.1em] text-white/30">{k as string}</span>
+                        <span className={`text-[5px] tabular-nums ${up ? 'text-[#43a047]' : 'text-white/55'}`}>
+                          {v as string}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* ticker inferior */}
+                <div className="absolute inset-x-0 bottom-0 flex items-center gap-3 overflow-hidden border-t border-white/[0.06] bg-[#070a10] px-2 py-[3px]">
+                  {['DJIA −33,8%', 'LEHMAN QUIEBRA', 'AIG −60,8%', 'BEAR STEARNS −99%', 'VIX 80,86'].map((t) => (
+                    <span key={t} className="whitespace-nowrap text-[4.5px] tracking-[0.14em] text-[#ff6b6b]/70 sm:text-[5.5px]">
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              </motion.div>
+            </div>
+          </div>
+
+          {/* base */}
+          <div className="relative mx-auto h-[9px] w-[112%] max-w-none -translate-x-[5.4%] rounded-b-[6px] bg-gradient-to-b from-[#2c313b] to-[#151920]">
+            <div className="absolute left-1/2 top-1 h-[2px] w-[16%] -translate-x-1/2 rounded-full bg-black/60" />
+          </div>
+
+          {/* polvo al caer */}
+          <motion.div
+            className="pointer-events-none absolute -bottom-6 left-1/2 h-24 w-[120%] -translate-x-1/2"
+            animate={{ opacity: fase === 'suelo' ? [0, 0.5, 0] : 0 }}
+            transition={{ duration: 0.9 }}
+            style={{ background: 'radial-gradient(closest-side, rgba(160,170,190,.20), transparent)' }}
+            aria-hidden
+          />
+        </motion.div>
+
+        {/* línea del CRT */}
+        <motion.div
+          className="pointer-events-none absolute left-0 top-1/2 h-[2px] w-full bg-white"
+          animate={fase === 'tv' ? { opacity: [0, 1, 0.9, 0], scaleX: [1, 1, 0.004, 0.001] } : { opacity: 0 }}
+          transition={{ duration: 0.62, times: [0, 0.3, 0.72, 1], ease: 'easeIn' }}
+          aria-hidden
+        />
+
+        <motion.div
+          className="pointer-events-none absolute left-1/2 top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white blur-[2px]"
+          animate={fase === 'tv' ? { opacity: [0, 0, 1, 0], scale: [0.2, 0.2, 1.4, 0.1] } : { opacity: 0 }}
+          transition={{ duration: 0.62, times: [0, 0.6, 0.78, 1] }}
+          aria-hidden
+        />
+      </motion.div>
+
+      <button
+        type="button"
+        onClick={saltar}
+        className="absolute inset-0 z-10 cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#EFDB28]"
+        aria-label="Saltar la animación de entrada"
+      />
+
+      <div className="pointer-events-none absolute inset-x-0 bottom-5 z-20 flex items-center justify-between px-5 text-[8px] tracking-[0.28em] text-white/25">
+        <span>PAVIMUN · II EDICIÓN</span>
+        <span className="text-white/45">{fase === 'tv' ? 'ENTRANDO' : 'SALTAR ›'}</span>
       </div>
-    </nav>
+    </div>
   );
 }
 
-// ---------------------------------------------------------------- la carta
+// ---------------------------------------------------------------- carta
 
-const Letter = memo(function Letter({
+const Carta = ({
   data,
   onPrint,
   onDecidir,
@@ -384,74 +331,79 @@ const Letter = memo(function Letter({
   data: Invitacion;
   onPrint: () => void;
   onDecidir: () => void;
-}) {
+}) => {
   const parrafos = [
-    'Es un placer saludarle con el mayor de los entusiasmos en nombre de todo el equipo que conforma la dirección de nuestro Modelo de Naciones Unidas. Por este medio, deseamos hacerle una invitación formal y muy especial para que tome un rol protagónico en nuestro equipo, formando parte oficialmente de nuestros miembros de la Mesa Directiva.',
-    'Sabemos bien que el éxito de una simulación diplomática depende, sobre todo, de quién esté al frente guiando las discusiones. No basta con conocer el reglamento; hace falta criterio, imparcialidad y buen manejo de grupo. Por eso pensamos en usted: su perfil encaja justo con lo que buscamos para coordinar las sesiones, orientar a los delegados y mantener un ambiente analítico, dinámico y de respeto durante todo el evento. Confiamos en que su experiencia moderando debates será clave para que las negociaciones avancen a buen ritmo y terminen en resoluciones verdaderamente sólidas frente a los temas tan exigentes que vamos a tratar.',
-    'En esta segunda edición, el comité BIS reconstruye la crisis financiera de 2008: quiebras que arrastraron mercados enteros, rescates decididos contra reloj y un tablero donde cada movimiento mueve millones. Su liderazgo será determinante para que los delegados negocien con altura, sostengan la presión y distingan entre el pánico y la estrategia.',
-    'Le agradecemos mucho el tiempo que nos ha dedicado y su buena disposición para apoyar siempre el crecimiento de nuestra comunidad académica. Quedamos muy atentos a su respuesta y ojalá podamos contar con usted. Le enviamos un cordial saludo.',
+    'Es un placer saludarle, en nombre de todo el equipo que conforma la dirección de PAVIMUN, para invitarle formalmente a formar parte de nuestra Mesa Directiva en esta segunda edición.',
+    'El éxito de una simulación diplomática depende, sobre todo, de quién está al frente guiando las discusiones. No basta con conocer el reglamento: hace falta criterio, imparcialidad y buen manejo de grupo. Por eso pensamos en usted. Su perfil encaja con el lugar que queremos darle en la mesa de esta edición.',
+    'En esta edición, el comité BIS reconstruye la crisis financiera de 2008: quiebras que arrastraron mercados enteros, rescates decididos contra reloj y un tablero donde cada movimiento mueve millones. Su presencia será determinante para que los delegados negocien con altura y distingan entre el pánico y la estrategia.',
+    'Le agradecemos el tiempo que nos ha dedicado y su disposición para acompañar el crecimiento de nuestra comunidad académica. Quedamos atentos a su respuesta, y ojalá podamos contar con usted.',
   ];
 
   return (
-    <div className="space-y-4">
-      <article className="print-letter inv-paper relative overflow-hidden px-5 py-7 text-[#182033] shadow-[0_30px_80px_rgba(0,0,0,.55)] sm:px-12 sm:py-12">
-        <div className="relative flex items-start justify-between gap-4 border-b border-[#182033]/15 pb-4">
-          <div className="flex items-center gap-2.5">
-            <img src={`${BASE}/logo-pavimun.webp`} alt="PAVIMUN" className="h-8 w-auto sm:h-10" />
+    <div>
+      <article className="print-letter inv-paper relative overflow-hidden px-5 py-8 text-[#141c2e] shadow-[0_40px_100px_-30px_rgba(11,18,32,.45)] sm:px-14 sm:py-14">
+        <div className="relative flex items-start justify-between gap-4 border-b border-[#141c2e]/15 pb-5">
+          <div className="flex items-center gap-3">
+            <img src={`${BASE}/logo-pavimun.webp`} alt="PAVIMUN" className="h-9 w-auto sm:h-11" />
             <div className="leading-tight">
-              <p className="text-[9px] font-black tracking-[0.3em] sm:text-[10px]">PAVIMUN</p>
-              <p className="text-[7px] tracking-[0.18em] text-[#182033]/55 sm:text-[8px]">
+              <p className="text-[10px] font-black tracking-[0.3em] sm:text-[11px]">PAVIMUN</p>
+              <p className="text-[7px] tracking-[0.18em] text-[#141c2e]/55 sm:text-[8px]">
                 MODELO DE NACIONES UNIDAS
               </p>
             </div>
           </div>
-          <div className="text-right text-[7.5px] leading-relaxed tracking-[0.16em] text-[#182033]/60 sm:text-[9px]">
-            <p className="font-bold text-[#182033]/80">EXP. BIS-2008-014</p>
+          <div className="text-right text-[7.5px] leading-relaxed tracking-[0.14em] text-[#141c2e]/55 sm:text-[9px]">
+            <p className="font-bold text-[#141c2e]/75">CARTA N.º 014</p>
             <p>II EDICIÓN · COMITÉ {data.comiteCodigo}</p>
-            <p className="text-[#8a1c1c]/80">CONFIDENCIAL</p>
+            <p className="text-[#8a1c1c]/75">CONFIDENCIAL</p>
           </div>
         </div>
 
-        <div className="relative mt-5 flex flex-col gap-3 text-[11px] leading-relaxed sm:flex-row sm:items-start sm:justify-between sm:text-xs">
+        <div className="relative mt-6 flex flex-col gap-3 text-[11px] leading-relaxed sm:flex-row sm:items-start sm:justify-between sm:text-xs">
           <div>
             <p className="font-bold">{data.nombre}</p>
             <p>{data.cargo}</p>
-            <p className="text-[#182033]/70">{data.comite}</p>
-            <p className="mt-2 tracking-[0.06em]">{data.evento}, Presente.</p>
+            <p className="text-[#141c2e]/70">{data.comite}</p>
+            <p className="mt-2 tracking-[0.05em]">{data.evento}, presente.</p>
           </div>
-          <p className="shrink-0 tracking-[0.1em] text-[#182033]/65 sm:text-right">
+          <p className="shrink-0 tracking-[0.08em] text-[#141c2e]/60 sm:text-right">
             {data.ciudad}, {data.fecha}
           </p>
         </div>
 
-        <div className="relative mt-6">
-          <p className="text-[8px] font-bold tracking-[0.3em] text-[#182033]/45">ASUNTO</p>
-          <h3 className="mt-1 text-[12px] font-bold tracking-[0.08em] sm:text-[13px]">
+        <div className="relative mt-7">
+          <p className="text-[8px] font-bold tracking-[0.3em] text-[#141c2e]/45">ASUNTO</p>
+          <h3 className="mt-1 text-[12px] font-bold tracking-[0.06em] sm:text-[13px]">
             INVITACIÓN A FORMAR PARTE DE LA MESA DIRECTIVA
           </h3>
         </div>
 
-        <p className="relative mt-5 text-[13px] sm:text-sm" style={{ fontFamily: "'Spectral', serif" }}>
-          Estimado {data.nombre.split(' ')[0]}:
+        <p className="relative mt-6 text-[14px] sm:text-base" style={{ fontFamily: "'Spectral', serif" }}>
+          Estimado Santiago:
         </p>
 
         <div
-          className="relative mt-3 space-y-3.5 text-justify text-[12.5px] leading-[1.8] sm:text-[13.5px]"
+          className="relative mt-3 space-y-4 text-justify text-[13px] leading-[1.85] sm:text-[14px]"
           style={{ fontFamily: "'Spectral', serif" }}
         >
           {parrafos.map((t, i) => (
             <motion.p
               key={i}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.1 + i * 0.07 }}
+              initial={{ opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.5, delay: i * 0.06 }}
             >
               {t}
             </motion.p>
           ))}
         </div>
 
-        <div className="relative mt-9 grid gap-7 sm:grid-cols-2 sm:gap-10">
+        <p className="relative mt-7 text-[13px] sm:text-[14px]" style={{ fontFamily: "'Spectral', serif" }}>
+          Cordialmente,
+        </p>
+
+        <div className="relative mt-4 grid gap-7 sm:grid-cols-2 sm:gap-12">
           {FIRMAS.map((f) => (
             <div key={f.nombre}>
               <div className="flex h-14 items-end sm:h-16">
@@ -464,16 +416,16 @@ const Letter = memo(function Letter({
                   />
                 ) : (
                   <span
-                    className="origin-left text-[26px] italic leading-none text-[#182033]/80 sm:text-[30px]"
+                    className="origin-left text-[25px] italic leading-none text-[#141c2e]/80 sm:text-[30px]"
                     style={{ fontFamily: "'Spectral', serif", transform: 'rotate(-2deg)' }}
                   >
                     {f.nombre}
                   </span>
                 )}
               </div>
-              <div className="mt-1.5 border-t border-[#182033]/40 pt-1.5">
+              <div className="mt-2 border-t border-[#141c2e]/35 pt-2">
                 <p className="text-[10.5px] font-bold tracking-wide sm:text-[11px]">{f.nombre}</p>
-                <p className="text-[8px] tracking-[0.14em] text-[#182033]/55 sm:text-[9px]">
+                <p className="text-[8px] tracking-[0.12em] text-[#141c2e]/55 sm:text-[9px]">
                   {f.cargo} · PAVIMUN
                 </p>
               </div>
@@ -481,28 +433,28 @@ const Letter = memo(function Letter({
           ))}
         </div>
 
-        <div className="relative mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-[#182033]/15 pt-3 text-[8px] tracking-[0.18em] text-[#182033]/50">
-          <span>{data.comite} · {data.evento}</span>
-          <span>Documento 1 de 1 · {data.ciudad}</span>
+        <div className="relative mt-9 flex flex-wrap items-center justify-between gap-2 border-t border-[#141c2e]/15 pt-3 text-[8px] tracking-[0.16em] text-[#141c2e]/50">
+          <span>{data.comite}</span>
+          <span>PAVIMUN II Edición · {data.ciudad}</span>
         </div>
       </article>
 
-      <div className="flex flex-col gap-2 sm:flex-row">
+      <div className="mt-5 flex flex-col gap-2 sm:flex-row">
         <button
           type="button"
           onClick={onDecidir}
-          className="group inline-flex flex-1 items-center justify-between gap-3 bg-[#EFDB28] px-5 py-4 text-left text-[#05070d] transition-[transform] duration-150 ease-out active:scale-[.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EFDB28] focus-visible:ring-offset-2 focus-visible:ring-offset-[#05070d]"
+          className="group inline-flex flex-1 items-center justify-between gap-3 bg-[#1a237e] px-5 py-4 text-left text-white transition-[transform,background-color] duration-200 hover:bg-[#151c63] active:scale-[.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1a237e] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f2eee4]"
         >
           <span>
-            <span className="block text-[8px] font-bold tracking-[0.3em] opacity-60">SIGUIENTE PASO</span>
-            <span className="mt-0.5 block text-[12px] font-black tracking-[0.16em]">RESPONDER LA INVITACIÓN</span>
+            <span className="block text-[8px] font-bold tracking-[0.3em] text-white/60">RESPONDER</span>
+            <span className="mt-0.5 block text-[12px] font-black tracking-[0.14em]">ACEPTAR LA INVITACIÓN</span>
           </span>
           <ChevronRight className="h-5 w-5 shrink-0 transition-transform duration-200 group-hover:translate-x-1" aria-hidden />
         </button>
         <button
           type="button"
           onClick={onPrint}
-          className="inline-flex items-center justify-center gap-2 border border-white/20 px-5 py-4 text-[10px] font-bold tracking-[0.2em] text-white/75 transition-colors duration-200 hover:border-white/45 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EFDB28]"
+          className="inline-flex items-center justify-center gap-2 border border-[#141c2e]/25 px-5 py-4 text-[10px] font-bold tracking-[0.18em] text-[#141c2e]/70 transition-colors duration-200 hover:border-[#141c2e]/60 hover:text-[#141c2e] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1a237e]"
         >
           <Printer className="h-4 w-4" aria-hidden />
           GUARDAR PDF
@@ -510,788 +462,118 @@ const Letter = memo(function Letter({
       </div>
     </div>
   );
-});
+};
 
-// ---------------------------------------------------------------- mercado
+// ---------------------------------------------------------------- decisión
 
-function useChart(cierre: RangoId) {
-  return useMemo(() => {
-    const r = RANGOS.find((x) => x.id === cierre) ?? RANGOS[0];
-    const pts = CIERRES.slice(r.from, r.to + 1);
-    const W = 780;
-    const H = 300;
-    const PL = 44;
-    const PR = 56;
-    const PT = 18;
-    const PB = 34;
-    const min = Math.min(...pts.map((p) => p.v)) - 320;
-    const max = Math.max(...pts.map((p) => p.v)) + 320;
-    const x = (i: number) =>
-      pts.length === 1 ? PL + (W - PL - PR) / 2 : PL + (i * (W - PL - PR)) / (pts.length - 1);
-    const y = (v: number) => PT + ((max - v) / (max - min)) * (H - PT - PB);
+function Decision({ data, onPrint }: { data: Invitacion; onPrint: () => void }) {
+  const [abierto, setAbierto] = useState<'aceptar' | 'info' | null>(null);
 
-    const ptsXY = pts.map((p, i) => ({ x: x(i), y: y(p.v) }));
-    let d = '';
-    if (ptsXY.length) {
-      d = `M${ptsXY[0].x},${ptsXY[0].y}`;
-      for (let i = 0; i < ptsXY.length - 1; i += 1) {
-        const p1 = ptsXY[i];
-        const p2 = ptsXY[i + 1];
-        const p0 = i > 0 ? ptsXY[i - 1] : p1;
-        const p3 = i + 2 < ptsXY.length ? ptsXY[i + 2] : p2;
-        const c1x = p1.x + (p2.x - p0.x) / 6;
-        const c1y = p1.y + (p2.y - p0.y) / 6;
-        const c2x = p2.x - (p3.x - p1.x) / 6;
-        const c2y = p2.y - (p3.y - p1.y) / 6;
-        d += ` C${c1x},${c1y} ${c2x},${c2y} ${p2.x},${p2.y}`;
-      }
-    }
-    const area = ptsXY.length
-      ? `${d} L${ptsXY[ptsXY.length - 1].x},${H - PB} L${PL},${H - PB} Z`
-      : '';
-
-    return { r, pts, ptsXY, d, area, x, y, W, H, PL, PR, PT, PB, min, max };
-  }, [cierre]);
-}
-
-function MercadoPanel({ onDecidir }: { onDecidir: () => void }) {
-  const [rango, setRango] = useState<RangoId>('todo');
-  const [sel, setSel] = useState(CIERRES.length - 1);
-  const [hover, setHover] = useState<number | null>(null);
-  const g = useChart(rango);
-  const idx = hover ?? Math.min(Math.max(sel, g.r.from), g.r.to);
-  const local = Math.max(0, Math.min(g.pts.length - 1, idx - g.r.from));
-  const punto = g.pts[local];
-  const primero = g.pts[0];
-  const cambio = (punto.v / primero.v - 1) * 100;
-
-  const onMove = (e: ReactPointerEvent<SVGSVGElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const px = ((e.clientX - rect.left) / rect.width) * g.W;
-    let best = 0;
-    let dist = Number.POSITIVE_INFINITY;
-    g.ptsXY.forEach((p, i) => {
-      const dd = Math.abs(p.x - px);
-      if (dd < dist) {
-        dist = dd;
-        best = i;
-      }
-    });
-    setHover(g.r.from + best);
-  };
+  const opciones = [
+    {
+      id: 'aceptar' as const,
+      titulo: 'Acepto el cargo',
+      detalle: 'Confirmo mi participación en la mesa directiva del BIS.',
+      url: `https://wa.me/${data.rsvp[0]}?text=${encodeURIComponent(data.mensajeAceptar)}`,
+      icono: <Check className="h-5 w-5" aria-hidden />,
+      canal: '+58 412-150 4444',
+    },
+    {
+      id: 'info' as const,
+      titulo: 'Quiero hablarlo antes',
+      detalle: 'Prefiero resolver un par de cosas con el equipo.',
+      url: `https://wa.me/${data.rsvp[1]}?text=${encodeURIComponent(data.mensajeInfo)}`,
+      icono: <MessageCircle className="h-5 w-5" aria-hidden />,
+      canal: '+58 412-293 7583',
+    },
+  ];
 
   return (
-    <div className="space-y-3">
-      <section className="border border-white/10 bg-[#0a0f18]">
-        <PanelHead
-          tag="MERCADO · DOW JONES INDUSTRIAL"
-          title={punto.d}
-          right={
-            <div className="text-right">
-              <p className="tabular-nums text-lg font-black leading-none text-white sm:text-2xl">
-                {punto.v.toLocaleString('es-VE')}
-              </p>
-              <p
-                className={`mt-1 flex items-center justify-end gap-1 text-[10px] font-bold tabular-nums ${
-                  cambio < 0 ? 'text-[#ff5c5c]' : 'text-[#31d0aa]'
-                }`}
-              >
-                {cambio < 0 ? <ArrowDownRight className="h-3 w-3" aria-hidden /> : <ArrowUpRight className="h-3 w-3" aria-hidden />}
-                {puntajeVisible(cambio)}
-              </p>
-            </div>
-          }
-        />
+    <section className="relative bg-[#0b1220] px-5 py-20 text-white sm:py-28">
+      <div className="mx-auto max-w-2xl">
+        <p className="text-[9px] tracking-[0.38em] text-[#EFDB28]">RESPUESTA</p>
+        <h2 className="mt-3 text-[clamp(1.9rem,7vw,3rem)] font-black leading-[1.02] tracking-tight">
+          ¿Acepta el asiento?
+        </h2>
+        <p className="mt-3 max-w-md text-[13px] leading-relaxed text-white/55">
+          La respuesta se envía por WhatsApp, con el mensaje ya redactado. Solo hay que darle enviar.
+        </p>
 
-        <div className="flex flex-wrap items-center gap-1 border-b border-white/10 px-3 py-2">
-          <span className="mr-2 hidden text-[8px] tracking-[0.3em] text-white/30 sm:inline">RANGO</span>
-          {RANGOS.map((r) => (
-            <button
-              key={r.id}
-              type="button"
-              onClick={() => {
-                setRango(r.id);
-                setHover(null);
-                setSel((s) => Math.min(Math.max(s, r.from), r.to));
-              }}
-              aria-pressed={rango === r.id}
-              className={`min-h-[32px] px-3 text-[9px] font-bold tracking-[0.2em] transition-colors duration-150 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#EFDB28] ${
-                rango === r.id
-                  ? 'bg-[#EFDB28] text-[#05070d]'
-                  : 'text-white/45 hover:bg-white/5 hover:text-white/80'
-              }`}
+        <div className="mt-8 space-y-2.5">
+          {opciones.map((o) => (
+            <a
+              key={o.id}
+              href={o.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setAbierto(o.id)}
+              className="group flex items-center gap-4 border border-white/12 bg-white/[0.03] px-4 py-4 transition-colors duration-200 hover:border-[#EFDB28]/50 hover:bg-white/[0.06] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EFDB28] sm:px-5"
             >
-              {r.label}
-            </button>
-          ))}
-          <span className="ml-auto inline-flex items-center gap-1 text-[8px] tracking-[0.22em] text-white/25">
-            <CrosshairMini />
-            ARRASTRA PARA LEER
-          </span>
-        </div>
-
-        <div className="px-1 pb-1 pt-3">
-          <svg
-            viewBox={`0 0 ${g.W} ${g.H}`}
-            className="w-full touch-pan-y"
-            role="img"
-            aria-label={`Cierre del Dow Jones el ${punto.d}: ${punto.v} puntos, ${puntajeVisible(cambio)} desde ${primero.d}`}
-            onPointerMove={onMove}
-            onPointerDown={onMove}
-            onPointerLeave={() => setHover(null)}
-          >
-            <defs>
-              <linearGradient id="invArea" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#EFDB28" stopOpacity="0.3" />
-                <stop offset="100%" stopColor="#EFDB28" stopOpacity="0" />
-              </linearGradient>
-            </defs>
-
-            {[0.25, 0.5, 0.75].map((f) => {
-              const v = g.min + (g.max - g.min) * f;
-              const yy = g.y(v);
-              return (
-                <g key={f}>
-                  <line x1={g.PL} x2={g.W - g.PR} y1={yy} y2={yy} stroke="rgba(255,255,255,.07)" strokeDasharray="2 4" />
-                  <text x={g.PL - 6} y={yy + 3} textAnchor="end" fontSize="8" fill="rgba(255,255,255,.28)">
-                    {Math.round(v).toLocaleString('es-VE')}
-                  </text>
-                </g>
-              );
-            })}
-
-            <path d={g.area} fill="url(#invArea)" />
-            <motion.path
-              key={rango}
-              d={g.d}
-              fill="none"
-              stroke="#EFDB28"
-              strokeWidth="2"
-              strokeLinecap="round"
-              initial={{ pathLength: 0, opacity: 0.4 }}
-              animate={{ pathLength: 1, opacity: 1 }}
-              transition={{ duration: 0.9, ease: 'easeOut' }}
-            />
-
-            {g.ptsXY.map((p, i) => (
-              <g key={g.pts[i].d}>
-                <circle
-                  cx={p.x}
-                  cy={p.y}
-                  r={i === local ? 5 : 2.6}
-                  fill={i === local ? '#EFDB28' : '#0a0f18'}
-                  stroke="#EFDB28"
-                  strokeWidth={i === local ? 2 : 1.5}
-                />
-                <text x={p.x} y={g.H - 12} textAnchor="middle" fontSize="7.5" fill="rgba(255,255,255,.36)">
-                  {g.pts[i].d}
-                </text>
-              </g>
-            ))}
-
-            {g.ptsXY[local] && (
-              <g>
-                <line
-                  x1={g.ptsXY[local].x}
-                  x2={g.ptsXY[local].x}
-                  y1={g.PT}
-                  y2={g.H - g.PB}
-                  stroke="rgba(239,219,40,.3)"
-                  strokeDasharray="2 3"
-                />
-                <rect
-                  x={g.W - g.PR + 2}
-                  y={g.ptsXY[local].y - 9}
-                  width={g.PR - 6}
-                  height={17}
-                  fill="#EFDB28"
-                />
-                <text
-                  x={g.W - g.PR + 6}
-                  y={g.ptsXY[local].y + 3}
-                  fontSize="9"
-                  fontWeight="700"
-                  fill="#05070d"
-                >
-                  {punto.v.toLocaleString('es-VE')}
-                </text>
-              </g>
-            )}
-          </svg>
-        </div>
-
-        <div className="border-t border-white/10 px-4 py-3">
-          <p className="flex items-start gap-2 text-[10.5px] leading-relaxed text-white/55">
-            <Zap className="mt-0.5 h-3 w-3 shrink-0 text-[#EFDB28]" aria-hidden />
-            {punto.nota}
-          </p>
-        </div>
-      </section>
-
-      <section className="border border-white/10 bg-[#0a0f18]">
-        <PanelHead
-          tag="TABLERO · 2008"
-          title="POSICIONES"
-          right={<span className="text-[8px] tracking-[0.24em] text-white/30">TOCA UNA FILA</span>}
-        />
-        <ul className="divide-y divide-white/5">
-          {MOVERS.map((m) => {
-            const activo = sel === m.idx;
-            return (
-              <li key={m.nom}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setRango('todo');
-                    setSel(m.idx);
-                    setHover(null);
-                  }}
-                  className={`flex min-h-[48px] w-full items-center justify-between gap-3 px-4 py-2.5 text-left transition-colors duration-150 focus:outline-none focus-visible:bg-white/5 ${
-                    activo ? 'bg-[#EFDB28]/[0.07]' : 'hover:bg-white/[0.03]'
-                  }`}
-                >
-                  <span className="flex min-w-0 items-center gap-2.5">
-                    <span className={`h-6 w-[2px] ${activo ? 'bg-[#EFDB28]' : 'bg-white/10'}`} aria-hidden />
-                    <span className="truncate text-[11px] font-bold tracking-[0.12em] text-white/85">{m.nom}</span>
-                  </span>
-                  <span className="flex shrink-0 items-center gap-3">
-                    <span className="tabular-nums text-[10px] text-white/45">{m.val}</span>
-                    <span
-                      className={`w-[62px] text-right text-[10px] font-bold tabular-nums ${
-                        m.pct < 0 ? 'text-[#ff5c5c]' : 'text-[#31d0aa]'
-                      }`}
-                    >
-                      {puntajeVisible(m.pct)}
-                    </span>
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-        <div className="border-t border-white/10 px-4 py-3 text-[9px] leading-relaxed tracking-[0.1em] text-white/30">
-          Cifras de referencia del colapso financiero de 2008. El comité BIS trabaja sobre ellas.
-        </div>
-      </section>
-
-      <button
-        type="button"
-        onClick={onDecidir}
-        className="flex w-full items-center justify-between gap-3 border border-[#EFDB28]/35 px-4 py-3.5 text-left transition-colors duration-200 hover:bg-[#EFDB28]/[0.07] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EFDB28]"
-      >
-        <span className="text-[10px] font-bold leading-relaxed tracking-[0.18em] text-[#EFDB28]">
-          ESTOS SON LOS NÚMEROS QUE VAS A DIRIGIR
-        </span>
-        <ChevronRight className="h-4 w-4 shrink-0 text-[#EFDB28]" aria-hidden />
-      </button>
-    </div>
-  );
-}
-
-function CrosshairMini() {
-  return (
-    <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden>
-      <path d="M5 0v10M0 5h10" stroke="currentColor" strokeWidth="1" />
-    </svg>
-  );
-}
-
-// ---------------------------------------------------------------- archivo
-
-function Lightbox({ index, onClose }: { index: number | null; onClose: () => void }) {
-  const closeRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (index === null) return;
-    closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prev;
-    };
-  }, [index, onClose]);
-
-  return (
-    <AnimatePresence>
-      {index !== null && (
-        <motion.div
-          role="dialog"
-          aria-modal="true"
-          aria-label={FOTOS[index].cap}
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/92 p-4 backdrop-blur"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.18 }}
-          onClick={onClose}
-        >
-          <motion.figure
-            className="relative w-full max-w-4xl"
-            initial={{ scale: 0.96, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.98, opacity: 0 }}
-            transition={{ duration: 0.22 }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <img
-              src={FOTOS[index].src}
-              alt={FOTOS[index].alt}
-              className="max-h-[76vh] w-full object-contain"
-              style={{ outline: '1px solid rgba(255,255,255,.08)', outlineOffset: -1 }}
-            />
-            <figcaption className="mt-3 flex items-center justify-between gap-4 text-[9px] tracking-[0.24em] text-white/60">
-              <span>{FOTOS[index].cap} · {FOTOS[index].pie}</span>
-              <span className="text-white/30">ARCHIVO 2008</span>
-            </figcaption>
-            <button
-              ref={closeRef}
-              type="button"
-              onClick={onClose}
-              className="absolute -top-11 right-0 inline-flex h-10 w-10 items-center justify-center border border-white/25 bg-black/60 text-white transition-colors duration-150 hover:bg-white hover:text-black focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EFDB28]"
-              aria-label="Cerrar imagen"
-            >
-              <X className="h-4 w-4" aria-hidden />
-            </button>
-          </motion.figure>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
-}
-
-function ArchivoPanel({ onOpen }: { onOpen: (i: number) => void }) {
-  return (
-    <section className="border border-white/10 bg-[#0a0f18]">
-      <PanelHead
-        tag="ARCHIVO HISTÓRICO"
-        title="2008 EN IMÁGENES"
-        right={<span className="text-[8px] tracking-[0.24em] text-white/30">DESLIZA</span>}
-      />
-      <div className="inv-scroll inv-snap flex gap-3 overflow-x-auto px-4 py-4 sm:grid sm:grid-cols-3 sm:overflow-visible">
-        {FOTOS.map((f, i) => (
-          <button
-            key={f.src}
-            type="button"
-            onClick={() => onOpen(i)}
-            className="group relative w-[74vw] shrink-0 overflow-hidden border border-white/10 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EFDB28] sm:w-auto"
-            aria-label={`Ampliar: ${f.cap}`}
-          >
-            <img
-              src={f.src}
-              alt={f.alt}
-              loading="lazy"
-              className="h-56 w-full object-cover opacity-80 grayscale transition-[opacity,transform,filter] duration-500 group-hover:scale-[1.03] group-hover:opacity-100 group-hover:grayscale-0 sm:h-48"
-              style={{ outline: '1px solid rgba(255,255,255,.06)', outlineOffset: -1 }}
-            />
-            <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
-            <span className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-2">
-              <span>
-                <span className="block text-[10px] font-bold tracking-[0.2em] text-white/90">{f.cap}</span>
-                <span className="mt-0.5 block text-[8px] tracking-[0.16em] text-white/45">{f.pie}</span>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center border border-white/15 text-[#EFDB28]">
+                {o.icono}
               </span>
-              <Maximize2 className="h-3.5 w-3.5 shrink-0 text-[#EFDB28]" aria-hidden />
-            </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[13px] font-bold tracking-tight text-white">{o.titulo}</span>
+                <span className="mt-0.5 block text-[10.5px] leading-relaxed text-white/40">{o.detalle}</span>
+              </span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-white/25 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#EFDB28]" aria-hidden />
+            </a>
+          ))}
+        </div>
+
+        <p
+          className={`mt-4 flex items-start gap-2 text-[10px] leading-relaxed text-white/35 transition-opacity duration-300 ${
+            abierto ? 'opacity-100' : 'opacity-0'
+          }`}
+          aria-live="polite"
+        >
+          <Lock className="mt-0.5 h-3 w-3 shrink-0" aria-hidden />
+          {abierto
+            ? 'Se abrió WhatsApp con el mensaje escrito. Si no abrió, escríbanos al ' +
+              opciones.find((o) => o.id === abierto)?.canal +
+              '.'
+            : ''}
+        </p>
+
+        <div className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-white/10 pt-5 text-[9px] tracking-[0.16em] text-white/30">
+          <button
+            type="button"
+            onClick={onPrint}
+            className="inline-flex items-center gap-1.5 transition-colors hover:text-white/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EFDB28]"
+          >
+            <FileText className="h-3.5 w-3.5" aria-hidden />
+            GUARDAR LA CARTA
           </button>
-        ))}
-      </div>
-      <div className="border-t border-white/10 px-4 py-3 text-[9px] leading-relaxed tracking-[0.12em] text-white/30">
-        Material de referencia del comité. No es decoración: cada imagen corresponde a un punto de la línea de tiempo que se debate.
+          <span className="inline-flex items-center gap-1.5">
+            <Lock className="h-3 w-3" aria-hidden />
+            ENLACE PRIVADO
+          </span>
+          <Link to="/" className="ml-auto inline-flex items-center gap-1 text-white/45 transition-colors hover:text-white">
+            PAVIMUN
+            <ChevronRight className="h-3 w-3" aria-hidden />
+          </Link>
+        </div>
       </div>
     </section>
   );
 }
 
-// ---------------------------------------------------------------- audio
-
-function AudioPanel({
-  musicOn,
-  videoSound,
-  volumen,
-  pos,
-  dur,
-  onPlay,
-  onSeek,
-  onVolume,
-  onVideoSound,
-}: {
-  musicOn: boolean;
-  videoSound: boolean;
-  volumen: number;
-  pos: number;
-  dur: number;
-  onPlay: () => void;
-  onSeek: (t: number) => void;
-  onVolume: (v: number) => void;
-  onVideoSound: () => void;
-}) {
-  const barras = useMemo(() => [14, 22, 34, 26, 44, 30, 18, 38, 28, 46, 24, 16, 32, 40, 20, 28, 36, 22, 30, 18], []);
-  const fmt = (s: number) => {
-    const m = Math.floor(s / 60);
-    const r = Math.floor(s % 60);
-    return `${m}:${String(r).padStart(2, '0')}`;
-  };
-
-  return (
-    <div className="space-y-3">
-      <section className="border border-white/10 bg-[#0a0f18]">
-        <PanelHead
-          tag="MESA DE SONIDO"
-          title="BANDA SONORA"
-          right={
-            <span className="inline-flex items-center gap-1.5 text-[8px] tracking-[0.22em] text-white/30">
-              <Radio className="h-3 w-3" aria-hidden />
-              {musicOn ? 'EN VIVO' : 'EN PAUSA'}
-            </span>
-          }
-        />
-
-        <div className="px-4 pt-5">
-          <div className="inv-eq flex h-24 items-end gap-[3px]" aria-hidden>
-            {barras.map((h, i) => (
-              <span
-                key={i}
-                className="flex-1 rounded-sm bg-[#EFDB28]"
-                style={{
-                  height: `${Math.max(10, h * (0.4 + volumen * 1.6))}px`,
-                  animationDelay: `${(i % 7) * 0.11}s`,
-                  animationDuration: `${0.9 + (i % 5) * 0.12}s`,
-                  animationPlayState: musicOn ? 'running' : 'paused',
-                  opacity: musicOn ? 0.9 : 0.25,
-                }}
-              />
-            ))}
-          </div>
-
-          <div className="mt-5 flex items-start gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-[#EFDB28]/30 bg-[#EFDB28]/[0.06]">
-              <Disc3 className={`h-5 w-5 text-[#EFDB28] ${musicOn ? 'animate-spin' : ''}`} style={{ animationDuration: '6s' }} aria-hidden />
-            </div>
-            <div className="min-w-0">
-              <p className="truncate text-[13px] font-bold text-white">Starboy</p>
-              <p className="truncate text-[10px] tracking-[0.14em] text-white/40">THE WEEKND · BANDA SONORA DEL EXPEDIENTE</p>
-            </div>
-          </div>
-
-          <div className="mt-5">
-            <div className="flex items-center justify-between text-[9px] tabular-nums tracking-[0.12em] text-white/35">
-              <span>{fmt(Math.max(pos, MUSIC_START))}</span>
-              <span>{fmt(dur || 230)}</span>
-            </div>
-            <input
-              type="range"
-              min={MUSIC_START}
-              max={Math.max(dur, MUSIC_START + 1)}
-              step={0.5}
-              value={Math.max(pos, MUSIC_START)}
-              onChange={(e) => onSeek(Number(e.target.value))}
-              aria-label="Posición de la música"
-              className="inv-slider mt-1 h-6 w-full cursor-pointer"
-            />
-          </div>
-
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={onPlay}
-              className="inline-flex min-h-[44px] items-center gap-2 bg-[#EFDB28] px-4 text-[10px] font-black tracking-[0.2em] text-[#05070d] transition-transform duration-150 active:scale-[.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EFDB28]"
-            >
-              {musicOn ? <Volume2 className="h-4 w-4" aria-hidden /> : <VolumeX className="h-4 w-4" aria-hidden />}
-              {musicOn ? 'SILENCIAR' : 'ACTIVAR MÚSICA'}
-            </button>
-            <button
-              type="button"
-              onClick={() => onSeek(MUSIC_START)}
-              className="inline-flex min-h-[44px] items-center gap-2 border border-white/20 px-4 text-[10px] font-bold tracking-[0.18em] text-white/70 transition-colors duration-150 hover:border-white/45 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EFDB28]"
-            >
-              <Clock className="h-3.5 w-3.5" aria-hidden />
-              AL CORO
-            </button>
-          </div>
-
-          <div className="mt-5 flex items-center gap-2.5">
-            <span className="text-[8px] tracking-[0.26em] text-white/30">VOL</span>
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={Math.round(volumen * 100)}
-              onChange={(e) => onVolume(Number(e.target.value) / 100)}
-              aria-label="Volumen de la música"
-              className="inv-slider h-6 flex-1 cursor-pointer"
-            />
-            <span className="w-8 text-right text-[9px] tabular-nums text-white/40">{Math.round(volumen * 100)}</span>
-          </div>
-        </div>
-
-        <div className="mt-4 border-t border-white/10 px-4 py-3">
-          <button
-            type="button"
-            onClick={onVideoSound}
-            aria-pressed={videoSound}
-            className="flex min-h-[44px] w-full items-center justify-between gap-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EFDB28]"
-          >
-            <span>
-              <span className="block text-[10px] font-bold tracking-[0.16em] text-white/80">AUDIO DEL NOTICIERO</span>
-              <span className="mt-0.5 block text-[9px] text-white/35">Voz original del video de fondo · 22%</span>
-            </span>
-            <span
-              className={`relative h-6 w-11 shrink-0 border transition-colors duration-200 ${
-                videoSound ? 'border-[#EFDB28]/60 bg-[#EFDB28]/20' : 'border-white/20 bg-white/5'
-              }`}
-              aria-hidden
-            >
-              <span
-                className={`absolute top-0.5 h-4 w-4 transition-[left,background-color] duration-200 ${
-                  videoSound ? 'left-[22px] bg-[#EFDB28]' : 'left-0.5 bg-white/40'
-                }`}
-              />
-            </span>
-          </button>
-        </div>
-      </section>
-
-      <section className="border border-white/10 bg-[#0a0f18] px-4 py-4">
-        <p className="flex items-start gap-2 text-[10px] leading-relaxed text-white/45">
-          <Headphones className="mt-0.5 h-3.5 w-3.5 shrink-0 text-white/30" aria-hidden />
-          La música entra sola justo antes del coro, a volumen bajo, y el video conserva el audio del noticiero.
-          Puedes apagar cualquiera de los dos sin salir de esta pantalla.
-        </p>
-      </section>
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------- decisión
-
-function DecidirPanel({ data }: { data: Invitacion }) {
-  const [opcion, setOpcion] = useState<'aceptar' | 'info'>('aceptar');
-  const [ejecutado, setEjecutado] = useState(false);
-
-  const waUrl =
-    opcion === 'aceptar'
-      ? `https://wa.me/${data.rsvp[0]}?text=${encodeURIComponent(data.mensajeAceptar)}`
-      : `https://wa.me/${data.rsvp[1]}?text=${encodeURIComponent(data.mensajeInfo)}`;
-
-  const filas: ReadonlyArray<[string, string]> = [
-    ['INSTRUMENTO', `MESA DIRECTIVA · ${data.comiteCodigo}`],
-    ['EMISOR', 'PAVIMUN II EDICIÓN'],
-    ['ASIENTO', data.cargo.toUpperCase()],
-    ['TITULAR', data.nombre.toUpperCase()],
-    ['VIGENCIA', 'Hasta la sesión inaugural'],
-  ];
-
-  return (
-    <div className="space-y-3">
-      <section className="relative overflow-hidden border border-white/10 bg-[#0a0f18]">
-        <PanelHead
-          tag="EJECUCIÓN"
-          title="ORDEN DE RESPUESTA"
-          right={<Stamp className="h-4 w-4 text-[#EFDB28]" aria-hidden />}
-        />
-
-        <div className="divide-y divide-white/5">
-          {filas.map(([k, v]) => (
-            <div key={k} className="flex items-baseline justify-between gap-4 px-4 py-2.5">
-              <span className="text-[8px] tracking-[0.28em] text-white/30">{k}</span>
-              <span className="truncate text-right text-[10.5px] font-bold tracking-[0.1em] text-white/80">{v}</span>
-            </div>
-          ))}
-        </div>
-
-        <div className="border-t border-white/10 p-4">
-          <p className="text-[8px] tracking-[0.28em] text-white/30">TIPO DE ORDEN</p>
-          <div className="mt-2 grid gap-2 sm:grid-cols-2">
-            {(
-              [
-                { id: 'aceptar', t: 'ACEPTAR EL CARGO', d: 'Confirmo mi participación en la mesa directiva.' },
-                { id: 'info', t: 'PEDIR INFORMACIÓN', d: 'Quiero resolver dudas antes de responder.' },
-              ] as const
-            ).map((o) => {
-              const on = opcion === o.id;
-              return (
-                <button
-                  key={o.id}
-                  type="button"
-                  onClick={() => setOpcion(o.id)}
-                  aria-pressed={on}
-                  className={`flex min-h-[64px] items-start gap-3 border p-3 text-left transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EFDB28] ${
-                    on ? 'border-[#EFDB28]/70 bg-[#EFDB28]/[0.08]' : 'border-white/12 hover:border-white/25'
-                  }`}
-                >
-                  <span
-                    className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center border ${
-                      on ? 'border-[#EFDB28] bg-[#EFDB28]' : 'border-white/30'
-                    }`}
-                    aria-hidden
-                  >
-                    {on && <Check className="h-3 w-3 text-[#05070d]" strokeWidth={3} />}
-                  </span>
-                  <span>
-                    <span className={`block text-[10px] font-black tracking-[0.14em] ${on ? 'text-[#EFDB28]' : 'text-white/75'}`}>
-                      {o.t}
-                    </span>
-                    <span className="mt-1 block text-[9.5px] leading-relaxed text-white/35">{o.d}</span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          <a
-            href={waUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => setEjecutado(true)}
-            className="mt-4 flex min-h-[52px] w-full items-center justify-center gap-2 bg-[#EFDB28] px-5 text-[11px] font-black tracking-[0.22em] text-[#05070d] transition-transform duration-150 ease-out active:scale-[.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EFDB28] focus-visible:ring-offset-2 focus-visible:ring-offset-[#05070d]"
-          >
-            {opcion === 'aceptar' ? <CircleCheckBig className="h-4 w-4" aria-hidden /> : <MessageCircle className="h-4 w-4" aria-hidden />}
-            EJECUTAR POR WHATSAPP
-          </a>
-
-          <p className="mt-3 flex items-center justify-center gap-1.5 text-[8.5px] tracking-[0.16em] text-white/25">
-            <ShieldCheck className="h-3 w-3" aria-hidden />
-            SE ABRE WHATSAPP CON EL MENSAJE YA ESCRITO
-          </p>
-
-          <div className="mt-4 grid grid-cols-2 gap-2 text-[8px] tracking-[0.16em] text-white/25">
-            <span className="flex items-center gap-1.5">
-              <Clock className="h-3 w-3" aria-hidden />
-              RESPUESTA ABIERTA
-            </span>
-            <span className="flex items-center justify-end gap-1.5">
-              <FileText className="h-3 w-3" aria-hidden />
-              CARTA GUARDABLE EN PDF
-            </span>
-          </div>
-        </div>
-
-        <AnimatePresence>
-          {ejecutado && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="pointer-events-none absolute inset-0 flex items-end justify-end p-5"
-            >
-              <span className="inv-stamp border-4 border-[#31d0aa] px-3 py-1.5 text-[13px] font-black tracking-[0.16em] text-[#31d0aa]/90">
-                {opcion === 'aceptar' ? 'ACEPTADO' : 'ENVIADO'}
-              </span>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </section>
-
-      <section className="border border-white/10 bg-[#0a0f18]">
-        <div className="flex items-center gap-2.5 px-4 py-3">
-          <Activity className="h-3.5 w-3.5 text-[#EFDB28]" aria-hidden />
-          <p className="text-[9px] tracking-[0.2em] text-white/40">
-            DOS CANALES · RESPUESTA DIRECTA CON EL EQUIPO ORGANIZADOR
-          </p>
-        </div>
-      </section>
-
-      <Link
-        to="/"
-        className="group flex items-center justify-between gap-3 border border-white/10 px-4 py-3.5 transition-colors duration-200 hover:border-white/30 hover:bg-white/[0.03] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EFDB28]"
-      >
-        <span className="text-[9.5px] font-bold tracking-[0.2em] text-white/50 group-hover:text-white/80">
-          CUANDO TERMINES, ESTA ES LA PUERTA A PAVIMUN
-        </span>
-        <span className="inline-flex shrink-0 items-center gap-1 text-[9px] font-bold tracking-[0.2em] text-[#EFDB28]">
-          ENTRAR
-          <ChevronRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden />
-        </span>
-      </Link>
-    </div>
-  );
-}
-
 // ---------------------------------------------------------------- pantalla
-
-function Boot({ nombre }: { nombre: string }) {
-  const lineas = [
-    'CONECTANDO CON LA FED ......... OK',
-    'VERIFICANDO EXPEDIENTE ........ OK',
-    'CIFRADO DEL ENLACE ............ OK',
-    `MESA DIRECTIVA BIS ............ 1 ASIENTO PARA ${nombre.split(' ')[0].toUpperCase()}`,
-  ];
-  return (
-    <motion.div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-[#05070d] px-6"
-      initial={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.4 }}
-    >
-      <div className="w-full max-w-sm">
-        <div className="mb-4 flex items-center gap-2 text-[9px] tracking-[0.3em] text-white/35">
-          <Terminal className="h-3.5 w-3.5 text-[#EFDB28]" aria-hidden />
-          SESIÓN INICIADA
-        </div>
-        {lineas.map((l, i) => (
-          <p
-            key={l}
-            className="inv-boot-line text-[10px] leading-6 tracking-[0.12em] text-white/60"
-            style={{ animationDelay: `${i * 0.32}s` }}
-          >
-            {l}
-          </p>
-        ))}
-        <div className="mt-4 h-px w-full bg-white/10">
-          <motion.div
-            className="h-px bg-[#EFDB28]"
-            initial={{ width: 0 }}
-            animate={{ width: '100%' }}
-            transition={{ duration: BOOT_MS / 1000, ease: 'linear' }}
-          />
-        </div>
-      </div>
-    </motion.div>
-  );
-}
-
-function NoDisponible() {
-  return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-[#05070d] px-6 text-center text-white">
-      <div>
-        <p className="text-[9px] tracking-[0.4em] text-[#ff5c5c]">ACCESO RESTRINGIDO</p>
-        <h1 className="mt-3 text-2xl font-black tracking-tight sm:text-3xl">EXPEDIENTE NO DISPONIBLE</h1>
-        <p className="mt-3 text-xs text-white/45">Este enlace no corresponde a una invitación activa.</p>
-      </div>
-    </div>
-  );
-}
 
 export default function CartaInvitacion() {
   const { token = '' } = useParams();
-  const reduced = useReducedMotion() ?? false;
+  const reducir = useReducedMotion() ?? false;
   const hash = useSha256Hex(token);
   const data = hash ? INVITACIONES_POR_HASH[hash] : undefined;
 
-  const [opened, setOpened] = useState(false);
-  const [booting, setBooting] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [tab, setTab] = useState<TabId>('carta');
-  const [photo, setPhoto] = useState<number | null>(null);
+  const [abierta, setAbierta] = useState(false);
   const [musicOn, setMusicOn] = useState(false);
   const [videoSound, setVideoSound] = useState(true);
-  const [volumen, setVolumen] = useState(MUSIC_VOLUME);
-  const [pos, setPos] = useState(MUSIC_START);
-  const [dur, setDur] = useState(0);
 
   const audioRef = useRef<HTMLAudioElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const fadeRef = useRef<number | null>(null);
-  const posRef = useRef(MUSIC_START);
-
-  const cambiarTab = useCallback((t: TabId) => {
-    setTab(t);
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  }, []);
+  const audioIniciado = useRef(false);
 
   const fadeTo = useCallback((el: HTMLAudioElement, target: number, ms: number) => {
     if (fadeRef.current !== null) window.clearInterval(fadeRef.current);
@@ -1309,7 +591,7 @@ export default function CartaInvitacion() {
     }, 60);
   }, []);
 
-  // Privacidad: fuera de buscadores y sin caché compartida.
+  // Privacidad y tipografía.
   useEffect(() => {
     const robots = document.createElement('meta');
     robots.name = 'robots';
@@ -1318,14 +600,14 @@ export default function CartaInvitacion() {
 
     const fonts = document.createElement('link');
     fonts.rel = 'stylesheet';
-    fonts.href =
-      'https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=JetBrains+Mono:wght@400;500;700&family=Spectral:ital,wght@0,400;0,500;1,400&display=swap';
+    fonts.href = 'https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;1,400&display=swap';
     document.head.appendChild(fonts);
 
     const prevTitle = document.title;
     const prevLang = document.documentElement.lang;
-    document.title = 'Carta confidencial · PAVIMUN';
+    document.title = 'Invitación privada · PAVIMUN';
     document.documentElement.lang = 'es';
+
     return () => {
       robots.remove();
       fonts.remove();
@@ -1334,42 +616,17 @@ export default function CartaInvitacion() {
     };
   }, []);
 
+  // Bloqueo del scroll mientras corre la animación de arranque.
   useEffect(() => {
-    if (!opened) document.body.style.overflow = 'hidden';
-    else document.body.style.overflow = '';
+    document.body.style.overflow = abierta ? '' : 'hidden';
     return () => {
       document.body.style.overflow = '';
     };
-  }, [opened]);
+  }, [abierta]);
 
-  useEffect(() => {
-    if (opened || !data) return;
-    const id = window.setInterval(() => {
-      setProgress((p) => (p >= 100 ? 100 : Math.min(100, p + Math.random() * 7 + 1.5)));
-    }, 110);
-    return () => window.clearInterval(id);
-  }, [opened, data]);
-
-  useEffect(() => {
-    if (!opened) return;
-    const onKey = (e: KeyboardEvent) => {
-      const found = TABS.find((t) => t.hint === e.key);
-      if (found) cambiarTab(found.id);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [opened, cambiarTab]);
-
-  useEffect(() => {
-    return () => {
-      if (fadeRef.current !== null) window.clearInterval(fadeRef.current);
-    };
-  }, []);
-
-  const abrir = useCallback(async () => {
-    setOpened(true);
-    setBooting(!reduced);
-    if (!reduced) window.setTimeout(() => setBooting(false), BOOT_MS);
+  const iniciarAudio = useCallback(async () => {
+    if (audioIniciado.current) return;
+    audioIniciado.current = true;
 
     const video = videoRef.current;
     if (video) {
@@ -1393,12 +650,35 @@ export default function CartaInvitacion() {
         await audio.play();
         fadeTo(audio, MUSIC_VOLUME, MUSIC_FADE_MS);
         setMusicOn(true);
-        setPos(MUSIC_START);
       } catch {
+        audioIniciado.current = false;
         setMusicOn(false);
       }
     }
-  }, [fadeTo, reduced]);
+  }, [fadeTo]);
+
+  // El navegador exige un gesto para sonar: el primero que llegue, suena.
+  useEffect(() => {
+    const gesto = () => {
+      void iniciarAudio();
+    };
+    const opts = { once: true, passive: true } as const;
+    window.addEventListener('pointerdown', gesto, opts);
+    window.addEventListener('keydown', gesto, opts);
+    window.addEventListener('wheel', gesto, opts);
+    window.addEventListener('touchstart', gesto, opts);
+    return () => {
+      window.removeEventListener('pointerdown', gesto);
+      window.removeEventListener('keydown', gesto);
+      window.removeEventListener('wheel', gesto);
+      window.removeEventListener('touchstart', gesto);
+    };
+  }, [iniciarAudio]);
+
+  const abrir = useCallback(() => {
+    setAbierta(true);
+    void iniciarAudio();
+  }, [iniciarAudio]);
 
   const alternarMusica = useCallback(() => {
     const audio = audioRef.current;
@@ -1407,8 +687,9 @@ export default function CartaInvitacion() {
       void audio
         .play()
         .then(() => {
+          audioIniciado.current = true;
           audio.volume = 0;
-          fadeTo(audio, volumen, 900);
+          fadeTo(audio, MUSIC_VOLUME, 900);
           setMusicOn(true);
         })
         .catch(() => setMusicOn(false));
@@ -1416,7 +697,7 @@ export default function CartaInvitacion() {
       audio.pause();
       setMusicOn(false);
     }
-  }, [fadeTo, volumen]);
+  }, [fadeTo]);
 
   const alternarVideo = useCallback(() => {
     const video = videoRef.current;
@@ -1425,54 +706,53 @@ export default function CartaInvitacion() {
     setVideoSound(!video.muted);
   }, []);
 
-  const buscar = useCallback((t: number) => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    audio.currentTime = t;
-    setPos(t);
-    if (audio.paused) {
-      void audio.play().then(() => setMusicOn(true)).catch(() => undefined);
-    }
+  const imprimir = useCallback(() => {
+    document.body.classList.add('printing-letter');
+    const limpiar = () => {
+      document.body.classList.remove('printing-letter');
+      window.removeEventListener('afterprint', limpiar);
+    };
+    window.addEventListener('afterprint', limpiar);
+    window.print();
   }, []);
 
-  const cambiarVolumen = useCallback(
-    (v: number) => {
-      setVolumen(v);
+  const irADecision = useCallback(() => {
+    document.getElementById('decision')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, []);
+
+  useEffect(
+    () => () => {
       if (fadeRef.current !== null) window.clearInterval(fadeRef.current);
-      const audio = audioRef.current;
-      if (audio) audio.volume = v;
     },
     [],
   );
 
-  const imprimir = useCallback(() => {
-    document.body.classList.add('printing-letter');
-    const clean = () => {
-      document.body.classList.remove('printing-letter');
-      window.removeEventListener('afterprint', clean);
-    };
-    window.addEventListener('afterprint', clean);
-    window.print();
-  }, []);
-
   if (hash === null) {
-    return <div className="min-h-[100dvh] bg-[#05070d]" aria-busy="true" />;
+    return <div className="min-h-[100dvh] bg-[#05070b]" aria-busy="true" />;
   }
 
   if (!data) {
-    return <NoDisponible />;
+    return (
+      <div className="flex min-h-[100dvh] items-center justify-center bg-[#0b1220] px-6 text-center text-white">
+        <div>
+          <p className="text-[9px] tracking-[0.4em] text-[#ff6b6b]">ACCESO RESTRINGIDO</p>
+          <h1 className="mt-3 text-2xl font-black tracking-tight sm:text-3xl">ESTA INVITACIÓN NO EXISTE</h1>
+          <p className="mt-3 text-xs text-white/45">El enlace no corresponde a una carta activa.</p>
+        </div>
+      </div>
+    );
   }
 
+  const nombre = data.nombre;
+  const primerNombre = nombre.split(' ')[0];
+
   return (
-    <div
-      className="inv-root relative min-h-[100dvh] overflow-x-hidden bg-[#05070d] text-white"
-      style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace" }}
-    >
+    <div className="inv-root relative min-h-[100dvh] overflow-x-hidden bg-[#0b1220] text-white">
       <style>{CSS}</style>
 
       <video
         ref={videoRef}
-        className="fixed inset-0 h-full w-full object-cover opacity-25"
+        className="fixed inset-0 z-0 h-full w-full object-cover opacity-[0.16]"
         src={`${BASE}/crash-2008.mp4`}
         poster={`${BASE}/archivo-1.jpg`}
         autoPlay
@@ -1482,136 +762,226 @@ export default function CartaInvitacion() {
         preload="metadata"
         aria-hidden
       />
-      <div
-        className="pointer-events-none fixed inset-0"
-        style={{
-          background:
-            'radial-gradient(120% 80% at 50% 0%, rgba(5,7,13,.35), rgba(5,7,13,.82) 60%, #05070d 100%)',
-        }}
-        aria-hidden
-      />
-      <div className="inv-grain pointer-events-none fixed inset-0 opacity-40" aria-hidden />
+      <div className="inv-grano pointer-events-none fixed inset-0 z-[1] opacity-30" aria-hidden />
 
       <audio
         ref={audioRef}
         src={`${BASE}/starboy.mp3`}
         preload="none"
-        onLoadedMetadata={(e) => setDur(e.currentTarget.duration || 0)}
         onTimeUpdate={(e) => {
           const a = e.currentTarget;
-          const s = Math.floor(a.currentTime);
-          if (s !== posRef.current) {
-            posRef.current = s;
-            setPos(s);
-          }
           if (a.duration && a.currentTime > a.duration - 0.7) a.currentTime = MUSIC_START;
         }}
       />
 
-      {!opened && <Gate progress={progress} onOpen={() => void abrir()} />}
-      <AnimatePresence>{booting && <Boot nombre={data.nombre} />}</AnimatePresence>
+      <AnimatePresence>{!abierta && <Gate onDone={abrir} reducir={reducir} />}</AnimatePresence>
 
-      {opened && (
+      {abierta && (
         <>
-          <header className="sticky top-0 z-30 border-b border-white/10 bg-[#05070d]/90 backdrop-blur-md">
-            <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-2.5">
-              <div className="flex min-w-0 items-center gap-2.5">
-                <img src={`${BASE}/logo-amarillo.webp`} alt="PAVIMUN" className="h-6 w-auto shrink-0 sm:h-7" />
-                <span className="truncate text-[8px] tracking-[0.28em] text-white/35">II EDICIÓN</span>
+          <motion.header
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+            className="fixed inset-x-0 top-0 z-40"
+          >
+            <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-5 py-4">
+              <div className="flex items-center gap-2.5">
+                <img src={`${BASE}/logo-amarillo.webp`} alt="PAVIMUN" className="h-6 w-auto" />
+                <span className="text-[7.5px] tracking-[0.3em] text-white/40">II EDICIÓN</span>
               </div>
-              <span className="hidden items-center gap-1.5 text-[9px] tracking-[0.24em] text-[#EFDB28] sm:flex">
-                <span className="inv-blink h-1.5 w-1.5 rounded-full bg-[#ff5c5c]" aria-hidden />
-                COMITÉ BIS · 2008
-              </span>
-              <div className="flex items-center gap-1.5 text-[9px] tabular-nums tracking-[0.12em] text-white/40">
-                <Clock className="h-3 w-3" aria-hidden />
-                <SessionClock />
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={alternarMusica}
+                  aria-pressed={musicOn}
+                  aria-label={musicOn ? 'Silenciar la música' : 'Activar la música'}
+                  className="inline-flex h-9 w-9 items-center justify-center border border-white/15 bg-black/40 text-white/65 backdrop-blur transition-colors hover:border-[#EFDB28] hover:text-[#EFDB28] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EFDB28]"
+                >
+                  {musicOn ? <Volume2 className="h-4 w-4" aria-hidden /> : <VolumeX className="h-4 w-4" aria-hidden />}
+                </button>
+                <button
+                  type="button"
+                  onClick={alternarVideo}
+                  aria-pressed={videoSound}
+                  aria-label={videoSound ? 'Silenciar el video' : 'Activar el sonido del video'}
+                  className="inline-flex h-9 w-9 items-center justify-center border border-white/15 bg-black/40 text-white/65 backdrop-blur transition-colors hover:border-[#EFDB28] hover:text-[#EFDB28] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EFDB28]"
+                >
+                  {videoSound ? <Video className="h-4 w-4" aria-hidden /> : <VideoOff className="h-4 w-4" aria-hidden />}
+                </button>
               </div>
             </div>
-            <Ticker />
-          </header>
+          </motion.header>
 
-          <main className="mx-auto max-w-3xl px-3 pb-[calc(84px+env(safe-area-inset-bottom))] pt-4 sm:px-5">
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <p className="flex min-w-0 items-center gap-2 text-[8px] tracking-[0.32em] text-white/30">
-                <Layers className="h-3 w-3 shrink-0" aria-hidden />
-                <span className="truncate">
-                  EXP. BIS-2008-014 · {data.cargo.toUpperCase()}
-                </span>
-              </p>
-              <p className="hidden shrink-0 items-center gap-1.5 text-[8px] tracking-[0.2em] text-white/20 sm:flex">
-                <Terminal className="h-3 w-3" aria-hidden />
-                ATAJOS 1-5
-              </p>
-            </div>
+          <main>
+            {/* portada */}
+            <section className="relative z-[2] flex min-h-[100svh] flex-col justify-between px-5 pb-10 pt-24 sm:px-8">
+              <div className="mx-auto w-full max-w-3xl">
+                <motion.p
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.7, delay: 0.15 }}
+                  className="flex items-center gap-2 text-[9px] tracking-[0.36em] text-[#EFDB28]"
+                >
+                  <Lock className="h-3 w-3" aria-hidden />
+                  INVITACIÓN PRIVADA
+                </motion.p>
 
-            <AnimatePresence mode="wait">
+                <motion.h1
+                  initial={{ opacity: 0, y: 22 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.9, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                  className="mt-6 text-[clamp(2.9rem,12vw,6.5rem)] font-black leading-[0.92] tracking-[-0.045em]"
+                >
+                  {primerNombre}{' '}
+                  <br />
+                  <span className="text-white/55">{nombre.slice(primerNombre.length).trim()}</span>
+                </motion.h1>
+
+                <motion.div
+                  initial={{ opacity: 0, y: 18 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.8, delay: 0.55 }}
+                  className="mt-8 max-w-md border-l border-[#EFDB28]/50 pl-4"
+                >
+                  <p className="text-[13px] font-bold tracking-[0.02em] text-white sm:text-[15px]">
+                    {data.cargo} · Comité {data.comiteCodigo}
+                  </p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-white/50 sm:text-[12px]">{data.comite}</p>
+                  <p className="mt-3 text-[9.5px] tracking-[0.16em] text-white/35">
+                    {data.ciudad} · {data.fecha}
+                  </p>
+                </motion.div>
+              </div>
+
               <motion.div
-                key={tab}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.8, delay: 1 }}
+                className="mx-auto flex w-full max-w-3xl items-end justify-between gap-4"
               >
-                {tab === 'carta' && (
-                  <Letter data={data} onPrint={imprimir} onDecidir={() => cambiarTab('decidir')} />
-                )}
-                {tab === 'mercado' && <MercadoPanel onDecidir={() => cambiarTab('decidir')} />}
-                {tab === 'archivo' && <ArchivoPanel onOpen={setPhoto} />}
-                {tab === 'audio' && (
-                  <AudioPanel
-                    musicOn={musicOn}
-                    videoSound={videoSound}
-                    volumen={volumen}
-                    pos={pos}
-                    dur={dur}
-                    onPlay={alternarMusica}
-                    onSeek={buscar}
-                    onVolume={cambiarVolumen}
-                    onVideoSound={alternarVideo}
-                  />
-                )}
-                {tab === 'decidir' && <DecidirPanel data={data} />}
+                <button
+                  type="button"
+                  onClick={() =>
+                    document.getElementById('apertura')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                  }
+                  className="group inline-flex items-center gap-2 text-[9px] font-bold tracking-[0.28em] text-white/45 transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EFDB28]"
+                >
+                  LEER LA CARTA
+                  <ArrowDown className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-y-0.5" aria-hidden />
+                </button>
+                <p className="text-right text-[8px] leading-relaxed tracking-[0.2em] text-white/25">
+                  PAVIMUN II EDICIÓN
+                  <br />
+                  COLEGIO PABLO VI
+                </p>
               </motion.div>
-            </AnimatePresence>
+            </section>
 
-            <footer className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4 text-[8px] tracking-[0.2em] text-white/25">
-              <span className="inline-flex items-center gap-1.5">
-                <TrendingDown className="h-3 w-3" aria-hidden />
-                PAVIMUN · COLEGIO PABLO VI
-              </span>
-              <span>{data.nombre.toUpperCase()} · {data.comiteCodigo}</span>
-            </footer>
+            {/* apertura: dos frases de la carta */}
+            <section id="apertura" className="relative z-[2] px-5 py-24 sm:px-8 sm:py-32">
+              <div className="mx-auto max-w-3xl">
+                <p className="text-[9px] tracking-[0.36em] text-white/30">DE LA CARTA</p>
+
+                <motion.blockquote
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.5 }}
+                  transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                  className="mt-6 text-[clamp(1.5rem,5.6vw,2.6rem)] font-semibold leading-[1.18] tracking-[-0.02em] text-white"
+                >
+                  «No basta con conocer el reglamento: hace falta criterio, imparcialidad y buen manejo de
+                  grupo.»
+                </motion.blockquote>
+
+                <motion.p
+                  initial={{ opacity: 0 }}
+                  whileInView={{ opacity: 1 }}
+                  viewport={{ once: true, amount: 0.6 }}
+                  transition={{ duration: 0.8, delay: 0.25 }}
+                  className="mt-10 text-[clamp(1.7rem,6.4vw,3.1rem)] font-black leading-[1.05] tracking-[-0.03em] text-[#EFDB28]"
+                >
+                  Por eso pensamos
+                  <br />
+                  en usted.
+                </motion.p>
+
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  whileInView={{ opacity: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.6, delay: 0.5 }}
+                  className="mt-10 h-px w-24 bg-white/15"
+                />
+
+                <motion.p
+                  initial={{ opacity: 0 }}
+                  whileInView={{ opacity: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.6, delay: 0.6 }}
+                  className="mt-6 max-w-md text-[12px] leading-relaxed text-white/40"
+                >
+                  {nombre}, esta carta está dirigida a usted y a nadie más. Abajo está completa, con su
+                  nombre y su asiento.
+                </motion.p>
+              </div>
+            </section>
+
+            {/* la carta */}
+            <section className="relative z-[2] bg-[#f2eee4] px-3 py-16 sm:px-8 sm:py-24">
+              <div className="mx-auto max-w-3xl">
+                <p className="mb-4 px-2 text-[9px] tracking-[0.32em] text-[#141c2e]/45">DOCUMENTO</p>
+                <Carta data={data} onPrint={imprimir} onDecidir={irADecision} />
+              </div>
+            </section>
+
+            <div id="decision">
+              <Decision data={data} onPrint={imprimir} />
+            </div>
           </main>
 
-          <Dock tab={tab} onChange={cambiarTab} />
+          <footer className="relative z-[2] bg-[#080d16] px-5 py-8 text-center">
+            <p className="text-[8px] tracking-[0.26em] text-white/25">
+              PAVIMUN II EDICIÓN · CARTA PERSONAL E INTRANSFERIBLE
+            </p>
+          </footer>
         </>
-      )}
-
-      <Lightbox index={photo} onClose={() => setPhoto(null)} />
-
-      {opened && tab !== 'audio' && (
-        <div className="fixed bottom-[calc(72px+env(safe-area-inset-bottom))] right-3 z-30 flex flex-col gap-2 sm:right-4">
-          <button
-            type="button"
-            onClick={alternarMusica}
-            aria-pressed={musicOn}
-            aria-label={musicOn ? 'Silenciar música' : 'Activar música'}
-            className="inline-flex h-10 w-10 items-center justify-center border border-white/15 bg-[#05070d]/85 text-white/70 backdrop-blur transition-colors duration-150 hover:border-[#EFDB28] hover:text-[#EFDB28] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EFDB28]"
-          >
-            {musicOn ? <Volume2 className="h-4 w-4" aria-hidden /> : <VolumeX className="h-4 w-4" aria-hidden />}
-          </button>
-          <button
-            type="button"
-            onClick={alternarVideo}
-            aria-pressed={videoSound}
-            aria-label={videoSound ? 'Silenciar el video' : 'Activar el sonido del video'}
-            className="inline-flex h-10 w-10 items-center justify-center border border-white/15 bg-[#05070d]/85 text-white/70 backdrop-blur transition-colors duration-150 hover:border-[#EFDB28] hover:text-[#EFDB28] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EFDB28]"
-          >
-            {videoSound ? <Video className="h-4 w-4" aria-hidden /> : <VideoOff className="h-4 w-4" aria-hidden />}
-          </button>
-        </div>
       )}
     </div>
   );
 }
+
+const CSS = `
+  .inv-root { --navy:#1a237e; --gold:#EFDB28; }
+  .inv-grano {
+    background-image: radial-gradient(rgba(255,255,255,.05) 1px, transparent 1px);
+    background-size: 3px 3px;
+  }
+  .inv-paper {
+    background:
+      radial-gradient(120% 90% at 100% 0%, rgba(239,219,40,.10), transparent 55%),
+      linear-gradient(178deg, #fcf9f0 0%, #f6f1e4 62%, #efe8d6 100%);
+  }
+  .inv-paper::after {
+    content:''; position:absolute; inset:0; pointer-events:none; opacity:.32;
+    background-image:
+      radial-gradient(rgba(20,28,48,.08) 1px, transparent 1px),
+      radial-gradient(rgba(20,28,48,.045) 1px, transparent 1px);
+    background-size: 4px 4px, 7px 5px;
+    background-position: 0 0, 2px 3px;
+    mix-blend-mode: multiply;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .inv-root * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+  }
+  @media print {
+    @page { margin: 14mm; }
+    body.printing-letter { background:#fff !important; }
+    body.printing-letter * { visibility: hidden; }
+    body.printing-letter .print-letter,
+    body.printing-letter .print-letter * { visibility: visible; }
+    body.printing-letter .print-letter {
+      position:absolute; left:0; top:0; width:100%;
+      box-shadow:none !important; border-radius:0 !important;
+    }
+  }
+`;
