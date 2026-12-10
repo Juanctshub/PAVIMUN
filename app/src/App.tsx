@@ -5,6 +5,7 @@ import Navigation from './components/Navigation';
 import GlobalMusicPlayer from './components/GlobalMusicPlayer';
 import SplashScreen from './components/SplashScreen';
 import PageTransition from './components/PageTransition';
+import PageMeta from './components/PageMeta';
 
 // Eagerly load Home (first page users see)
 import Home from './pages/Home';
@@ -81,6 +82,7 @@ function AppContent() {
   return (
     <>
       <ScrollToTop />
+      {!privada && <PageMeta />}
       {!privada && <Navigation />}
       {!privada && <GlobalMusicPlayer />}
       <main className={`transition-all duration-500 ease-in-out ${privada || hideNavSpacing || isOverlaidNav ? "" : "pt-[72px]"} ${isDarkPath || privada ? "bg-[#020202]" : "bg-white"}`}>
