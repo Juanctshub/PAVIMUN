@@ -21,21 +21,22 @@ const OIEA = () => {
 
   // Easter Egg States
   const [isMeltdown, setIsMeltdown] = useState(false);
-  // @ts-ignore
   const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (!isMeltdown) return;
-    let audioCtx: AudioContext;
-    // @ts-ignore
-    let interval: ReturnType<typeof setInterval>;
+    let audioCtx: AudioContext | undefined;
+    let interval: ReturnType<typeof setInterval> | undefined;
     try {
-      audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const AudioCtx = window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtx) return;
+      audioCtx = new AudioCtx();
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = 'sawtooth';
 
       const playWail = () => {
+        if (!audioCtx) return;
         osc.frequency.setValueAtTime(200, audioCtx.currentTime);
         osc.frequency.exponentialRampToValueAtTime(600, audioCtx.currentTime + 0.8);
         osc.frequency.setValueAtTime(200, audioCtx.currentTime + 1.2);
@@ -48,11 +49,13 @@ const OIEA = () => {
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start();
-    } catch (e) { }
+    } catch {
+      // audio no disponible
+    }
 
     return () => {
       if (interval) clearInterval(interval);
-      if (audioCtx) audioCtx.close();
+      if (audioCtx) void audioCtx.close();
     };
   }, [isMeltdown]);
 

@@ -50,7 +50,7 @@ const Navigation = () => {
     { path: '/banco', label: 'Economía' },
   ];
 
-  const committees: any[] = [];
+  const committees: { path: string; label: string }[] = [];
 
   const isActive = (path: string) => location.pathname === path;
 

@@ -18,6 +18,7 @@ const ConsejoSeguridad = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
 
   const [showStartBtn, setShowStartBtn] = useState(false);
+  const showStartBtnRef = useRef(false);
 
   // Easter Egg states
   const [showTicker, setShowTicker] = useState(false);
@@ -39,6 +40,7 @@ const ConsejoSeguridad = () => {
           setIsPlaying(true);
         } catch (e) {
           console.warn("Autoplay blocked", e);
+          showStartBtnRef.current = true;
           setShowStartBtn(true);
         }
       }
@@ -46,7 +48,7 @@ const ConsejoSeguridad = () => {
     attemptPlay();
 
     const timer = setTimeout(() => {
-      if (!showStartBtn) {
+      if (!showStartBtnRef.current) {
         setExiting(true);
         setTimeout(() => setLoading(false), 800);
       }

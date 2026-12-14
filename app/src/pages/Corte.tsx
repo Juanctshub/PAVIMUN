@@ -400,7 +400,9 @@ const Corte = () => {
             {/* Click-to-play Video Preview for ua.mp4 */}
             <div className="reveal my-12 border border-gray-300 shadow-md p-1 bg-gray-50 flex flex-col items-center group relative cursor-pointer" onClick={(e) => {
               const video = e.currentTarget.querySelector('video');
-              if (video) { video.paused ? video.play() : video.pause(); }
+              if (video) {
+                if (video.paused) { void video.play(); } else { video.pause(); }
+              }
             }}>
               <div className="w-full bg-[#002244] text-white text-[11px] font-bold px-3 py-2 uppercase flex justify-between tracking-wide items-center">
                 <span>Evidence File: UA_Surveillance_Footage.mp4</span>

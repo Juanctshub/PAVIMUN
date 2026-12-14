@@ -1,10 +1,10 @@
 import { useScrollReveal } from '../hooks/useScrollReveal';
-import { User, Award, Briefcase, Star, Users } from 'lucide-react';
+import { Award, Briefcase, Star, Users, Brain, User, type LucideIcon } from 'lucide-react';
 
 interface StaffMember {
   cargo: string;
   nombre: string;
-  icon?: any;
+  icon?: LucideIcon;
 }
 
 const staffMembers: StaffMember[] = [
@@ -19,8 +19,6 @@ const staffMembers: StaffMember[] = [
   { cargo: 'Jefe Protocolar', nombre: 'Pedro Velasco', icon: Briefcase },
   { cargo: 'Faculty Advisor', nombre: 'Luis "Chicho" Castillo', icon: Brain },
 ];
-
-import { Brain } from 'lucide-react';
 
 const StaffOrganizador = () => {
   useScrollReveal();
