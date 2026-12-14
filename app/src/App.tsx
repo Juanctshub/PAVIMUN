@@ -81,10 +81,11 @@ function AppContent() {
   return (
     <>
       <ScrollToTop />
+      <a href="#contenido-principal" className="skip-link">Saltar al contenido</a>
       {!privada && <PageMeta />}
       {!privada && <Navigation />}
       {!privada && <GlobalMusicPlayer />}
-      <main className={`transition-all duration-500 ease-in-out ${privada || hideNavSpacing || isOverlaidNav ? "" : "pt-[72px]"} ${isDarkPath || privada ? "bg-[#020202]" : "bg-white"}`}>
+      <main id="contenido-principal" tabIndex={-1} className={`transition-all duration-500 ease-in-out ${privada || hideNavSpacing || isOverlaidNav ? "" : "pt-[72px]"} ${isDarkPath || privada ? "bg-[#020202]" : "bg-white"}`}>
         <Suspense fallback={null}>
           <AnimatePresence mode="wait">
             <Routes location={location} key={location.pathname}>

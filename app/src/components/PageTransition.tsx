@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
 
 interface PageTransitionProps {
@@ -7,12 +7,17 @@ interface PageTransitionProps {
 
 const PageTransition = ({ children }: PageTransitionProps) => {
     const location = useLocation();
-    
+    const reduce = useReducedMotion();
+
     // Determine the overlay color based on the destination path
     // Dark paths get a black overlay, light paths get a white overlay
     const isDarkPath = ['/i-edicion'].some(p =>
         location.pathname === p || location.pathname.startsWith(p + '/')
     );
+
+    if (reduce) {
+        return <div className="w-full min-h-screen origin-top">{children}</div>;
+    }
 
     return (
         <>
@@ -25,7 +30,7 @@ const PageTransition = ({ children }: PageTransitionProps) => {
             >
                 {children}
             </motion.div>
-            
+
             {/* Cinematic Fade that matches the page color */}
             <motion.div
                 key={location.pathname + "-overlay"}

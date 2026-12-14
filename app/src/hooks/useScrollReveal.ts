@@ -3,6 +3,13 @@ import type { DependencyList } from 'react';
 
 export function useScrollReveal(deps: DependencyList = []) {
   useEffect(() => {
+    const elements = document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) {
+      elements.forEach((el) => el.classList.add('reveal-visible'));
+      return;
+    }
+
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -17,7 +24,6 @@ export function useScrollReveal(deps: DependencyList = []) {
       }
     );
 
-    const elements = document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale');
     elements.forEach((el) => observer.observe(el));
 
     return () => observer.disconnect();
