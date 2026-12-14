@@ -98,6 +98,7 @@ const CIA = () => {
       const v = videoRef.current;
       v.muted = false;
       v.volume = 0;
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza el estado del botón con el video al conceder acceso
       setIsMuted(false);
       let vol = 0;
       const ramp = setInterval(() => {

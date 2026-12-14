@@ -9,6 +9,22 @@ import { Link } from 'react-router-dom';
    Theme: Venezuelan national pride · Gold & tricolor accents
    ═══════════════════════════════════════════════════════════ */
 
+const EightStars = ({ className = '' }: { className?: string }) => (
+  <div className={`flex items-center justify-center gap-1.5 ${className}`}>
+    {[...Array(8)].map((_, i) => (
+      <Star key={i} className="w-3 h-3 text-[#FFD700] fill-[#FFD700]" style={{ animationDelay: `${i * 0.1}s` }} />
+    ))}
+  </div>
+);
+
+const TricolorBar = ({ className = '' }: { className?: string }) => (
+  <div className={`flex h-1.5 overflow-hidden rounded-full ${className}`}>
+    <div className="flex-1 bg-[#FFCC00]" />
+    <div className="flex-1 bg-[#003DA5]" />
+    <div className="flex-1 bg-[#CF142B]" />
+  </div>
+);
+
 const MesaCrisis = () => {
   useEffect(() => { window.scrollTo(0, 0); }, []);
 
@@ -33,24 +49,6 @@ const MesaCrisis = () => {
   }, []);
 
   const toggleMute = () => { if (audioRef.current) { audioRef.current.muted = !muted; setMuted(!muted); } };
-
-  // Eight Stars (Venezuelan flag) rendered as a decorative arc
-  const EightStars = ({ className = '' }: { className?: string }) => (
-    <div className={`flex items-center justify-center gap-1.5 ${className}`}>
-      {[...Array(8)].map((_, i) => (
-        <Star key={i} className="w-3 h-3 text-[#FFD700] fill-[#FFD700]" style={{ animationDelay: `${i * 0.1}s` }} />
-      ))}
-    </div>
-  );
-
-  // Venezuelan Flag Bar
-  const TricolorBar = ({ className = '' }: { className?: string }) => (
-    <div className={`flex h-1.5 overflow-hidden rounded-full ${className}`}>
-      <div className="flex-1 bg-[#FFCC00]" />
-      <div className="flex-1 bg-[#003DA5]" />
-      <div className="flex-1 bg-[#CF142B]" />
-    </div>
-  );
 
   const authorities = [
     {

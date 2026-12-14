@@ -2,9 +2,17 @@ import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 import { Star, Sparkles, User, Award, Crown, Shield, Zap } from 'lucide-react';
 
+const PARTICLES = Array.from({ length: 30 }, (_, i) => ({
+  id: i,
+  x: `${(i * 37) % 100}%`,
+  y: `${(i * 53) % 100}%`,
+  opacity: 0.1 + ((i * 17) % 40) / 100,
+  duration: 10 + ((i * 29) % 10),
+  delay: (i * 7) % 10,
+}));
+
 const PaviTopStars = () => {
   const [loading, setLoading] = useState(true);
-  const [mounted, setMounted] = useState(false);
   const containerRef = useRef(null);
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -15,7 +23,6 @@ const PaviTopStars = () => {
   const scale = useTransform(scrollYProgress, [0, 0.5], [1, 0.9]);
 
   useEffect(() => {
-    setMounted(true);
     const timer = setTimeout(() => {
       setLoading(false);
     }, 3500);
@@ -47,24 +54,12 @@ const PaviTopStars = () => {
         </div>
         
         {/* Floating Particles */}
-        {[...Array(30)].map((_, i) => (
+        {PARTICLES.map((p) => (
           <motion.div
-            key={i}
-            initial={{ 
-              x: Math.random() * 100 + "%", 
-              y: Math.random() * 100 + "%",
-              opacity: Math.random() * 0.5
-            }}
-            animate={{ 
-              y: [null, "-20%"],
-              opacity: [null, 0]
-            }}
-            transition={{ 
-              duration: Math.random() * 10 + 10, 
-              repeat: Infinity, 
-              ease: "linear",
-              delay: Math.random() * 10
-            }}
+            key={p.id}
+            initial={{ x: p.x, y: p.y, opacity: p.opacity }}
+            animate={{ y: [null, '-20%'], opacity: [null, 0] }}
+            transition={{ duration: p.duration, repeat: Infinity, ease: 'linear', delay: p.delay }}
             className="absolute w-1 h-1 bg-[#d4af37] rounded-full blur-[1px]"
           />
         ))}
@@ -137,7 +132,7 @@ const PaviTopStars = () => {
         ) : null}
       </AnimatePresence>
 
-      <div className={`relative z-10 transition-all duration-[2000ms] ${mounted && !loading ? 'opacity-100' : 'opacity-0 scale-95 blur-sm'}`}>
+      <div className={`relative z-10 transition-all duration-[2000ms] ${!loading ? 'opacity-100' : 'opacity-0 scale-95 blur-sm'}`}>
         
         {/* HERO SECTION */}
         <motion.header 

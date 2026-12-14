@@ -30,6 +30,7 @@ const Navigation = () => {
 
   // Close menu on route change
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reseteo de UI al cambiar de ruta
     setIsOpen(false);
   }, [location.pathname]);
 
