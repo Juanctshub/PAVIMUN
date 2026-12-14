@@ -68,7 +68,7 @@ const BOOT = [
   'Vídeo ............ CRT 4:3',
   'Fecha ...... 15/09/2008',
   'Cargando BIS TERMINAL',
-  'Sesión ...... s.mujica',
+  'Sesión ......... privada',
   'Enlace ......... LIVE',
   '> bis --live',
 ];
@@ -81,34 +81,60 @@ const FIRMAS = [
 // ---------------------------------------------------------------- utilidades
 
 type HashState = string | null | 'error';
+type EstadoInvitacion = { hash: HashState; data: Invitacion | null };
 
-function useSha256Hex(value: string): HashState {
-  const [hash, setHash] = useState<HashState>(null);
+function deHex(hex: string): Uint8Array<ArrayBuffer> {
+  const salida = new Uint8Array(new ArrayBuffer(hex.length / 2));
+  for (let i = 0; i < salida.length; i += 1) {
+    salida[i] = Number.parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  }
+  return salida;
+}
+
+/** El hash identifica la invitación y, con el token, abre los datos cifrados. */
+function useInvitacion(token: string): EstadoInvitacion {
+  const [estado, setEstado] = useState<EstadoInvitacion>({ hash: null, data: null });
   useEffect(() => {
     let alive = true;
     const run = async () => {
       try {
         const subtle = globalThis.crypto?.subtle;
         if (!subtle) {
-          if (alive) setHash('error');
+          if (alive) setEstado({ hash: 'error', data: null });
           return;
         }
-        const bytes = new TextEncoder().encode(value.trim().toLowerCase());
+        const bytes = new TextEncoder().encode(token.trim().toLowerCase());
         const digest = await subtle.digest('SHA-256', bytes);
         const hex = Array.from(new Uint8Array(digest))
           .map((b) => b.toString(16).padStart(2, '0'))
           .join('');
-        if (alive) setHash(hex);
+        if (!alive) return;
+        const registro = INVITACIONES_POR_HASH[hex];
+        if (!registro) {
+          setEstado({ hash: hex, data: null });
+          return;
+        }
+        const clave = await subtle.importKey('raw', digest, 'AES-GCM', false, ['decrypt']);
+        const plano = await subtle.decrypt(
+          { name: 'AES-GCM', iv: deHex(registro.iv) },
+          clave,
+          deHex(registro.cifrado),
+        );
+        const privado = JSON.parse(new TextDecoder().decode(plano)) as Pick<
+          Invitacion,
+          'nombre' | 'cargo' | 'mensajeAceptar' | 'mensajeInfo'
+        >;
+        if (alive) setEstado({ hash: hex, data: { ...registro, ...privado } });
       } catch {
-        if (alive) setHash('error');
+        if (alive) setEstado({ hash: 'error', data: null });
       }
     };
     void run();
     return () => {
       alive = false;
     };
-  }, [value]);
-  return hash;
+  }, [token]);
+  return estado;
 }
 
 // ---------------------------------------------------------------- arranque
@@ -904,8 +930,7 @@ function Decision({ data, reducir }: { data: Invitacion; reducir: boolean }) {
 export default function CartaInvitacion() {
   const { token = '' } = useParams();
   const reducir = useReducedMotion() ?? false;
-  const hash = useSha256Hex(token);
-  const data = typeof hash === 'string' && hash.length === 64 ? INVITACIONES_POR_HASH[hash] : undefined;
+  const { hash, data } = useInvitacion(token);
 
   const [abierta, setAbierta] = useState(false);
   const [musicOn, setMusicOn] = useState(false);
