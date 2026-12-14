@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Scale, Gavel, Shield, BookOpen, Award, Briefcase, GraduationCap, Volume2, VolumeX, Landmark, Star, FileText } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useLoopingAudio } from '../hooks/useLoopingAudio';
 
 const MesaCorte = () => {
   useEffect(() => { window.scrollTo(0, 0); }, []);
@@ -9,22 +10,7 @@ const MesaCorte = () => {
   // Audio — same as Corte page
   const audioRef = useRef<HTMLAudioElement>(null);
   const [muted, setMuted] = useState(false);
-
-  useEffect(() => {
-    const a = audioRef.current;
-    if (!a) return;
-    const fadeIn = () => {
-      let v = 0;
-      a.volume = 0;
-      const i = setInterval(() => { v += 0.005; if (v >= 0.15) { v = 0.15; clearInterval(i); } a.volume = v; }, 80);
-    };
-    a.volume = 0; a.muted = false;
-    a.play().then(fadeIn).catch(() => {
-      const tryPlay = () => { a.volume = 0; a.play().then(() => { fadeIn(); document.removeEventListener('click', tryPlay); document.removeEventListener('touchstart', tryPlay); }).catch(() => {}); };
-      document.addEventListener('click', tryPlay); document.addEventListener('touchstart', tryPlay);
-    });
-    return () => { a.pause(); a.currentTime = 0; };
-  }, []);
+  useLoopingAudio(audioRef, { volume: 0.15, fadeMs: 2400 });
 
   const toggleMute = () => { if (audioRef.current) { audioRef.current.muted = !muted; setMuted(!muted); } };
 
@@ -76,7 +62,7 @@ const MesaCorte = () => {
   return (
     <div className="min-h-screen bg-[#f8f6f0] text-[#1a1a1a] font-serif relative overflow-hidden">
       
-      <audio ref={audioRef} src="/videos/aa.mp3" loop preload="auto" />
+      <audio ref={audioRef} src="/videos/aa.mp3" loop preload="none" />
 
       {/* Mute */}
       <button onClick={toggleMute} className="fixed bottom-6 right-6 z-[60] group" title={muted ? 'Activar sonido' : 'Silenciar'}>

@@ -15,6 +15,7 @@ import {
   Activity
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useLoopingAudio } from '../hooks/useLoopingAudio';
 
 interface StaffMember {
   id: string;
@@ -62,14 +63,20 @@ const MesaCIA = () => {
     }
   ];
 
-  useEffect(() => {
-    if (audioRef.current) {
-      audioRef.current.volume = 0.4;
-      if (!isMuted) {
-        audioRef.current.play().catch(() => undefined);
-      }
+  useLoopingAudio(audioRef, { volume: 0.4, fadeMs: 1200 });
+
+  const toggleMute = () => {
+    const audio = audioRef.current;
+    const nextMuted = !isMuted;
+    setIsMuted(nextMuted);
+    if (!audio) return;
+    if (nextMuted) {
+      audio.pause();
+    } else {
+      audio.volume = 0.4;
+      audio.play().catch(() => undefined);
     }
-  }, [isMuted]);
+  };
 
   // Random glitch effect
   useEffect(() => {
@@ -90,7 +97,7 @@ const MesaCIA = () => {
       <div className="fixed inset-0 pointer-events-none z-[100] animate-scanline opacity-[0.03] bg-blue-500" />
       
       {/* AUDIO ELEMENT */}
-      <audio ref={audioRef} src="/videos/sub.mp3" loop />
+      <audio ref={audioRef} src="/videos/sub.mp3" loop preload="none" />
 
       {/* BACKGROUND DECORATIONS */}
       <div className="fixed inset-0 opacity-15 pointer-events-none">
@@ -132,7 +139,7 @@ const MesaCIA = () => {
 
             <div className="flex items-center gap-4">
               <button 
-                onClick={() => setIsMuted(!isMuted)}
+                onClick={toggleMute}
                 className="flex items-center gap-2 px-4 py-2 border border-blue-900/50 hover:bg-blue-500/10 transition-colors rounded-sm text-blue-400"
               >
                 {isMuted ? <VolumeX size={18} /> : <Volume2 size={18} />}

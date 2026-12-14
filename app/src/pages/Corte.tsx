@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Search, ChevronRight, FileText, Scale, X, Volume2, VolumeX, Download, Users } from 'lucide-react';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 import { useHideNav } from '../hooks/useHideNav';
+import { fadeAudio, onFirstGesture } from '../lib/audio';
 
 /* ═══════════════════════════════════════════════════════════
    CORTE — Jeffrey Epstein Case (2019)
@@ -220,33 +221,28 @@ const Corte = () => {
     const a = audioRef.current;
     if (!a) return;
 
-    const fadeIn = () => {
-      let v = 0;
+    let cancelGesture: (() => void) | null = null;
+    let stopFade: (() => void) | null = null;
+
+    const start = () => {
       a.volume = 0;
-      const i = setInterval(() => {
-        v += 0.005;
-        if (v >= 0.15) { v = 0.15; clearInterval(i); }
-        a.volume = v;
-      }, 80);
+      a.muted = false;
+      a.play().then(() => {
+        stopFade?.();
+        stopFade = fadeAudio(a, 0.15, 2400);
+      }).catch(() => {
+        cancelGesture = onFirstGesture(start);
+      });
     };
 
-    a.volume = 0;
-    a.muted = false;
-    a.play().then(fadeIn).catch(() => {
-      // Autoplay blocked — wait for first user click/touch
-      const tryPlay = () => {
-        a.volume = 0;
-        a.play().then(() => {
-          fadeIn();
-          document.removeEventListener('click', tryPlay);
-          document.removeEventListener('touchstart', tryPlay);
-        }).catch(() => {});
-      };
-      document.addEventListener('click', tryPlay, { once: false });
-      document.addEventListener('touchstart', tryPlay, { once: false });
-    });
+    cancelGesture = onFirstGesture(start);
 
-    return () => { a.pause(); a.currentTime = 0; };
+    return () => {
+      cancelGesture?.();
+      stopFade?.();
+      a.pause();
+      a.currentTime = 0;
+    };
   }, [loading]);
 
   const toggleMute = () => {
@@ -259,7 +255,7 @@ const Corte = () => {
 
   if (loading) return (
     <>
-      <audio ref={audioRef} src="/videos/epsteinsong.mp3" loop preload="auto" />
+      <audio ref={audioRef} src="/videos/epsteinsong.mp3" loop preload="none" />
       <GoogleIntro onDone={handleDone} />
     </>
   );
@@ -267,7 +263,7 @@ const Corte = () => {
   return (
     <div className="min-h-screen bg-white text-[#1a1a1a] font-sans selection:bg-[#002244] selection:text-white">
       {/* Corte-specific audio */}
-      <audio ref={audioRef} src="/videos/epsteinsong.mp3" loop preload="auto" />
+      <audio ref={audioRef} src="/videos/epsteinsong.mp3" loop preload="none" />
 
       {/* Floating Mute/Unmute Button */}
       <button
@@ -349,7 +345,7 @@ const Corte = () => {
       </div>
 
       {/* ── Audio Element & Mute Button ── */}
-      <audio ref={audioRef} loop><source src="/videos/epsteinsong.mp3" type="audio/mpeg" /></audio>
+      <audio ref={audioRef} loop preload="none"><source src="/videos/epsteinsong.mp3" type="audio/mpeg" /></audio>
 
       <button onClick={toggleMute}
         className="fixed bottom-6 right-6 z-50 w-12 h-12 rounded-full bg-[#002244] text-white flex items-center justify-center shadow-lg hover:bg-[#cf102d] hover:scale-110 transition-all group"

@@ -3,6 +3,9 @@ import { useLocation } from 'react-router-dom';
 import { Volume2, VolumeX } from 'lucide-react';
 import { MUSIC_OFF_ROUTES } from '../lib/routes';
 import { useMusicButtonHidden } from '../hooks/useHideNav';
+import { fadeAudio, onFirstGesture } from '../lib/audio';
+
+const TARGET_VOL = 0.25; // Volumen suave, no duro
 
 const GlobalMusicPlayer = () => {
     const location = useLocation();
@@ -10,124 +13,109 @@ const GlobalMusicPlayer = () => {
     const [isPlaying, setIsPlaying] = useState(false);
     const forceHideButton = useMusicButtonHidden();
     const prevWasCommittee = useRef(false);
-    const fadeRef = useRef<ReturnType<typeof setInterval> | null>(null);
+    const stopFadeRef = useRef<(() => void) | null>(null);
     const isCommitteePage = MUSIC_OFF_ROUTES.includes(location.pathname);
-    const TARGET_VOL = 0.25; // Volume suave, no duro
-    const userInteracted = useRef(false);
 
-    // Initial Play Logic and Autoplay Handling
+    const stopFade = () => {
+        stopFadeRef.current?.();
+        stopFadeRef.current = null;
+    };
+
+    // Arranque tras el splash: solo después de un gesto del usuario.
     useEffect(() => {
         const audio = audioRef.current;
         if (!audio) return;
-        audio.volume = 0;
 
-        const attemptPlay = () => {
+        let cancelGesture: (() => void) | null = null;
+        let startTimer: ReturnType<typeof setTimeout> | null = null;
+
+        const start = () => {
             if (MUSIC_OFF_ROUTES.includes(window.location.pathname)) return;
-            audio.play().then(() => {
-                setIsPlaying(true);
-                let vol = audio.volume;
-                const fade = setInterval(() => {
-                    vol += 0.005;
-                    if (vol >= TARGET_VOL) { vol = TARGET_VOL; clearInterval(fade); }
-                    audio.volume = vol;
-                }, 50);
-            }).catch(() => {
-                // If blocked, wait for user interaction safely
-                const onInteract = () => {
-                    if (userInteracted.current) return;
-                    userInteracted.current = true;
-                    if (MUSIC_OFF_ROUTES.includes(window.location.pathname)) return;
-
-                    audio.volume = 0;
-                    audio.play().then(() => {
-                        setIsPlaying(true);
-                        let vol = 0;
-                        const fade = setInterval(() => {
-                            vol += 0.005;
-                            if (vol >= TARGET_VOL) { vol = TARGET_VOL; clearInterval(fade); }
-                            audio.volume = vol;
-                        }, 50);
-                    }).catch(() => { });
-
-                    document.removeEventListener('click', onInteract);
-                    document.removeEventListener('touchstart', onInteract);
-                };
-
-                document.addEventListener('click', onInteract, { once: true });
-                document.addEventListener('touchstart', onInteract, { once: true });
-            });
-        };
-
-        // Delay to let splash finish
-        const startTimer = setTimeout(attemptPlay, 4500);
-
-        return () => clearTimeout(startTimer);
-    }, []);
-
-    const clearFade = () => {
-        if (fadeRef.current) { clearInterval(fadeRef.current); fadeRef.current = null; }
-    };
-
-    // Handle route changes — ONLY when switching committee <-> non-committee
-    useEffect(() => {
-        if (!audioRef.current) return;
-
-        const wasCommittee = prevWasCommittee.current;
-        prevWasCommittee.current = isCommitteePage;
-
-        if (!wasCommittee && !isCommitteePage) return;
-
-        const audio = audioRef.current;
-
-        if (isCommitteePage && !wasCommittee) {
-            clearFade();
-            let vol = audio.volume;
-            fadeRef.current = setInterval(() => {
-                vol -= 0.02;
-                if (vol <= 0) {
-                    vol = 0; audio.pause(); setIsPlaying(false); clearFade();
-                }
-                audio.volume = Math.max(0, vol);
-            }, 30);
-        } else if (!isCommitteePage && wasCommittee) {
-            clearFade();
             audio.volume = 0;
             audio.play().then(() => {
                 setIsPlaying(true);
-                let vol = 0;
-                fadeRef.current = setInterval(() => {
-                    vol += 0.005;
-                    if (vol >= TARGET_VOL) { vol = TARGET_VOL; clearFade(); }
-                    audio.volume = vol;
-                }, 50);
+                stopFade();
+                stopFadeRef.current = fadeAudio(audio, TARGET_VOL, 2500, 50);
+            }).catch(() => {
+                cancelGesture = onFirstGesture(start);
+            });
+        };
+
+        // Deja que termine el splash antes de arrancar.
+        startTimer = setTimeout(() => {
+            cancelGesture = onFirstGesture(start);
+        }, 4500);
+
+        return () => {
+            if (startTimer) clearTimeout(startTimer);
+            cancelGesture?.();
+            stopFade();
+            audio.pause();
+            audio.currentTime = 0;
+        };
+    }, []);
+
+    // Cambios de ruta: solo al entrar o salir de una ruta con música propia.
+    useEffect(() => {
+        const audio = audioRef.current;
+        if (!audio) return;
+
+        const wasCommittee = prevWasCommittee.current;
+        prevWasCommittee.current = isCommitteePage;
+        if (!wasCommittee && !isCommitteePage) return;
+
+        stopFade();
+
+        if (isCommitteePage && !wasCommittee) {
+            // Fade-out y pausa al entrar a un comité o al banco.
+            const startVol = audio.volume;
+            const steps = 20;
+            let i = 0;
+            const fadeOut = setInterval(() => {
+                i += 1;
+                audio.volume = Math.max(0, startVol * (1 - i / steps));
+                if (i >= steps) {
+                    clearInterval(fadeOut);
+                    audio.pause();
+                    setIsPlaying(false);
+                    stopFadeRef.current = null;
+                }
+            }, 30);
+            stopFadeRef.current = () => clearInterval(fadeOut);
+        } else if (!isCommitteePage && wasCommittee) {
+            audio.volume = 0;
+            audio.play().then(() => {
+                setIsPlaying(true);
+                stopFadeRef.current = fadeAudio(audio, TARGET_VOL, 2500, 50);
             }).catch(() => setIsPlaying(false));
         }
 
-        return () => clearFade();
+        return stopFade;
     }, [location.pathname, isCommitteePage]);
 
     const toggleMusic = () => {
         if (!audioRef.current) return;
-        userInteracted.current = true; // Ensure fallback knows user interacted
         if (isPlaying) {
             audioRef.current.pause();
             setIsPlaying(false);
         } else {
+            stopFade();
             audioRef.current.volume = TARGET_VOL;
-            audioRef.current.play().then(() => setIsPlaying(true)).catch(() => { });
+            audioRef.current.play().then(() => setIsPlaying(true)).catch(() => undefined);
         }
     };
 
     return (
         <>
             {/* The actual audio element bound to React DOM */}
-            <audio ref={audioRef} src="/audio/musica.mp3" loop preload="auto" />
+            <audio ref={audioRef} src="/audio/musica.mp3" loop preload="none" />
 
             {!isCommitteePage && !forceHideButton && (
                 <button
                     onClick={toggleMusic}
                     className="fixed bottom-6 right-6 z-[60] group"
                     title={isPlaying ? 'Pausar música' : 'Reproducir música'}
+                    aria-label={isPlaying ? 'Pausar música' : 'Reproducir música'}
                 >
                     {isPlaying && (
                         <div className="absolute inset-0 rounded-full bg-[#1a237e]/30 animate-ping" />

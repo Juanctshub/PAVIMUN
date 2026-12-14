@@ -121,7 +121,7 @@ const Banco = () => {
           </React.Fragment>
         ))}
       </div>
-      <audio ref={audioRef} src="/audio/luis.mp3" loop preload="auto" />
+      <audio ref={audioRef} src="/audio/luis.mp3" loop preload="none" />
       <style dangerouslySetInnerHTML={{
         __html: `
           @keyframes slide {

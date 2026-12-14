@@ -3,6 +3,7 @@ import { Radiation, FileText, Globe, ShieldAlert, Siren, AlertTriangle, Users } 
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { useHideNav } from '../hooks/useHideNav';
+import { onFirstGesture } from '../lib/audio';
 
 const OIEA = () => {
   const [loading, setLoading] = useState(true);
@@ -187,13 +188,18 @@ const OIEA = () => {
     }
     // Hide loading
     setLoading(false);
-    // Play Main Audio IMMEDIATELY
-    if (audioRef.current) {
-      audioRef.current.volume = 0.6;
-      audioRef.current.play()
+    // Play Main Audio (solo tras gesto; si el navegador lo bloquea, reintenta al primer gesto)
+    const startMainAudio = () => {
+      const audio = audioRef.current;
+      if (!audio) return;
+      audio.volume = 0.6;
+      audio.play()
         .then(() => setIsPlaying(true))
-        .catch(() => undefined);
-    }
+        .catch(() => {
+          onFirstGesture(startMainAudio);
+        });
+    };
+    startMainAudio();
   }, []);
 
   // ============================================================
@@ -212,7 +218,7 @@ const OIEA = () => {
 
   const handleManualLaunch = () => {
     if (loadingVideoRef.current) {
-      loadingVideoRef.current.play();
+      loadingVideoRef.current.play().catch(() => undefined);
       setVideoBlocked(false);
       playSFX();
     }
@@ -223,7 +229,7 @@ const OIEA = () => {
       if (isPlaying) {
         audioRef.current.pause();
       } else {
-        audioRef.current.play();
+        audioRef.current.play().catch(() => undefined);
       }
       setIsPlaying(!isPlaying);
     }
@@ -236,7 +242,7 @@ const OIEA = () => {
     <div className={`min-h-screen relative overflow-x-hidden bg-[#050505] text-gray-200 font-sans selection:bg-yellow-500/30 selection:text-yellow-200 ${isMeltdown ? 'meltdown-active' : ''}`}>
 
       {/* === AUDIO ELEMENT: ALWAYS MOUNTED so ref is never null === */}
-      <audio ref={audioRef} src="/audio/chernobyl.mp3" loop preload="auto" />
+      <audio ref={audioRef} src="/audio/chernobyl.mp3" loop preload="none" />
 
       {/* ====== LOADING SCREEN OVERLAY ====== */}
       {loading && (

@@ -55,7 +55,7 @@ const ConsejoSeguridad = () => {
 
   const handleManualStart = () => {
     if (audioRef.current) {
-      audioRef.current.play();
+      audioRef.current.play().catch(() => undefined);
       setIsPlaying(true);
     }
     setShowStartBtn(false);
@@ -68,7 +68,7 @@ const ConsejoSeguridad = () => {
       if (isPlaying) {
         audioRef.current.pause();
       } else {
-        audioRef.current.play();
+        audioRef.current.play().catch(() => undefined);
       }
       setIsPlaying(!isPlaying);
     }
@@ -77,7 +77,7 @@ const ConsejoSeguridad = () => {
   // The render logic
   return (
     <>
-      <audio ref={audioRef} src="/audio/haiti_music.mp3" loop />
+      <audio ref={audioRef} src="/audio/haiti_music.mp3" loop preload="none" />
 
       {loading && (
         <div className={`fixed inset-0 bg-black z-[100] flex flex-col items-center justify-center overflow-hidden transition-all duration-700 ${exiting ? 'scale-y-0 opacity-0 brightness-200' : ''}`}>

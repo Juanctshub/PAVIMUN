@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, ShieldAlert, Award, Crosshair, Siren, AlertTriangle, Radio, Volume2, VolumeX, FileText } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useLoopingAudio } from '../hooks/useLoopingAudio';
 
 const MesaConsejo = () => {
   useEffect(() => { window.scrollTo(0, 0); }, []);
@@ -9,38 +10,7 @@ const MesaConsejo = () => {
   // Audio
   const audioRef = useRef<HTMLAudioElement>(null);
   const [muted, setMuted] = useState(false);
-
-  useEffect(() => {
-    const a = audioRef.current;
-    if (!a) return;
-
-    const fadeIn = () => {
-      let v = 0;
-      a.volume = 0;
-      const i = setInterval(() => {
-        v += 0.005;
-        if (v >= 0.15) { v = 0.15; clearInterval(i); }
-        a.volume = v;
-      }, 80);
-    };
-
-    a.volume = 0;
-    a.muted = false;
-    a.play().then(fadeIn).catch(() => {
-      const tryPlay = () => {
-        a.volume = 0;
-        a.play().then(() => {
-          fadeIn();
-          document.removeEventListener('click', tryPlay);
-          document.removeEventListener('touchstart', tryPlay);
-        }).catch(() => {});
-      };
-      document.addEventListener('click', tryPlay);
-      document.addEventListener('touchstart', tryPlay);
-    });
-
-    return () => { a.pause(); a.currentTime = 0; };
-  }, []);
+  useLoopingAudio(audioRef, { volume: 0.15, fadeMs: 2400 });
 
   const toggleMute = () => {
     if (audioRef.current) {
@@ -89,7 +59,7 @@ const MesaConsejo = () => {
     <div className="min-h-screen bg-[#050202] text-gray-200 font-sans selection:bg-red-900/50 selection:text-white relative overflow-hidden">
       
       {/* Audio */}
-      <audio ref={audioRef} src="/audio/haiti_music.mp3" loop preload="auto" />
+      <audio ref={audioRef} src="/audio/haiti_music.mp3" loop preload="none" />
 
       {/* Mute Button */}
       <button

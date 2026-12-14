@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Volume2, VolumeX, Globe, Newspaper, FileText, Users } from 'lucide-react';
 import { useHideNav } from '../hooks/useHideNav';
+import { fadeAudio, onFirstGesture } from '../lib/audio';
 
 const Prensa = () => {
   const [loading, setLoading] = useState(true);
@@ -18,29 +19,6 @@ const Prensa = () => {
 
   // Simple HTML5 Audio ref
   const bgAudioRef = useRef<HTMLAudioElement | null>(null);
-
-  // HIDE NAVIGATION DURING LOADING
-  useEffect(() => {
-    const nav = document.querySelector('header');
-    if (nav) {
-      if (loading) {
-        nav.style.opacity = '0';
-        nav.style.visibility = 'hidden';
-        nav.style.pointerEvents = 'none';
-      } else {
-        nav.style.opacity = '1';
-        nav.style.visibility = 'visible';
-        nav.style.pointerEvents = 'auto';
-      }
-    }
-    return () => {
-      if (nav) {
-        nav.style.opacity = '1';
-        nav.style.visibility = 'visible';
-        nav.style.pointerEvents = 'auto';
-      }
-    }
-  }, [loading]);
 
   // Mouse Parallax
   useEffect(() => {
@@ -74,48 +52,42 @@ const Prensa = () => {
     }, 250);
   };
 
-  // START BG MUSIC WHEN LOADING FINISHES
+  // START BG MUSIC WHEN LOADING FINISHES (solo tras gesto del usuario)
   useEffect(() => {
-    if (!loading) {
-      const audio = new Audio('/audio/prensamusic.mp3');
-      audio.loop = true;
+    if (loading) return;
+    const audio = new Audio('/audio/prensamusic.mp3');
+    audio.loop = true;
+    audio.volume = 0;
+    bgAudioRef.current = audio;
+
+    let cancelGesture: (() => void) | null = null;
+    let stopFade: (() => void) | null = null;
+    let cancelled = false;
+
+    const start = () => {
+      if (cancelled) return;
       audio.volume = 0;
-      bgAudioRef.current = audio;
+      audio.play().then(() => {
+        if (cancelled) return;
+        setIsPlaying(true);
+        stopFade?.();
+        stopFade = fadeAudio(audio, 0.6, 4000, 50);
+      }).catch(() => {
+        if (!cancelled) cancelGesture = onFirstGesture(start);
+      });
+    };
 
-      const playAndFade = async () => {
-        try {
-          await audio.play();
-          setIsPlaying(true);
+    cancelGesture = onFirstGesture(start);
 
-          // Fade in 0 -> 0.6 over ~4s
-          let vol = 0;
-          const target = 0.6;
-          const step = target / 80;
-          const fade = setInterval(() => {
-            vol += step;
-            if (vol >= target) {
-              vol = target;
-              clearInterval(fade);
-            }
-            if (bgAudioRef.current) {
-              bgAudioRef.current.volume = vol;
-            } else {
-              clearInterval(fade);
-            }
-          }, 50);
-        } catch {
-          setIsPlaying(false);
-        }
-      };
-
-      setTimeout(playAndFade, 200);
-
-      return () => {
-        audio.pause();
-        audio.src = '';
-        bgAudioRef.current = null;
-      };
-    }
+    return () => {
+      cancelled = true;
+      cancelGesture?.();
+      stopFade?.();
+      setIsPlaying(false);
+      audio.pause();
+      audio.src = '';
+      bgAudioRef.current = null;
+    };
   }, [loading]);
 
   const toggleAudio = () => {
@@ -124,7 +96,7 @@ const Prensa = () => {
         bgAudioRef.current.pause();
       } else {
         bgAudioRef.current.volume = 0.6;
-        bgAudioRef.current.play();
+        bgAudioRef.current.play().catch(() => undefined);
       }
       setIsPlaying(!isPlaying);
     }
@@ -159,11 +131,12 @@ const Prensa = () => {
               {/* Screen */}
               <div className="relative overflow-hidden rounded-xl border-4 border-gray-900 bg-black aspect-video shadow-inner">
 
-                {/* Video — NOT muted */}
+                {/* Video silenciado para permitir autoplay; la música entra al terminar */}
                 <video
                   ref={introVideoRef}
                   src="/videos/prensa_intro.mp4"
                   autoPlay
+                  muted
                   playsInline
                   className={`w-full h-full object-contain bg-white transition-opacity duration-200 ${crtPhase >= 1 ? 'opacity-0' : 'opacity-100'}`}
                   onEnded={handleVideoEnd}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowLeft, Newspaper, Mic2, Globe, Volume2, VolumeX, Zap, FileText } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useLoopingAudio } from '../hooks/useLoopingAudio';
 
 /* ═══════════════════════════════════════════════════════════
    MESA DIRECTIVA — PRENSA (PRESS)
@@ -24,20 +25,7 @@ const MesaPrensa = () => {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [muted, setMuted] = useState(false);
 
-  useEffect(() => {
-    const a = audioRef.current;
-    if (!a) return;
-    const fadeIn = () => {
-      let v = 0; a.volume = 0;
-      const i = setInterval(() => { v += 0.005; if (v >= 0.35) { v = 0.35; clearInterval(i); } a.volume = v; }, 100);
-    };
-    a.volume = 0; a.muted = false;
-    a.play().then(fadeIn).catch(() => {
-      const t = () => { a.volume = 0; a.play().then(() => { fadeIn(); document.removeEventListener('click', t); document.removeEventListener('touchstart', t); }).catch(() => {}); };
-      document.addEventListener('click', t); document.addEventListener('touchstart', t);
-    });
-    return () => { a.pause(); a.currentTime = 0; };
-  }, []);
+  useLoopingAudio(audioRef, { volume: 0.35, fadeMs: 7000 });
 
   const toggleMute = () => { if (audioRef.current) { audioRef.current.muted = !muted; setMuted(!muted); } };
 
@@ -115,7 +103,7 @@ const MesaPrensa = () => {
 
   return (
     <div className="min-h-screen bg-[#050505] text-[#d1d5db] font-sans selection:bg-blue-500/30 overflow-x-hidden">
-      <audio ref={audioRef} src="/audio/fuera2.mp3" loop preload="auto" />
+      <audio ref={audioRef} src="/audio/fuera2.mp3" loop preload="none" />
 
       {/* ═══ CYBER BACKGROUND ═══ */}
       <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">

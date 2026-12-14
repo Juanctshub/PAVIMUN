@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowLeft, Radiation, AlertTriangle, Atom, Volume2, VolumeX, Database, ShieldAlert, Thermometer, UserCheck, Activity, Zap } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useLoopingAudio } from '../hooks/useLoopingAudio';
 
 const MesaOIEA = () => {
     useEffect(() => { window.scrollTo(0, 0); }, []);
@@ -9,38 +10,7 @@ const MesaOIEA = () => {
     // Audio
     const audioRef = useRef<HTMLAudioElement>(null);
     const [muted, setMuted] = useState(false);
-
-    useEffect(() => {
-        const a = audioRef.current;
-        if (!a) return;
-
-        const fadeIn = () => {
-            let v = 0;
-            a.volume = 0;
-            const i = setInterval(() => {
-                v += 0.005;
-                if (v >= 0.2) { v = 0.2; clearInterval(i); }
-                a.volume = v;
-            }, 80);
-        };
-
-        a.volume = 0;
-        a.muted = false;
-        a.play().then(fadeIn).catch(() => {
-            const tryPlay = () => {
-                a.volume = 0;
-                a.play().then(() => {
-                    fadeIn();
-                    document.removeEventListener('click', tryPlay);
-                    document.removeEventListener('touchstart', tryPlay);
-                }).catch(() => { });
-            };
-            document.addEventListener('click', tryPlay);
-            document.addEventListener('touchstart', tryPlay);
-        });
-
-        return () => { a.pause(); a.currentTime = 0; };
-    }, []);
+    useLoopingAudio(audioRef, { volume: 0.2, fadeMs: 3200 });
 
     const toggleMute = () => {
         if (audioRef.current) {
@@ -86,7 +56,7 @@ const MesaOIEA = () => {
         <div className="min-h-screen bg-[#05080a] text-amber-50 font-sans selection:bg-cyan-500/30 selection:text-white relative overflow-hidden">
             
             {/* Audio */}
-            <audio ref={audioRef} src="/videos/mac.mp3" loop preload="auto" />
+            <audio ref={audioRef} src="/videos/mac.mp3" loop preload="none" />
 
             {/* Chernobyl & Cherenkov Background Overlays */}
             <div className="fixed inset-0 pointer-events-none z-0">
