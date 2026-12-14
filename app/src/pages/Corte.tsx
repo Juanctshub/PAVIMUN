@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, ChevronRight, FileText, Scale, X, Volume2, VolumeX, Download, Users } from 'lucide-react';
 import { useScrollReveal } from '../hooks/useScrollReveal';
+import { useHideNav } from '../hooks/useHideNav';
 
 /* ═══════════════════════════════════════════════════════════
    CORTE — Jeffrey Epstein Case (2019)
@@ -196,11 +197,7 @@ const Corte = () => {
   const [loading, setLoading] = useState(true);
 
   // Hide global navigation during loading
-  useEffect(() => {
-    if (loading) window.dispatchEvent(new Event('hide-nav'));
-    else window.dispatchEvent(new Event('show-nav'));
-    return () => { window.dispatchEvent(new Event('show-nav')); };
-  }, [loading]);
+  useHideNav(loading);
   const [muted, setMuted] = useState(false);
   const [uaPlaying, setUaPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);

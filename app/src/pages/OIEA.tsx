@@ -2,16 +2,13 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { Radiation, FileText, Globe, ShieldAlert, Siren, AlertTriangle, Users } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { useHideNav } from '../hooks/useHideNav';
 
 const OIEA = () => {
   const [loading, setLoading] = useState(true);
 
   // Hide global navigation during loading
-  useEffect(() => {
-    if (loading) window.dispatchEvent(new Event('hide-nav'));
-    else window.dispatchEvent(new Event('show-nav'));
-    return () => { window.dispatchEvent(new Event('show-nav')); };
-  }, [loading]);
+  useHideNav(loading);
   const [isPlaying, setIsPlaying] = useState(false);
   const [videoBlocked, setVideoBlocked] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);

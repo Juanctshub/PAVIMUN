@@ -2,16 +2,13 @@ import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, Users, ShieldAlert, Radio, FileText, Lock, Globe, Flame, Skull } from 'lucide-react';
+import { useHideNav } from '../hooks/useHideNav';
 
 const ConsejoSeguridad = () => {
   const [loading, setLoading] = useState(true);
 
   // Hide global navigation during loading
-  useEffect(() => {
-    if (loading) window.dispatchEvent(new Event('hide-nav'));
-    else window.dispatchEvent(new Event('show-nav'));
-    return () => { window.dispatchEvent(new Event('show-nav')); };
-  }, [loading]);
+  useHideNav(loading);
   const [exiting, setExiting] = useState(false); // For exit transition
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);

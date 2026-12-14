@@ -2,16 +2,13 @@ import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { BookOpen, FileText, AlertTriangle, History, ChevronDown, Volume2, VolumeX, Users } from 'lucide-react';
+import { useHideNav } from '../hooks/useHideNav';
 
 const Crisis = () => {
   const [entered, setEntered] = useState(false);
 
   // Hide global navigation during loading
-  useEffect(() => {
-    if (!entered) window.dispatchEvent(new Event('hide-nav'));
-    else window.dispatchEvent(new Event('show-nav'));
-    return () => { window.dispatchEvent(new Event('show-nav')); };
-  }, [entered]);
+  useHideNav(!entered);
   const [contentVisible, setContentVisible] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isMuted, setIsMuted] = useState(true);

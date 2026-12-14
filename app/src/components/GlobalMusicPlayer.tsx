@@ -2,12 +2,13 @@ import { useState, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Volume2, VolumeX } from 'lucide-react';
 import { MUSIC_OFF_ROUTES } from '../lib/routes';
+import { useMusicButtonHidden } from '../hooks/useHideNav';
 
 const GlobalMusicPlayer = () => {
     const location = useLocation();
     const audioRef = useRef<HTMLAudioElement>(null);
     const [isPlaying, setIsPlaying] = useState(false);
-    const [forceHideButton, setForceHideButton] = useState(false);
+    const forceHideButton = useMusicButtonHidden();
     const prevWasCommittee = useRef(false);
     const fadeRef = useRef<ReturnType<typeof setInterval> | null>(null);
     const isCommitteePage = MUSIC_OFF_ROUTES.includes(location.pathname);
@@ -60,17 +61,7 @@ const GlobalMusicPlayer = () => {
         // Delay to let splash finish
         const startTimer = setTimeout(attemptPlay, 4500);
 
-        const handleHideButton = () => setForceHideButton(true);
-        const handleShowButton = () => setForceHideButton(false);
-
-        window.addEventListener('hide-music-button', handleHideButton);
-        window.addEventListener('show-music-button', handleShowButton);
-
-        return () => {
-            clearTimeout(startTimer);
-            window.removeEventListener('hide-music-button', handleHideButton);
-            window.removeEventListener('show-music-button', handleShowButton);
-        };
+        return () => clearTimeout(startTimer);
     }, []);
 
     const clearFade = () => {

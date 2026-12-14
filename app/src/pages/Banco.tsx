@@ -1,24 +1,13 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import { Landmark, TrendingUp, Target, Zap, Box, MapPin, Search, Scan, Lock } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { useHideNav } from '../hooks/useHideNav';
 
 const Banco = () => {
   const [authPhase, setAuthPhase] = useState<'initial' | 'typing' | 'loading' | 'content'>('initial');
 
-  // Hide global navigation during authentication phase
-  useEffect(() => {
-    if (authPhase !== 'content') {
-      window.dispatchEvent(new Event('hide-nav'));
-      window.dispatchEvent(new Event('hide-music-button'));
-    } else {
-      window.dispatchEvent(new Event('show-nav'));
-      window.dispatchEvent(new Event('show-music-button'));
-    }
-    return () => { 
-      window.dispatchEvent(new Event('show-nav'));
-      window.dispatchEvent(new Event('show-music-button'));
-    };
-  }, [authPhase]);
+  // Oculta nav y botón de música durante la autenticación del Banco.
+  useHideNav(authPhase !== 'content', { hideMusicButton: true });
   const [pinInput, setPinInput] = useState('');
   const [loadingText, setLoadingText] = useState('INI. PROTOCOLO...');
   const [bgText, setBgText] = useState('LOADING SYSTEM');

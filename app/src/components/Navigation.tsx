@@ -1,24 +1,12 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { COMMITTEES, DARK_LAYOUT_PATHS, MAIN_NAV, inPaths } from '../lib/routes';
+import { useNavHidden } from '../hooks/useHideNav';
 
 const Navigation = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [isHidden, setIsHidden] = useState(false);
-
-  useEffect(() => {
-    const handleHide = () => setIsHidden(true);
-    const handleShow = () => setIsHidden(false);
-    
-    window.addEventListener('hide-nav', handleHide);
-    window.addEventListener('show-nav', handleShow);
-    
-    return () => {
-      window.removeEventListener('hide-nav', handleHide);
-      window.removeEventListener('show-nav', handleShow);
-    };
-  }, []);
+  const isHidden = useNavHidden();
   const location = useLocation();
 
   useEffect(() => {

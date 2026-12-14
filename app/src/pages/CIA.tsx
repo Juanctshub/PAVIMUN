@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Shield, Lock, AlertTriangle, Fingerprint, FileText, ChevronDown, Volume2, VolumeX, Eye, Brain, Users } from 'lucide-react';
+import { useHideNav } from '../hooks/useHideNav';
 
 const CIA = () => {
   // No useScrollReveal - ensuring content visibility
@@ -10,11 +11,7 @@ const CIA = () => {
   const [accessGranted, setAccessGranted] = useState(false);
 
   // Hide global navigation during loading/boot sequence
-  useEffect(() => {
-    if (!accessGranted) window.dispatchEvent(new Event('hide-nav'));
-    else window.dispatchEvent(new Event('show-nav'));
-    return () => { window.dispatchEvent(new Event('show-nav')); };
-  }, [accessGranted]);
+  useHideNav(!accessGranted);
   const [isMuted, setIsMuted] = useState(true);
   const videoRef = useRef<HTMLVideoElement>(null);
 

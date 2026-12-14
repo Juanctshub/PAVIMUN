@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { X, AlertTriangle, FileText, Download, Crown, Volume2, VolumeX, Users } from 'lucide-react';
 import { useScrollReveal } from '../hooks/useScrollReveal';
+import { useHideNav } from '../hooks/useHideNav';
 
 const Investigacion = () => {
   useScrollReveal();
@@ -10,11 +11,7 @@ const Investigacion = () => {
   const [entered, setEntered] = useState(false);
 
   // Hide global navigation during loading
-  useEffect(() => {
-    if (!entered) window.dispatchEvent(new Event('hide-nav'));
-    else window.dispatchEvent(new Event('show-nav'));
-    return () => { window.dispatchEvent(new Event('show-nav')); };
-  }, [entered]);
+  useHideNav(!entered);
   const [titleVisible, setTitleVisible] = useState(false);
   const [showEasterEgg, setShowEasterEgg] = useState(false);
   const [isMuted, setIsMuted] = useState(false); // Default to unmuted if possible, but browser might force it

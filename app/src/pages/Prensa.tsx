@@ -2,16 +2,13 @@ import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Volume2, VolumeX, Globe, Newspaper, FileText, Users } from 'lucide-react';
+import { useHideNav } from '../hooks/useHideNav';
 
 const Prensa = () => {
   const [loading, setLoading] = useState(true);
 
   // Hide global navigation during loading
-  useEffect(() => {
-    if (loading) window.dispatchEvent(new Event('hide-nav'));
-    else window.dispatchEvent(new Event('show-nav'));
-    return () => { window.dispatchEvent(new Event('show-nav')); };
-  }, [loading]);
+  useHideNav(loading);
   const [videoEnded, setVideoEnded] = useState(false);
   const [crtPhase, setCrtPhase] = useState(0); // 0=playing, 1=static, 2=shrink, 3=done
   const introVideoRef = useRef<HTMLVideoElement>(null);

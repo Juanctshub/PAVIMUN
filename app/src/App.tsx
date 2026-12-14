@@ -8,6 +8,7 @@ import PageTransition from './components/PageTransition';
 import PageMeta from './components/PageMeta';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { DARK_LAYOUT_PATHS, inPaths } from './lib/routes';
+import { useNavHidden } from './hooks/useHideNav';
 
 // Eagerly load Home (first page users see)
 import Home from './pages/Home';
@@ -58,23 +59,10 @@ function esRutaPrivada(pathname: string) {
 function AppContent() {
   const location = useLocation();
   const privada = esRutaPrivada(location.pathname);
-  const [hideNavSpacing, setHideNavSpacing] = useState(false);
+  const hideNavSpacing = useNavHidden();
 
   // Rutas oscuras: nav superpuesta (sin padding superior) y fondo oscuro.
   const isDarkLayout = inPaths(location.pathname, DARK_LAYOUT_PATHS);
-
-  useEffect(() => {
-    const handleHide = () => setHideNavSpacing(true);
-    const handleShow = () => setHideNavSpacing(false);
-    
-    window.addEventListener('hide-nav', handleHide);
-    window.addEventListener('show-nav', handleShow);
-    
-    return () => {
-      window.removeEventListener('hide-nav', handleHide);
-      window.removeEventListener('show-nav', handleShow);
-    };
-  }, []);
 
   return (
     <>
