@@ -6,6 +6,7 @@ import GlobalMusicPlayer from './components/GlobalMusicPlayer';
 import SplashScreen from './components/SplashScreen';
 import PageTransition from './components/PageTransition';
 import PageMeta from './components/PageMeta';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
 // Eagerly load Home (first page users see)
 import Home from './pages/Home';
@@ -88,35 +89,37 @@ function AppContent() {
       <main id="contenido-principal" tabIndex={-1} className={`transition-all duration-500 ease-in-out ${privada || hideNavSpacing || isOverlaidNav ? "" : "pt-[72px]"} ${isDarkPath || privada ? "bg-[#020202]" : "bg-white"}`}>
         <Suspense fallback={null}>
           <AnimatePresence mode="wait">
-            <Routes location={location} key={location.pathname}>
-              <Route path="/" element={<PageTransition><Home /></PageTransition>} />
-              <Route path="/i-edicion" element={<PageTransition><ArchiveFirstEdition /></PageTransition>} />
-              <Route path="/i-edicion/que-es-mun" element={<PageTransition><QueEsMUN /></PageTransition>} />
-              <Route path="/i-edicion/staff" element={<PageTransition><StaffOrganizador /></PageTransition>} />
-              <Route path="/i-edicion/matrices" element={<PageTransition><Matrices /></PageTransition>} />
-              <Route path="/i-edicion/inscripciones" element={<PageTransition><Inscripciones /></PageTransition>} />
-              <Route path="/i-edicion/reglamentos" element={<PageTransition><Reglamentos /></PageTransition>} />
-              <Route path="/i-edicion/baremos" element={<PageTransition><Baremos /></PageTransition>} />
-              <Route path="/i-edicion/galeria" element={<PageTransition><Galeria /></PageTransition>} />
-              <Route path="/i-edicion/corte" element={<PageTransition><Corte /></PageTransition>} />
-              <Route path="/i-edicion/corte/mesa" element={<PageTransition><MesaCorte /></PageTransition>} />
-              <Route path="/i-edicion/investigacion" element={<PageTransition><Investigacion /></PageTransition>} />
-              <Route path="/i-edicion/investigacion/mesa" element={<PageTransition><MesaInvestigacion /></PageTransition>} />
-              <Route path="/i-edicion/crisis" element={<PageTransition><Crisis /></PageTransition>} />
-              <Route path="/i-edicion/crisis/mesa" element={<PageTransition><MesaCrisis /></PageTransition>} />
-              <Route path="/i-edicion/cia" element={<PageTransition><CIA /></PageTransition>} />
-              <Route path="/i-edicion/cia/mesa" element={<PageTransition><MesaCIA /></PageTransition>} />
-              <Route path="/i-edicion/consejo-seguridad" element={<PageTransition><ConsejoSeguridad /></PageTransition>} />
-              <Route path="/i-edicion/consejo-seguridad/mesa" element={<PageTransition><MesaConsejo /></PageTransition>} />
-              <Route path="/i-edicion/oiea" element={<PageTransition><OIEA /></PageTransition>} />
-              <Route path="/i-edicion/oiea/mesa" element={<PageTransition><MesaOIEA /></PageTransition>} />
-              <Route path="/i-edicion/prensa" element={<PageTransition><Prensa /></PageTransition>} />
-              <Route path="/i-edicion/prensa/mesa" element={<PageTransition><MesaPrensa /></PageTransition>} />
-              <Route path="/banco" element={<PageTransition><Banco /></PageTransition>} />
-              <Route path="/carta/:token" element={<CartaInvitacion />} />
-              <Route path="/carta" element={<CartaInvitacion />} />
-              <Route path="*" element={<PageTransition><MinistryOfTruth /></PageTransition>} />
-            </Routes>
+            <ErrorBoundary>
+              <Routes location={location} key={location.pathname}>
+                <Route path="/" element={<PageTransition><Home /></PageTransition>} />
+                <Route path="/i-edicion" element={<PageTransition><ArchiveFirstEdition /></PageTransition>} />
+                <Route path="/i-edicion/que-es-mun" element={<PageTransition><QueEsMUN /></PageTransition>} />
+                <Route path="/i-edicion/staff" element={<PageTransition><StaffOrganizador /></PageTransition>} />
+                <Route path="/i-edicion/matrices" element={<PageTransition><Matrices /></PageTransition>} />
+                <Route path="/i-edicion/inscripciones" element={<PageTransition><Inscripciones /></PageTransition>} />
+                <Route path="/i-edicion/reglamentos" element={<PageTransition><Reglamentos /></PageTransition>} />
+                <Route path="/i-edicion/baremos" element={<PageTransition><Baremos /></PageTransition>} />
+                <Route path="/i-edicion/galeria" element={<PageTransition><Galeria /></PageTransition>} />
+                <Route path="/i-edicion/corte" element={<PageTransition><Corte /></PageTransition>} />
+                <Route path="/i-edicion/corte/mesa" element={<PageTransition><MesaCorte /></PageTransition>} />
+                <Route path="/i-edicion/investigacion" element={<PageTransition><Investigacion /></PageTransition>} />
+                <Route path="/i-edicion/investigacion/mesa" element={<PageTransition><MesaInvestigacion /></PageTransition>} />
+                <Route path="/i-edicion/crisis" element={<PageTransition><Crisis /></PageTransition>} />
+                <Route path="/i-edicion/crisis/mesa" element={<PageTransition><MesaCrisis /></PageTransition>} />
+                <Route path="/i-edicion/cia" element={<PageTransition><CIA /></PageTransition>} />
+                <Route path="/i-edicion/cia/mesa" element={<PageTransition><MesaCIA /></PageTransition>} />
+                <Route path="/i-edicion/consejo-seguridad" element={<PageTransition><ConsejoSeguridad /></PageTransition>} />
+                <Route path="/i-edicion/consejo-seguridad/mesa" element={<PageTransition><MesaConsejo /></PageTransition>} />
+                <Route path="/i-edicion/oiea" element={<PageTransition><OIEA /></PageTransition>} />
+                <Route path="/i-edicion/oiea/mesa" element={<PageTransition><MesaOIEA /></PageTransition>} />
+                <Route path="/i-edicion/prensa" element={<PageTransition><Prensa /></PageTransition>} />
+                <Route path="/i-edicion/prensa/mesa" element={<PageTransition><MesaPrensa /></PageTransition>} />
+                <Route path="/banco" element={<PageTransition><Banco /></PageTransition>} />
+                <Route path="/carta/:token" element={<CartaInvitacion />} />
+                <Route path="/carta" element={<CartaInvitacion />} />
+                <Route path="*" element={<PageTransition><MinistryOfTruth /></PageTransition>} />
+              </Routes>
+            </ErrorBoundary>
           </AnimatePresence>
         </Suspense>
       </main>
