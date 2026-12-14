@@ -93,7 +93,7 @@ const MesaInvestigacion = () => {
         'Mesa Directiva experimentada en múltiples modelos',
       ],
       bio: [
-        'Holi mi gente bella y hermosa. Espero les esté yendo muy bien. Me pueden llamar Mau y es para mí un gusto poder participar en la 1era edición de PAVIMUN como miembro de la Mesa Directiva del Comité de Investigación.',
+        'Holi mi gente bella y hermosa. Espero les esté yendo muy bien. Me pueden llamar Mau y es para mí un gusto poder participar en la I Edición de PAVIMUN como miembro de la Mesa Directiva del Comité de Investigación.',
         'No sé si para cuando lean esto tendré 20 o 21 años (porque cumplo el 19 de marzo), pero alguna de esas dos será mi edad. Estudié la muy gran mayoría de mi vida en el Colegio Curimagua. Sin embargo, soy egresado del Colegio San Vicente de Paúl (Promo 59). Y, por supuesto, fui delegado de su respectiva delegación: SVPMUN. Por los momentos, me desempeño como uno de los Faculty Advisors de SVPMUN y como Mesa Directiva espontánea. Además, estoy por empezar a estudiar Economía en la UCLA.',
         'Por lo que se refiere a mi trayecto munero, como delegado participé en varios modelos: MASMUN 2022 (mi primer modelo), en donde participé en el comité de OMS; COAMUN 2023, en donde tuve la oportunidad de participar en el comité del Consejo de Seguridad; CAMIMUN 2023, en donde participé en el comité del Congreso de los Estados Unidos (shout out para Amirita, te extrañamos🫶), siendo este, el modelo en el que SVPMUN ganaba su primer premio a la Mejor Delegación (shout out a nuestro Faculty Advisor Vitalicio y mi hermano de vida Andrés Leal🫶); entre otros.',
         'Como Mesa Directiva, probablemente me recuerden por participar en los modelos de SVPMUN y por mi participación en MASMUN.',
@@ -152,7 +152,7 @@ const MesaInvestigacion = () => {
               className="inline-flex items-center gap-2 text-[#ffd700]/60 hover:text-[#ffd700] font-mono text-xs tracking-[0.3em] transition-colors uppercase group"
             >
               <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-              Volver al Comité
+              Regresar al Comité
             </Link>
 
             <motion.a
@@ -176,7 +176,7 @@ const MesaInvestigacion = () => {
           </div>
 
           <div className="text-center">
-            <p className="text-[#ffd700]/50 font-mono text-[10px] sm:text-xs tracking-[0.4em] sm:tracking-[0.5em] uppercase mb-4">Comité de Investigación · PAVIMUN 2026</p>
+            <p className="text-[#ffd700]/50 font-mono text-[10px] sm:text-xs tracking-[0.4em] sm:tracking-[0.5em] uppercase mb-4">Comité de Investigación · PAVIMUN I Edición · Marzo 2026</p>
             <h1 className="text-4xl sm:text-5xl md:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-b from-[#ffd700] via-[#daa520] to-[#8B6914] uppercase tracking-tight leading-none">
               Mesa Directiva
             </h1>

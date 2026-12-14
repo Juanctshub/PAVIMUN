@@ -724,7 +724,7 @@ const Corte = () => {
             onClick={() => { setShowDossier(false); setFolderOpen(false); }}
             className="absolute top-6 right-6 z-50 text-[#d7ccc8] hover:text-white font-mono text-xl md:text-2xl px-4 py-2 bg-black/40 rounded border border-[#d7ccc8]/30"
           >
-            Volver a la Corte
+            Regresar a la Corte
           </button>
 
           {/* The Dossier Folder */}

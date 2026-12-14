@@ -151,7 +151,7 @@ const MesaCorte = () => {
               <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold text-white tracking-tight leading-none mb-3">
                 Mesa Directiva
               </h1>
-              <p className="text-white/30 font-sans text-xs sm:text-sm tracking-[0.15em] uppercase">Directorio Oficial · PAVIMUN I Edición · 2026</p>
+              <p className="text-white/30 font-sans text-xs sm:text-sm tracking-[0.15em] uppercase">Directorio Oficial · PAVIMUN I Edición · Marzo 2026</p>
             </div>
           </div>
 
@@ -318,7 +318,7 @@ const MesaCorte = () => {
                       <span>Expediente Verificado</span>
                     </div>
                     <div className="flex items-center gap-2 text-[#bf9b30]/40 font-sans text-[10px] tracking-wider">
-                      <span>PAVIMUN 2026</span>
+                      <span>PAVIMUN I Edición · Marzo 2026</span>
                       <Gavel className="w-3 h-3" />
                     </div>
                   </div>

@@ -196,7 +196,7 @@ const MesaCrisis = () => {
                 <span className="text-[#FFD700]">★</span>
                 <span>Crisis 1973—1998</span>
                 <span className="text-[#FFD700]">★</span>
-                <span>PAVIMUN 2026</span>
+                <span>PAVIMUN I Edición · Marzo 2026</span>
               </div>
             </div>
 
@@ -458,7 +458,7 @@ const MesaCrisis = () => {
               <p className="text-[#c9a980]/30 font-mono text-xs tracking-[0.3em] uppercase">Congreso de la República de Venezuela</p>
               <Landmark className="w-5 h-5 text-[#c9a980]/20" />
             </div>
-            <p className="text-[#c9a980]/15 font-mono text-[10px] tracking-widest uppercase">PAVIMUN · I Edición · Comité de Crisis · 2026</p>
+            <p className="text-[#c9a980]/15 font-mono text-[10px] tracking-widest uppercase">PAVIMUN I Edición · Marzo 2026 · Comité de Crisis</p>
           </div>
 
           <div className="mt-8 h-[1px] bg-gradient-to-r from-transparent via-[#c9a980]/10 to-transparent" />

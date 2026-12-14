@@ -154,7 +154,7 @@ const MesaOIEA = () => {
                             className="inline-flex items-center gap-2 text-cyan-500/60 hover:text-cyan-400 font-mono text-[10px] sm:text-xs tracking-[0.4em] transition-colors uppercase group border border-cyan-500/20 px-6 py-2.5 bg-cyan-500/5 backdrop-blur-md rounded-sm"
                         >
                             <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-                            TERMINAL DE COMITÉ
+                            Regresar a OIEA
                         </Link>
 
                         <motion.a
@@ -166,7 +166,7 @@ const MesaOIEA = () => {
                             className="inline-flex items-center gap-3 px-6 py-2.5 bg-cyan-950 border border-cyan-400 text-cyan-400 font-mono text-[10px] sm:text-xs font-black tracking-[0.3em] uppercase rounded-sm shadow-[0_0_15px_rgba(6,182,212,0.2)] group/reg"
                         >
                             <Radiation className="w-4 h-4 group-hover/reg:animate-spin-slow" />
-                            <span>DESCARGAR_REGLAMENTO</span>
+                            <span>Reglamento</span>
                         </motion.a>
                     </div>
 

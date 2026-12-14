@@ -58,7 +58,7 @@ const MesaPrensa = () => {
       } catch {
         setArticles([
           { title: "SISTEMA DE VERDAD ACTUALIZADO: PROTOCOLO DE DESINFORMACIÓN NIVEL 5 ACTIVADO.", source: { name: "MINISTRY" } },
-          { title: "PAVIMUN 2026: NUEVA DIMENSIÓN DE PERIODISMO DIPLOMÁTICO.", source: { name: "CENTRAL" } },
+          { title: "PAVIMUN I Edición: NUEVA DIMENSIÓN DE PERIODISMO DIPLOMÁTICO.", source: { name: "CENTRAL" } },
           { title: "ALERTA DE CENSURA: DATOS EXTERNOS FILTRADOS POR EL CORTAFUEGOS.", source: { name: "TECH" } },
           { title: "EDITORIAL: LA VERDAD ES LO QUE NOSOTROS DECIMOS QUE ES.", source: { name: "VERITAS" } },
         ]);
@@ -171,7 +171,7 @@ const MesaPrensa = () => {
         <div className="flex items-center justify-between">
           <Link to="/i-edicion/prensa" className="inline-flex items-center gap-2 text-blue-500/60 hover:text-blue-400 font-mono text-xs tracking-widest transition-all group">
             <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-            TERMINAL_PRENSA
+            Regresar a Prensa
           </Link>
 
           <motion.a
@@ -183,7 +183,7 @@ const MesaPrensa = () => {
             className="flex items-center gap-2 px-4 py-2 border border-blue-500/30 bg-blue-500/10 text-blue-400 font-mono text-[10px] font-bold tracking-[0.2em] uppercase rounded-sm shadow-[0_0_15px_rgba(59,130,246,0.1)] group/reg"
           >
             <FileText size={18} className="group-hover/reg:animate-pulse" />
-            <span>DOWNLOAD_REGS_V.1</span>
+            <span>Reglamento</span>
           </motion.a>
         </div>
       </nav>
@@ -288,7 +288,7 @@ const MesaPrensa = () => {
           <Globe className="w-8 h-8 text-blue-500/10 animate-spin-slow" />
           <div className="space-y-1">
             <p className="text-[10px] font-mono text-blue-500/30 uppercase tracking-[0.5em]">GLOBAL_INFORMATION_SYSTEM_ONLINE</p>
-            <p className="text-xs text-white/5 font-mono tracking-widest uppercase">PAVIMUN 2026 OFFICIAL PRESS TERMINAL</p>
+            <p className="text-xs text-white/5 font-mono tracking-widest uppercase">PAVIMUN I Edición · Marzo 2026</p>
           </div>
         </div>
       </footer>

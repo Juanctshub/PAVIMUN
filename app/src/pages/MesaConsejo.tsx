@@ -80,7 +80,7 @@ const MesaConsejo = () => {
       bio: [
         '¡Hola! Soy María Claudia Oropeza, aunque algunos me conocen como Cay. Mi trayectoria comenzó en 2024 y pertenezco a CLFMUN, desde entonces, esta experiencia me ha brindado herramientas invaluables como la oratoria, el conocimiento a las problemas mundiales y el liderazgo.',
         'Al asumir por segunda vez el rol de mesa directiva, me entusiasma el crecimiento que este reto representa tanto para mí como para ustedes. Los invito a dar su máximo esfuerzo en cada sesión, este es el espacio ideal para descubrir talentos ocultos, aprender a resolver conflictos complejos y forjar las habilidades necesarias para ser los agentes de cambio que el futuro exige.',
-        '¡Bienvenidos a PAVIMUN 1era EDICIÓN! ♥️🥰',
+        '¡Bienvenidos a PAVIMUN I Edición · Marzo 2026! ♥️🥰',
       ],
     }
   ];
@@ -176,7 +176,7 @@ const MesaConsejo = () => {
               <h1 className="text-4xl sm:text-5xl md:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-red-600 to-red-900 uppercase tracking-tighter leading-none">
                 Oficial
               </h1>
-              <p className="text-red-500/40 font-mono text-[10px] sm:text-xs mt-4 tracking-[0.15em] sm:tracking-[0.2em]">CONSEJO DE SEGURIDAD DE LAS NACIONES UNIDAS // PAVIMUN 2026</p>
+              <p className="text-red-500/40 font-mono text-[10px] sm:text-xs mt-4 tracking-[0.15em] sm:tracking-[0.2em]">CONSEJO DE SEGURIDAD DE LAS NACIONES UNIDAS // PAVIMUN I Edición · Marzo 2026</p>
             </div>
             <div className="text-right font-mono text-[10px] sm:text-xs space-y-1 text-red-900/60 uppercase border border-red-900/20 p-3 bg-red-900/5">
               <p>Access Level: <span className="text-red-500">Director</span></p>
