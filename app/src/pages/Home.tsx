@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 
 import { Calendar, ChevronDown, ArrowRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { I_EDICION_URL } from '../lib/routes';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 
 const Home = () => {
@@ -109,8 +109,8 @@ const Home = () => {
 
               {/* === I EDITION CTA === */}
               <div className="mt-10">
-                <Link
-                  to="/i-edicion"
+                <a
+                  href={I_EDICION_URL}
                   className="group relative inline-flex items-center gap-4 px-8 py-4 bg-white rounded-full shadow-[0_20px_50px_rgba(26,35,126,0.15)] hover:shadow-[0_20px_50px_rgba(26,35,126,0.25)] transition-all duration-500 hover:-translate-y-1 overflow-hidden"
                 >
                   {/* Hover gradient effect */}
@@ -122,7 +122,7 @@ const Home = () => {
                   <div className="relative w-10 h-10 rounded-full bg-[#1a237e] flex items-center justify-center text-white group-hover:translate-x-1 transition-transform duration-500">
                     <ArrowRight className="w-5 h-5" />
                   </div>
-                </Link>
+                </a>
               </div>
 
             </div>

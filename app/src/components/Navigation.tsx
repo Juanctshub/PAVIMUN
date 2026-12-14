@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { COMMITTEES, DARK_LAYOUT_PATHS, MAIN_NAV, inPaths } from '../lib/routes';
+import { DARK_LAYOUT_PATHS, MAIN_NAV, inPaths } from '../lib/routes';
 import { useNavHidden } from '../hooks/useHideNav';
 
 const Navigation = () => {
@@ -153,64 +153,39 @@ const Navigation = () => {
           <div className="pavi-container py-8 max-w-lg mx-auto">
             {/* Main nav items */}
             <nav className="flex flex-col gap-0.5 mb-8">
-              {MAIN_NAV.map((item, index) => (
-                <Link
-                  key={item.path}
-                  to={item.path}
-                  onClick={() => setIsOpen(false)}
-                  className={`text-lg font-semibold py-3.5 px-6 rounded-2xl transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${isOpen
-                    ? 'opacity-100 translate-y-0'
-                    : 'opacity-0 translate-y-4'
-                    } ${isActive(item.path)
-                      ? (isDarkPage ? 'text-black bg-white' : 'text-white bg-[#1a237e]')
-                      : (isDarkPage ? 'text-white hover:bg-white/10' : 'text-[#1a237e] hover:bg-[#1a237e]/[0.05]')
-                    }`}
-                  style={{
-                    transitionDelay: isOpen ? `${index * 30 + 50}ms` : '0ms',
-                  }}
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
-
-            {/* Divider */}
-            <div
-              className={`h-[1px] bg-gradient-to-r from-transparent ${isDarkPage ? 'via-white/10' : 'via-[#1a237e]/10'} to-transparent mx-6 mb-6 transition-all duration-500 ${isOpen ? 'opacity-100' : 'opacity-0'
-                }`}
-              style={{ transitionDelay: isOpen ? '300ms' : '0ms' }}
-            />
-
-            {/* Committees label */}
-            <p
-              className={`text-[10px] font-bold tracking-[0.2em] uppercase text-gray-400 px-6 mb-3 transition-all duration-500 ${isOpen ? 'opacity-100' : 'opacity-0'
-                }`}
-              style={{ transitionDelay: isOpen ? '320ms' : '0ms' }}
-            >
-              Comités
-            </p>
-
-            {/* Committee items */}
-            <nav className="flex flex-col gap-0.5">
-              {COMMITTEES.map((item, index) => (
-                <Link
-                  key={item.path}
-                  to={item.path}
-                  onClick={() => setIsOpen(false)}
-                  className={`text-base font-semibold py-3 px-6 rounded-2xl transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${isOpen
-                    ? 'opacity-100 translate-y-0'
-                    : 'opacity-0 translate-y-4'
-                    } ${isActive(item.path)
-                      ? (isDarkPage ? 'text-black bg-white' : 'text-white bg-[#2e7d32]')
-                      : (isDarkPage ? 'text-white/70 hover:bg-white/10' : 'text-[#1a237e]/70 hover:bg-[#1a237e]/[0.04]')
-                    }`}
-                  style={{
-                    transitionDelay: isOpen ? `${index * 30 + 340}ms` : '0ms',
-                  }}
-                >
-                  {item.label}
-                </Link>
-              ))}
+              {MAIN_NAV.map((item, index) => {
+                const itemClass = `text-lg font-semibold py-3.5 px-6 rounded-2xl transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${isOpen
+                  ? 'opacity-100 translate-y-0'
+                  : 'opacity-0 translate-y-4'
+                  } ${!item.external && isActive(item.path)
+                    ? (isDarkPage ? 'text-black bg-white' : 'text-white bg-[#1a237e]')
+                    : (isDarkPage ? 'text-white hover:bg-white/10' : 'text-[#1a237e] hover:bg-[#1a237e]/[0.05]')
+                  }`;
+                const itemStyle = {
+                  transitionDelay: isOpen ? `${index * 30 + 50}ms` : '0ms',
+                };
+                return item.external ? (
+                  <a
+                    key={item.path}
+                    href={item.path}
+                    onClick={() => setIsOpen(false)}
+                    className={itemClass}
+                    style={itemStyle}
+                  >
+                    {item.label}
+                  </a>
+                ) : (
+                  <Link
+                    key={item.path}
+                    to={item.path}
+                    onClick={() => setIsOpen(false)}
+                    className={itemClass}
+                    style={itemStyle}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
             </nav>
 
             {/* Footer Info */}
@@ -227,7 +202,7 @@ const Navigation = () => {
               />
               <p className={`${isDarkPage ? 'text-white/50' : 'text-[#1a237e]/50'} font-semibold text-xs tracking-[0.05em]`}>Colegio Pablo VI</p>
               <p className="text-gray-300 text-[10px] mt-1 tracking-[0.15em] uppercase">
-                PAVIMUN · I Edición
+                PAVIMUN · II Edición
               </p>
               <p className={`text-[8px] font-bold uppercase tracking-widest mt-6 ${isDarkPage ? 'text-white/20' : 'text-[#1a237e]/20'}`}>
                 Creador por Samuel Agreda (@fotagreda)

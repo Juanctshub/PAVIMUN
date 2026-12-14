@@ -1,62 +1,35 @@
 /**
- * Fuente única de rutas públicas de PAVIMUN.
- * App (layout), Navigation, PageMeta, PageTransition y GlobalMusicPlayer leen de aquí.
+ * Fuente única de rutas públicas del sitio principal (PAVIMUN II Edición).
+ * La I Edición (archivo, comités y mesas) vive en su propio proyecto.
  */
 
-export type CommitteeRoute = {
-  /** Ruta de la página del comité. */
+export type NavItem = {
   path: string;
-  /** Ruta de la mesa directiva del comité. */
-  mesaPath: string;
-  /** Etiqueta corta para el menú. */
   label: string;
-  /** Título completo para metadatos. */
-  title: string;
+  /** true si apunta a otro sitio (se renderiza con <a href>). */
+  external?: boolean;
 };
 
-export const COMMITTEES: readonly CommitteeRoute[] = [
-  { path: '/i-edicion/corte', mesaPath: '/i-edicion/corte/mesa', label: 'Corte', title: 'Corte Internacional de Justicia' },
-  { path: '/i-edicion/investigacion', mesaPath: '/i-edicion/investigacion/mesa', label: 'Investigación', title: 'Investigación' },
-  { path: '/i-edicion/crisis', mesaPath: '/i-edicion/crisis/mesa', label: 'Crisis', title: 'Crisis' },
-  { path: '/i-edicion/cia', mesaPath: '/i-edicion/cia/mesa', label: 'CIA', title: 'CIA' },
-  { path: '/i-edicion/consejo-seguridad', mesaPath: '/i-edicion/consejo-seguridad/mesa', label: 'Consejo de Seguridad', title: 'Consejo de Seguridad' },
-  { path: '/i-edicion/oiea', mesaPath: '/i-edicion/oiea/mesa', label: 'OIEA', title: 'OIEA' },
-  { path: '/i-edicion/prensa', mesaPath: '/i-edicion/prensa/mesa', label: 'Prensa', title: 'Prensa' },
-];
+/** Proyecto independiente de la I Edición. */
+export const I_EDICION_SITE_URL = 'https://pavimun-i-edicion.vercel.app';
+export const I_EDICION_URL = `${I_EDICION_SITE_URL}/i-edicion`;
 
-/** Menú principal (además de los comités). */
-export const MAIN_NAV = [
+/** Menú principal del sitio. */
+export const MAIN_NAV: readonly NavItem[] = [
   { path: '/', label: 'Inicio' },
-  { path: '/i-edicion', label: 'I Edición' },
+  { path: I_EDICION_URL, label: 'I Edición', external: true },
   { path: '/banco', label: 'Economía' },
-] as const;
+];
 
 /** Rutas con fondo oscuro: main, overlay de transición y cabecera transparente. */
-export const DARK_LAYOUT_PATHS = ['/i-edicion', '/banco'] as const;
+export const DARK_LAYOUT_PATHS = ['/banco'] as const;
 
-/** Rutas que silencian la música global: comités, sus mesas y el banco. */
-export const MUSIC_OFF_ROUTES: readonly string[] = [
-  ...COMMITTEES.flatMap((c) => [c.path, c.mesaPath]),
-  '/banco',
-];
+/** Rutas que silencian la música global. */
+export const MUSIC_OFF_ROUTES: readonly string[] = ['/banco'];
 
 /** Título propio por ruta (PageMeta). La portada ya viene en index.html. */
 export const ROUTE_TITLES: Record<string, string> = {
   '/': 'PAVIMUN II Edición · Colegio Pablo VI',
-  '/i-edicion': 'I Edición · Archivo',
-  '/i-edicion/que-es-mun': '¿Qué es MUN?',
-  '/i-edicion/staff': 'Staff Organizador',
-  '/i-edicion/matrices': 'Matrices',
-  '/i-edicion/inscripciones': 'Inscripciones',
-  '/i-edicion/reglamentos': 'Reglamentos y documentos',
-  '/i-edicion/baremos': 'Baremos',
-  '/i-edicion/galeria': 'Galería',
-  ...Object.fromEntries(
-    COMMITTEES.flatMap((c): [string, string][] => [
-      [c.path, c.title],
-      [c.mesaPath, `Mesa · ${c.title}`],
-    ]),
-  ),
   '/banco': 'El Banco',
 };
 
