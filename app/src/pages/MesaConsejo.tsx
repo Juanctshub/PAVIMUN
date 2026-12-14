@@ -143,9 +143,9 @@ const MesaConsejo = () => {
               <h1 className="text-4xl sm:text-5xl md:text-8xl font-black text-white uppercase tracking-tighter leading-none">
                 Directorio
               </h1>
-              <h1 className="text-4xl sm:text-5xl md:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-red-600 to-red-900 uppercase tracking-tighter leading-none">
+              <span className="block text-4xl sm:text-5xl md:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-red-600 to-red-900 uppercase tracking-tighter leading-none">
                 Oficial
-              </h1>
+              </span>
               <p className="text-red-500/40 font-mono text-[10px] sm:text-xs mt-4 tracking-[0.15em] sm:tracking-[0.2em]">CONSEJO DE SEGURIDAD DE LAS NACIONES UNIDAS // PAVIMUN I Edición · Marzo 2026</p>
             </div>
             <div className="text-right font-mono text-[10px] sm:text-xs space-y-1 text-red-900/60 uppercase border border-red-900/20 p-3 bg-red-900/5">

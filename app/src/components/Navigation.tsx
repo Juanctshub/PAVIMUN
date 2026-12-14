@@ -110,7 +110,9 @@ const Navigation = () => {
               <button
                 onClick={() => setIsOpen(!isOpen)}
                 className={`relative flex items-center justify-center w-10 h-10 rounded-xl transition-all duration-300 ${burgerHoverClass}`}
-                aria-label="Toggle menu"
+                aria-label={isOpen ? 'Cerrar menú' : 'Abrir menú'}
+                aria-expanded={isOpen}
+                aria-controls="menu-principal"
               >
                 <div className="flex flex-col items-center justify-center w-5 h-4 relative">
                   <span
@@ -131,6 +133,9 @@ const Navigation = () => {
 
       {/* Full Screen Menu Overlay */}
       <div
+        id="menu-principal"
+        inert={!isOpen}
+        aria-hidden={!isOpen}
         className={`fixed inset-0 z-40 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${isOpen
           ? 'opacity-100 pointer-events-auto'
           : 'opacity-0 pointer-events-none'

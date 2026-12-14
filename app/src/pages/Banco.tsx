@@ -242,17 +242,18 @@ const Banco = () => {
             {/* Grid overlay */}
             <div className="absolute inset-0 bg-[linear-gradient(rgba(184,148,86,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(184,148,86,0.05)_1px,transparent_1px)] bg-[size:100px_100px] pointer-events-none z-0"></div>
 
-            {/* Hugest background text responsive */}
-            <div className="absolute top-[45%] left-1/2 -translate-x-1/2 -translate-y-1/2 flex justify-center pointer-events-none z-0 overflow-hidden w-full">
-              <h1 className="text-[18vw] sm:text-[14vw] font-black uppercase tracking-tighter text-transparent select-none scale-y-110 drop-shadow-[0_0_100px_rgba(184,148,86,0.6)]" style={{ WebkitTextStroke: '1px rgba(184,148,86,0.5)' }}>
+            <h1 className="sr-only">El Banco — Economía PAVIMUN</h1>
+            {/* Hugest background text responsive (decorativo) */}
+            <div aria-hidden="true" className="absolute top-[45%] left-1/2 -translate-x-1/2 -translate-y-1/2 flex justify-center pointer-events-none z-0 overflow-hidden w-full">
+              <span className="text-[18vw] sm:text-[14vw] font-black uppercase tracking-tighter text-transparent select-none scale-y-110 drop-shadow-[0_0_100px_rgba(184,148,86,0.6)]" style={{ WebkitTextStroke: '1px rgba(184,148,86,0.5)' }}>
                 ECONOMÍA
-              </h1>
+              </span>
             </div>
 
-            <div className="absolute top-[45%] left-1/2 -translate-x-1/2 -translate-y-1/2 flex justify-center pointer-events-none z-10 overflow-hidden w-full blur-[1px]">
-              <h1 className="text-[18vw] sm:text-[14vw] font-black uppercase tracking-tighter leading-[0.8] whitespace-nowrap text-transparent select-none scale-y-110" style={{ WebkitTextStroke: '2px rgba(255,255,255,1)' }}>
+            <div aria-hidden="true" className="absolute top-[45%] left-1/2 -translate-x-1/2 -translate-y-1/2 flex justify-center pointer-events-none z-10 overflow-hidden w-full blur-[1px]">
+              <span className="text-[18vw] sm:text-[14vw] font-black uppercase tracking-tighter leading-[0.8] whitespace-nowrap text-transparent select-none scale-y-110" style={{ WebkitTextStroke: '2px rgba(255,255,255,1)' }}>
                 ECONOMÍA
-              </h1>
+              </span>
             </div>
 
             {/* 3D Banknote IN FRONT OF TEXT */}

@@ -46,6 +46,7 @@ const MinistryOfTruth = () => {
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,rgba(0,0,0,0.8)_100%)] pointer-events-none z-10" />
 
       <div className="relative z-30 max-w-2xl w-full pl-4 md:pl-10">
+        <h1 className="sr-only">Error 404 — Página no encontrada</h1>
         <div className="w-12 h-12 border-2 border-green-500 rounded-full flex items-center justify-center mb-12 animate-pulse mx-auto opacity-50">
           <div className="w-6 h-6 bg-green-500 rounded-full"></div>
         </div>

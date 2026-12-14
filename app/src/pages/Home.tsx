@@ -36,6 +36,7 @@ const Home = () => {
 
   return (
     <div className="min-h-screen">
+      <h1 className="sr-only">PAVIMUN II Edición · Marzo 2026 — Colegio Pablo VI</h1>
       {/* ====== WELCOME OVERLAY ====== */}
       <div
         className={`fixed inset-0 z-[100] flex items-center justify-center bg-white transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none ${welcomeDone ? 'opacity-0' : 'opacity-100'
@@ -154,6 +155,7 @@ const Home = () => {
                       <button
                         key={day.num}
                         onClick={() => setActiveDay(i)}
+                        aria-pressed={activeDay === i}
                         className={`relative rounded-2xl px-5 py-4 md:px-7 md:py-5 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer flex flex-col items-center gap-1 ${activeDay === i
                           ? 'bg-[#2e7d32] scale-110 shadow-xl shadow-green-900/30 z-10'
                           : 'bg-white/[0.07] hover:bg-white/[0.12] hover:scale-105'
