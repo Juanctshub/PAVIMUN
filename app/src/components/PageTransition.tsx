@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
+import { DARK_LAYOUT_PATHS, inPaths } from '../lib/routes';
 
 interface PageTransitionProps {
     children: React.ReactNode;
@@ -9,11 +10,8 @@ const PageTransition = ({ children }: PageTransitionProps) => {
     const location = useLocation();
     const reduce = useReducedMotion();
 
-    // Determine the overlay color based on the destination path
-    // Dark paths get a black overlay, light paths get a white overlay
-    const isDarkPath = ['/i-edicion'].some(p =>
-        location.pathname === p || location.pathname.startsWith(p + '/')
-    );
+    // Overlay oscuro en rutas oscuras; blanco en el resto.
+    const isDarkPath = inPaths(location.pathname, DARK_LAYOUT_PATHS);
 
     if (reduce) {
         return <div className="w-full min-h-screen origin-top">{children}</div>;

@@ -7,6 +7,7 @@ import SplashScreen from './components/SplashScreen';
 import PageTransition from './components/PageTransition';
 import PageMeta from './components/PageMeta';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { DARK_LAYOUT_PATHS, inPaths } from './lib/routes';
 
 // Eagerly load Home (first page users see)
 import Home from './pages/Home';
@@ -59,9 +60,8 @@ function AppContent() {
   const privada = esRutaPrivada(location.pathname);
   const [hideNavSpacing, setHideNavSpacing] = useState(false);
 
-  // Pages where the nav is transparent/overlaid — no top padding needed
-  const transparentNavPaths = ['/i-edicion', '/i-edicion/crisis', '/banco'];
-  const isOverlaidNav = transparentNavPaths.some(p => location.pathname === p || location.pathname.startsWith(p + '/'));
+  // Rutas oscuras: nav superpuesta (sin padding superior) y fondo oscuro.
+  const isDarkLayout = inPaths(location.pathname, DARK_LAYOUT_PATHS);
 
   useEffect(() => {
     const handleHide = () => setHideNavSpacing(true);
@@ -76,9 +76,6 @@ function AppContent() {
     };
   }, []);
 
-  // Determine background color based on path to prevent white/black flash during transitions
-  const isDarkPath = ['/i-edicion', '/banco'].some(p => location.pathname === p || location.pathname.startsWith(p + '/'));
-
   return (
     <>
       <ScrollToTop />
@@ -86,7 +83,7 @@ function AppContent() {
       {!privada && <PageMeta />}
       {!privada && <Navigation />}
       {!privada && <GlobalMusicPlayer />}
-      <main id="contenido-principal" tabIndex={-1} className={`transition-all duration-500 ease-in-out ${privada || hideNavSpacing || isOverlaidNav ? "" : "pt-[72px]"} ${isDarkPath || privada ? "bg-[#020202]" : "bg-white"}`}>
+      <main id="contenido-principal" tabIndex={-1} className={`transition-all duration-500 ease-in-out ${privada || hideNavSpacing || isDarkLayout ? "" : "pt-[72px]"} ${isDarkLayout || privada ? "bg-[#020202]" : "bg-white"}`}>
         <Suspense fallback={null}>
           <AnimatePresence mode="wait">
             <ErrorBoundary>

@@ -1,16 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Volume2, VolumeX } from 'lucide-react';
-
-const COMMITTEE_ROUTES = [
-  '/i-edicion/corte', '/i-edicion/corte/mesa', 
-  '/i-edicion/investigacion', '/i-edicion/investigacion/mesa', 
-  '/i-edicion/crisis', '/i-edicion/crisis/mesa', 
-  '/i-edicion/cia', '/i-edicion/cia/mesa', 
-  '/i-edicion/consejo-seguridad', '/i-edicion/consejo-seguridad/mesa', 
-  '/i-edicion/oiea', '/i-edicion/oiea/mesa', '/i-edicion/prensa', '/i-edicion/prensa/mesa',
-  '/banco'
-];
+import { MUSIC_OFF_ROUTES } from '../lib/routes';
 
 const GlobalMusicPlayer = () => {
     const location = useLocation();
@@ -19,7 +10,7 @@ const GlobalMusicPlayer = () => {
     const [forceHideButton, setForceHideButton] = useState(false);
     const prevWasCommittee = useRef(false);
     const fadeRef = useRef<ReturnType<typeof setInterval> | null>(null);
-    const isCommitteePage = COMMITTEE_ROUTES.includes(location.pathname);
+    const isCommitteePage = MUSIC_OFF_ROUTES.includes(location.pathname);
     const TARGET_VOL = 0.25; // Volume suave, no duro
     const userInteracted = useRef(false);
 
@@ -30,7 +21,7 @@ const GlobalMusicPlayer = () => {
         audio.volume = 0;
 
         const attemptPlay = () => {
-            if (COMMITTEE_ROUTES.includes(window.location.pathname)) return;
+            if (MUSIC_OFF_ROUTES.includes(window.location.pathname)) return;
             audio.play().then(() => {
                 setIsPlaying(true);
                 let vol = audio.volume;
@@ -44,7 +35,7 @@ const GlobalMusicPlayer = () => {
                 const onInteract = () => {
                     if (userInteracted.current) return;
                     userInteracted.current = true;
-                    if (COMMITTEE_ROUTES.includes(window.location.pathname)) return;
+                    if (MUSIC_OFF_ROUTES.includes(window.location.pathname)) return;
 
                     audio.volume = 0;
                     audio.play().then(() => {

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { COMMITTEES, DARK_LAYOUT_PATHS, MAIN_NAV, inPaths } from '../lib/routes';
 
 const Navigation = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -44,30 +45,11 @@ const Navigation = () => {
     return () => { document.body.style.overflow = ''; };
   }, [isOpen]);
 
-  const menuItems = [
-    { path: '/', label: 'Inicio' },
-    { path: '/i-edicion', label: 'I Edición' },
-    { path: '/banco', label: 'Economía' },
-  ];
-
-  const committees: { path: string; label: string }[] = [];
-
   const isActive = (path: string) => location.pathname === path;
 
-  // Logic for conditional coloring on "Transparent Header" pages
-  // These pages start with a transparent header that turns white on scroll.
-  // When at the top (transparent), text/icons should be WHITE.
-  // When scrolled (white bg), text/icons should be BLUE.
-  // When menu is OPEN (white bg), text/icons should be BLUE.
-  const darkPaths = ['/i-edicion', '/i-edicion/crisis', '/banco'];
-  const isTransparentPage = darkPaths.some(p => location.pathname === p || location.pathname.startsWith(p + '/'));
-  const isDarkPage = darkPaths.some(p => location.pathname === p || location.pathname.startsWith(p + '/'));
-  
-  // Forces the navbar to be solid white even at the top of these pages
-  const forceSolidPaths = ['/corte'];
-  const isForceSolidPage = forceSolidPaths.some(p => location.pathname === p || location.pathname.startsWith(p + '/'));
-
-  const forceWhite = ((isTransparentPage && !scrolled && !isOpen) || (isDarkPage && (scrolled || isOpen))) && !isForceSolidPage;
+  // Rutas oscuras: cabecera transparente sobre fondo oscuro, texto blanco.
+  const isDarkPage = inPaths(location.pathname, DARK_LAYOUT_PATHS);
+  const forceWhite = isDarkPage;
 
   // Dynamic classes
   const textColorClass = forceWhite ? 'text-white' : 'text-[#1a237e]';
@@ -75,8 +57,8 @@ const Navigation = () => {
   const burgerBgClass = forceWhite ? 'bg-white' : 'bg-[#1a237e]';
   const burgerHoverClass = forceWhite ? 'hover:bg-white/10' : 'hover:bg-black/[0.04]';
 
-  const headerBgClass = (scrolled || isOpen || isForceSolidPage)
-    ? (isDarkPage 
+  const headerBgClass = (scrolled || isOpen)
+    ? (isDarkPage
         ? (location.pathname === '/banco' ? 'bg-[#1a1a1a]/80 backdrop-blur-md shadow-lg border-b border-[#b89456]/20' : 'bg-[#050505]/90 backdrop-blur-md shadow-lg border-b border-white/10')
         : 'bg-white shadow-[0_1px_3px_rgba(0,0,0,0.06)]')
     : 'bg-transparent';
@@ -178,7 +160,7 @@ const Navigation = () => {
           <div className="pavi-container py-8 max-w-lg mx-auto">
             {/* Main nav items */}
             <nav className="flex flex-col gap-0.5 mb-8">
-              {menuItems.map((item, index) => (
+              {MAIN_NAV.map((item, index) => (
                 <Link
                   key={item.path}
                   to={item.path}
@@ -217,7 +199,7 @@ const Navigation = () => {
 
             {/* Committee items */}
             <nav className="flex flex-col gap-0.5">
-              {committees.map((item, index) => (
+              {COMMITTEES.map((item, index) => (
                 <Link
                   key={item.path}
                   to={item.path}
