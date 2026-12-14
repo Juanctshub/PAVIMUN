@@ -36,8 +36,7 @@ const Investigacion = () => {
       // Force play unmuted
       const playPromise = videoRef.current.play();
       if (playPromise !== undefined) {
-        playPromise.then(() => setIsMuted(false)).catch(e => {
-          console.warn("Autoplay blocked, muting", e);
+        playPromise.then(() => setIsMuted(false)).catch(() => {
           videoRef.current!.muted = true;
           videoRef.current!.play();
           setIsMuted(true);

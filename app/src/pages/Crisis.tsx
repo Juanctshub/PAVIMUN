@@ -53,7 +53,7 @@ const Crisis = () => {
   useEffect(() => {
     if (videoRef.current) {
       videoRef.current.muted = true;
-      videoRef.current.play().catch(e => console.warn("Video autoplay blocked", e));
+      videoRef.current.play().catch(() => undefined);
     }
   }, []);
 

@@ -175,8 +175,8 @@ const OIEA = () => {
       sirenOsc.start(ctx.currentTime);
       sirenOsc.stop(ctx.currentTime + 4);
 
-    } catch (e) {
-      console.warn('Web Audio SFX failed:', e);
+    } catch {
+      // Web Audio no disponible: el efecto de sonido es opcional
     }
   }, []);
 
@@ -195,7 +195,7 @@ const OIEA = () => {
       audioRef.current.volume = 0.6;
       audioRef.current.play()
         .then(() => setIsPlaying(true))
-        .catch(e => console.warn("Main audio blocked", e));
+        .catch(() => undefined);
     }
   }, []);
 

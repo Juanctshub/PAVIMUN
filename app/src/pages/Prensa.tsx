@@ -106,8 +106,7 @@ const Prensa = () => {
               clearInterval(fade);
             }
           }, 50);
-        } catch (err) {
-          console.warn("Audio autoplay blocked:", err);
+        } catch {
           setIsPlaying(false);
         }
       };

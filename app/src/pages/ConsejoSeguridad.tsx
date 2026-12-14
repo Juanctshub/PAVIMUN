@@ -38,8 +38,7 @@ const ConsejoSeguridad = () => {
         try {
           await audioRef.current.play();
           setIsPlaying(true);
-        } catch (e) {
-          console.warn("Autoplay blocked", e);
+        } catch {
           showStartBtnRef.current = true;
           setShowStartBtn(true);
         }

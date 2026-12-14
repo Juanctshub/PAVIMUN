@@ -66,7 +66,7 @@ const MesaCIA = () => {
     if (audioRef.current) {
       audioRef.current.volume = 0.4;
       if (!isMuted) {
-        audioRef.current.play().catch(err => console.log("Audio play failed:", err));
+        audioRef.current.play().catch(() => undefined);
       }
     }
   }, [isMuted]);
