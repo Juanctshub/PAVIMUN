@@ -28,7 +28,6 @@ const TITULOS: Record<string, string> = {
   '/i-edicion/oiea/mesa': 'Mesa · OIEA',
   '/i-edicion/prensa': 'Prensa',
   '/i-edicion/prensa/mesa': 'Mesa · Prensa',
-  '/pavi-top-stars': 'PAVI Top Stars',
   '/banco': 'El Banco',
 };
 

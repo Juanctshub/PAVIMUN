@@ -47,7 +47,6 @@ const Navigation = () => {
   const menuItems = [
     { path: '/', label: 'Inicio' },
     { path: '/i-edicion', label: 'I Edición' },
-    { path: '/pavi-top-stars', label: 'PAVI Top Stars' },
     { path: '/banco', label: 'Economía' },
   ];
 
@@ -60,9 +59,8 @@ const Navigation = () => {
   // When at the top (transparent), text/icons should be WHITE.
   // When scrolled (white bg), text/icons should be BLUE.
   // When menu is OPEN (white bg), text/icons should be BLUE.
-  const darkPaths = ['/i-edicion', '/i-edicion/crisis', '/pavi-top-stars', '/banco'];
-  const transparentPaths = [...darkPaths];
-  const isTransparentPage = transparentPaths.some(p => location.pathname === p || location.pathname.startsWith(p + '/'));
+  const darkPaths = ['/i-edicion', '/i-edicion/crisis', '/banco'];
+  const isTransparentPage = darkPaths.some(p => location.pathname === p || location.pathname.startsWith(p + '/'));
   const isDarkPage = darkPaths.some(p => location.pathname === p || location.pathname.startsWith(p + '/'));
   
   // Forces the navbar to be solid white even at the top of these pages

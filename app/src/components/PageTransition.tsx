@@ -10,7 +10,7 @@ const PageTransition = ({ children }: PageTransitionProps) => {
     
     // Determine the overlay color based on the destination path
     // Dark paths get a black overlay, light paths get a white overlay
-    const isDarkPath = ['/pavi-top-stars', '/i-edicion'].some(p => 
+    const isDarkPath = ['/i-edicion'].some(p =>
         location.pathname === p || location.pathname.startsWith(p + '/')
     );
 
