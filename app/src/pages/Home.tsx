@@ -205,7 +205,7 @@ const Home = () => {
 
               {/* Datos clave */}
               <dl
-                className="reveal mt-10 grid grid-cols-3 gap-4 border-t border-pavi-line/80 pt-7 sm:gap-6"
+                className="reveal mt-10 grid grid-cols-2 gap-4 border-t border-pavi-line/80 pt-7 sm:gap-6"
                 style={{ transitionDelay: '0.15s' }}
               >
                 <div>
@@ -220,12 +220,6 @@ const Home = () => {
                   </dt>
                   <dd className="mt-1 text-base font-extrabold tracking-tight text-pavi-green sm:text-2xl">
                     6 estudiantes
-                  </dd>
-                </div>
-                <div className="border-l border-pavi-line/80 pl-4 sm:pl-6">
-                  <dt className="text-[11px] font-bold uppercase tracking-[0.16em] text-pavi-muted">Presencia</dt>
-                  <dd className="mt-1 text-base font-extrabold tracking-tight text-pavi-navy sm:text-2xl">
-                    Circuito larense
                   </dd>
                 </div>
               </dl>
