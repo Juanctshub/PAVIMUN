@@ -135,6 +135,8 @@ const Prensa = () => {
                 <video
                   ref={introVideoRef}
                   src="/videos/prensa_intro.mp4"
+                  poster="/posters/prensa-intro.jpg"
+                  preload="metadata"
                   autoPlay
                   muted
                   playsInline
@@ -205,6 +207,8 @@ const Prensa = () => {
         <video
           className="w-full h-full object-cover opacity-50 filter contrast-110 saturate-100"
           src="/videos/prensa.mp4"
+          poster="/posters/prensa.jpg"
+          preload="metadata"
           autoPlay loop muted playsInline
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-transparent to-[#050505]/40" />

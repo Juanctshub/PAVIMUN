@@ -58,6 +58,8 @@ const Investigacion = () => {
           ref={videoRef}
           className="w-full h-full object-cover opacity-50 scale-105"
           src="/videos/crown.mp4"
+          poster="/posters/crown.jpg"
+          preload="metadata"
           loop
           // Removed 'muted' attribute to enable sound. 
           // If browser blocks it, user can use the button.

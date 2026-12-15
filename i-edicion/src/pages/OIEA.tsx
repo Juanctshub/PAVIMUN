@@ -250,6 +250,8 @@ const OIEA = () => {
           <video
             ref={loadingVideoRef}
             src="/videos/nuclear.mp4"
+            poster="/posters/nuclear.jpg"
+            preload="metadata"
             className="w-full h-full object-cover"
             onEnded={handleVideoEnd}
             playsInline
@@ -279,10 +281,12 @@ const OIEA = () => {
           ref={videoRef}
           className="w-full h-full object-cover opacity-60 filter grayscale contrast-125 brightness-75 scale-105"
           src="/videos/chernobyl.mp4"
+          poster="/posters/chernobyl.jpg"
           autoPlay
           loop
           muted
           playsInline
+          preload="metadata"
         />
         <div className="absolute inset-0 bg-[url('/images/noise.png')] opacity-20 mix-blend-overlay pointer-events-none"></div>
         <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/90"></div>

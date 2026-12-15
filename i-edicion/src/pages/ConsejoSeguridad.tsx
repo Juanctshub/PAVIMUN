@@ -149,10 +149,12 @@ const ConsejoSeguridad = () => {
             ref={videoRef}
             className="w-full h-full object-cover opacity-50 filter grayscale contrast-125 brightness-75 scale-105"
             src="/videos/haiti_bg.mp4"
+            poster="/posters/haiti.jpg"
             autoPlay
             loop
             muted
             playsInline
+            preload="metadata"
           />
           {/* Gritty Overlay */}
           <div className="absolute inset-0 bg-[url('/images/noise.png')] opacity-20 mix-blend-overlay pointer-events-none"></div>

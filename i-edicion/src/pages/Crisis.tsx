@@ -76,10 +76,12 @@ const Crisis = () => {
           ref={videoRef}
           className="w-full h-full object-cover opacity-100"
           src="/videos/venezuela.mp4"
+          poster="/posters/venezuela.jpg"
           autoPlay
           loop
           muted
           playsInline
+          preload="metadata"
         />
         <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-black via-black/50 to-transparent" />
         <div className="absolute inset-0 bg-black/10" />

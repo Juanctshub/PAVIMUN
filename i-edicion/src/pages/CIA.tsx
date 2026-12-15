@@ -137,10 +137,12 @@ const CIA = () => {
           ref={videoRef}
           className="w-full h-full object-cover opacity-60 filter blur-[2px] scale-105"
           src="/videos/mkultra_final.mp4"
+          poster="/posters/mkultra.jpg"
           autoPlay
           loop
           muted
           playsInline
+          preload="metadata"
         />
         {/* Difuminado/Overlay requested */}
         <div className="absolute inset-0 bg-gradient-to-b from-[#050510]/90 via-[#050510]/60 to-[#050510]/95 backdrop-blur-[1px]" />
