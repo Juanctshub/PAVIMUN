@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { COMMITTEES, DARK_LAYOUT_PATHS, MAIN_NAV, inPaths } from '../lib/routes';
+import { COMMITTEES, MAIN_NAV, isDarkLayoutPath } from '../lib/routes';
 import { useNavHidden } from '../hooks/useHideNav';
 
 const Navigation = () => {
@@ -36,7 +36,7 @@ const Navigation = () => {
   const isActive = (path: string) => location.pathname === path;
 
   // Rutas oscuras: cabecera transparente sobre fondo oscuro, texto blanco.
-  const isDarkPage = inPaths(location.pathname, DARK_LAYOUT_PATHS);
+  const isDarkPage = isDarkLayoutPath(location.pathname);
   const forceWhite = isDarkPage;
 
   // Dynamic classes

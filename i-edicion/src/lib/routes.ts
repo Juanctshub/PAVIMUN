@@ -41,7 +41,17 @@ export const MAIN_NAV: readonly NavItem[] = [
 ];
 
 /** Rutas con fondo oscuro: main, overlay de transición y cabecera transparente. */
-export const DARK_LAYOUT_PATHS: readonly string[] = [];
+export const DARK_LAYOUT_PATHS = ['/i-edicion'] as const;
+
+/**
+ * La portada nueva del archivo (/i-edicion) usa layout claro.
+ * Todas las demás rutas /i-edicion/* conservan el layout oscuro original
+ * (incluidas las pantallas de carga de cada comité, que no se tocan).
+ */
+export function isDarkLayoutPath(pathname: string): boolean {
+  if (pathname === '/i-edicion') return false;
+  return inPaths(pathname, DARK_LAYOUT_PATHS);
+}
 
 /** Rutas que silencian la música global: comités y sus mesas. */
 export const MUSIC_OFF_ROUTES: readonly string[] = [

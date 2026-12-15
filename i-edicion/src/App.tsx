@@ -6,7 +6,7 @@ import SplashScreen from './components/SplashScreen';
 import PageTransition from './components/PageTransition';
 import PageMeta from './components/PageMeta';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { DARK_LAYOUT_PATHS, inPaths } from './lib/routes';
+import { isDarkLayoutPath } from './lib/routes';
 import { useNavHidden } from './hooks/useHideNav';
 
 // Carga inmediata de la portada del archivo (primera página que se ve).
@@ -49,7 +49,7 @@ function AppContent() {
   const hideNavSpacing = useNavHidden();
 
   // Rutas oscuras: nav superpuesta (sin padding superior) y fondo oscuro.
-  const isDarkLayout = inPaths(location.pathname, DARK_LAYOUT_PATHS);
+  const isDarkLayout = isDarkLayoutPath(location.pathname);
 
   return (
     <>
