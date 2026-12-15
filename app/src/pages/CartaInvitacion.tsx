@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { INVITACIONES_POR_HASH, type Invitacion } from '../data/invitaciones';
 import { setMediaSessionMetadata } from '../lib/mediaSession';
+import CartaInvestigacion from './CartaInvestigacion';
 
 const BASE = '/invitaciones/bis';
 /** La música entra ~3 s antes del primer coro (0:56,8). */
@@ -928,7 +929,7 @@ function Decision({ data, reducir }: { data: Invitacion; reducir: boolean }) {
 
 // ---------------------------------------------------------------- pantalla
 
-export default function CartaInvitacion() {
+function CartaBis() {
   const { token = '' } = useParams();
   const reducir = useReducedMotion() ?? false;
   const { hash, data } = useInvitacion(token);
@@ -1338,4 +1339,20 @@ export default function CartaInvitacion() {
       )}
     </div>
   );
+}
+
+/**
+ * Enrutador de plantillas: cada comité tiene su propia experiencia.
+ * Las invitaciones de Investigación usan la carta del expediente 1959;
+ * el resto sigue con la carta BIS.
+ */
+export default function CartaInvitacion() {
+  const { token = '' } = useParams();
+  const reducir = useReducedMotion() ?? false;
+  const { data } = useInvitacion(token);
+
+  if (data?.comiteCodigo === 'INV') {
+    return <CartaInvestigacion data={data} reducir={reducir} />;
+  }
+  return <CartaBis />;
 }
