@@ -77,7 +77,7 @@ const BOOT = [
 
 const FIRMAS = [
   { nombre: 'Oriana Bernal', cargo: 'Secretaria General', img: `${BASE}/firma-oriana.webp` },
-  { nombre: 'Samuel Agreda', cargo: 'Secretario Académico', img: null },
+  { nombre: 'Samuel Agreda', cargo: 'Secretario Académico', img: `${BASE}/firma-samuel.webp` },
 ];
 
 // ---------------------------------------------------------------- utilidades

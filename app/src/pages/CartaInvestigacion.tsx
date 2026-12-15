@@ -33,7 +33,7 @@ const GATE_TIEMPOS = [850, 1600, 2350, 3150, 3900] as const;
 
 const FIRMAS = [
   { nombre: 'Oriana Bernal', cargo: 'Secretaria General', img: `${BASE}/firma-oriana.webp` },
-  { nombre: 'Samuel Agreda', cargo: 'Secretario Académico', img: null },
+  { nombre: 'Samuel Agreda', cargo: 'Secretario Académico', img: `${BASE}/firma-samuel.webp` },
 ];
 
 const CRONOLOGIA = [
