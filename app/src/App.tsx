@@ -14,6 +14,7 @@ import Home from './pages/Home';
 
 // Lazy load the rest (la I Edición vive en su propio proyecto).
 const Banco = lazy(() => import('./pages/Banco'));
+const Comites = lazy(() => import('./pages/Comites'));
 const MinistryOfTruth = lazy(() => import('./pages/MinistryOfTruth'));
 const Proximamente = lazy(() => import('./pages/Proximamente'));
 // Privada: solo se llega con el token exacto, fuera del menú y con noindex.
@@ -61,7 +62,7 @@ function AppContent() {
           <ErrorBoundary>
             <Routes location={location} key={location.pathname}>
                 <Route path="/" element={<PageTransition><Home /></PageTransition>} />
-                <Route path="/comites" element={<PageTransition><Proximamente title="Comités" description="Aquí reuniremos los comités de la II Edición con sus temas, mesas directivas y documentos oficiales." /></PageTransition>} />
+                <Route path="/comites" element={<PageTransition><Comites /></PageTransition>} />
                 <Route path="/cronograma" element={<PageTransition><Proximamente title="Cronograma" description="Las fechas, sedes y actividades de la II Edición, del 2 al 4 de abril de 2027." /></PageTransition>} />
                 <Route path="/reglamentos" element={<PageTransition><Proximamente title="Reglamentos" description="Reglamento general, guías de comité y documentos oficiales de la II Edición." /></PageTransition>} />
                 <Route path="/galeria" element={<PageTransition><Proximamente title="Galería" description="Los momentos de PAVIMUN: apertura, sesiones, premiación y equipo." /></PageTransition>} />

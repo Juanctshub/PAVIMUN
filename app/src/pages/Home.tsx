@@ -1,10 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, ChevronDown, Instagram } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, Dna, Gavel, Instagram, Search, Vote, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { COMITES } from '../data/comites';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 import { INSCRIPCIONES_PATH, INSTAGRAM_URL, SECTION_NAV } from '../lib/routes';
 
 type FooterPanel = 'explorar' | 'edicion' | null;
+
+const ICONOS_COMITE: Record<string, LucideIcon> = {
+  corte: Gavel,
+  unesco: Dna,
+  oea: Vote,
+  investigacion: Search,
+};
 
 const Home = () => {
   useScrollReveal();
@@ -164,6 +172,76 @@ const Home = () => {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* ====== COMITÉS (avance de la II Edición) ====== */}
+      <section
+        id="comites"
+        className="relative scroll-mt-24 border-t border-pavi-line/60 bg-pavi-paper py-16 md:py-20"
+      >
+        <div className="pavi-container">
+          <div className="reveal mx-auto flex max-w-5xl flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <div className="max-w-2xl">
+              <span className="inline-flex items-center gap-2 rounded-full border border-pavi-green/25 bg-white/85 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-pavi-green shadow-[0_8px_24px_rgba(11,16,51,0.05)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-pavi-green" aria-hidden="true" />
+                Comités · II Edición
+              </span>
+              <h2 className="mt-5 text-3xl font-extrabold tracking-[-0.03em] text-pavi-navy md:text-5xl">
+                Ocho espacios para <span className="text-pavi-green">debatir</span>.
+              </h2>
+              <p className="mt-4 text-base leading-relaxed text-pavi-muted">
+                De un juicio en Chicago a la Revolución Francesa: estos son algunos de los comités y
+                cámaras que se reúnen del 2 al 4 de abril de 2027.
+              </p>
+            </div>
+            <Link
+              to="/comites"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-xl bg-pavi-navy px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-pavi-navy-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pavi-green md:self-auto"
+            >
+              Ver todos los comités
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="mx-auto mt-10 grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {COMITES.slice(0, 4).map((comite, i) => {
+              const Icono = ICONOS_COMITE[comite.id] ?? Gavel;
+              return (
+                <Link
+                  key={comite.id}
+                  to="/comites"
+                  className="reveal group flex h-full flex-col rounded-2xl border border-pavi-line/80 bg-white p-5 shadow-[0_14px_36px_rgba(11,16,51,0.05)] transition-all duration-300 hover:-translate-y-1 hover:border-pavi-green/40 hover:shadow-[0_22px_50px_rgba(11,16,51,0.1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pavi-green"
+                  style={{ transitionDelay: `${i * 0.06}s` }}
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-pavi-navy/5 text-pavi-navy transition-colors duration-300 group-hover:bg-pavi-green group-hover:text-white">
+                      <Icono className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <span className="rounded-full border border-pavi-green/20 bg-pavi-green/[0.06] px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-pavi-green">
+                      {comite.etiqueta}
+                    </span>
+                  </div>
+                  <h3 className="mt-4 text-lg font-extrabold tracking-tight text-pavi-navy">
+                    {comite.nombre}
+                  </h3>
+                  <p className="mt-2 text-[13px] font-semibold leading-snug text-pavi-ink/90">
+                    {comite.tema}
+                  </p>
+                </Link>
+              );
+            })}
+          </div>
+
+          <p className="reveal mx-auto mt-6 max-w-5xl text-[12px] font-medium leading-relaxed text-pavi-muted">
+            Crisis se divide en Cámara A (Jacobinos) y Cámara B (Girondinos).{' '}
+            <Link
+              to="/comites"
+              className="font-bold text-pavi-green underline decoration-pavi-green/30 underline-offset-2 transition-colors hover:decoration-pavi-green"
+            >
+              Conoce los 8 comités →
+            </Link>
+          </p>
         </div>
       </section>
 
