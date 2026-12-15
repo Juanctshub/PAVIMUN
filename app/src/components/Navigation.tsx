@@ -134,7 +134,7 @@ const Navigation = () => {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Instagram de PAVIMUN"
-              className={`col-start-1 inline-flex h-10 w-10 items-center justify-center justify-self-start rounded-lg border transition-colors focus-visible:outline-none ${iconButtonClass}`}
+              className={`col-start-1 inline-flex h-11 w-11 items-center justify-center justify-self-start rounded-lg border transition-colors focus-visible:outline-none ${iconButtonClass}`}
             >
               <Instagram className="h-[18px] w-[18px]" aria-hidden="true" />
             </a>
@@ -167,7 +167,7 @@ const Navigation = () => {
               aria-label="Abrir menú"
               aria-expanded={open}
               aria-controls="menu-movil"
-              className={`col-start-3 inline-flex h-10 items-center gap-2 justify-self-end rounded-lg border px-3.5 text-sm font-semibold transition-colors focus-visible:outline-none ${menuButtonClass}`}
+              className={`col-start-3 inline-flex h-11 items-center gap-2 justify-self-end rounded-lg border px-4 text-sm font-semibold transition-colors focus-visible:outline-none ${menuButtonClass}`}
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
               Menú

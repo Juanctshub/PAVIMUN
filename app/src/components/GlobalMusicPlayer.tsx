@@ -113,7 +113,7 @@ const GlobalMusicPlayer = () => {
             {!isCommitteePage && !forceHideButton && (
                 <button
                     onClick={toggleMusic}
-                    className="fixed bottom-6 right-6 z-[60] group"
+                    className="group fixed bottom-4 right-4 z-[60] sm:bottom-6 sm:right-6"
                     title={isPlaying ? 'Pausar música' : 'Reproducir música'}
                     aria-label={isPlaying ? 'Pausar música' : 'Reproducir música'}
                 >

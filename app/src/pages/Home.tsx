@@ -68,7 +68,9 @@ const Home = () => {
             </h1>
 
             <p className="mt-6 text-base font-medium text-pavi-muted sm:text-lg">
-              20, 21 y 22 de marzo de 2026 · Colegio Pablo VI · Barquisimeto
+              <span className="block sm:inline">20, 21 y 22 de marzo de 2026</span>
+              <span className="hidden sm:inline"> · </span>
+              <span className="block sm:inline">Colegio Pablo VI · Barquisimeto</span>
             </p>
 
             <p className="mt-3 max-w-xl text-sm italic text-pavi-muted/80">
@@ -102,12 +104,11 @@ const Home = () => {
       {/* ====== PHOTO GALLERY STRIP ====== */}
       <section id="momentos" className="relative scroll-mt-20 overflow-hidden bg-pavi-paper py-16 md:py-20">
         <div className="pavi-container">
-          <div className="reveal mb-10 flex items-center justify-center gap-3">
-            <div className="h-[1px] w-8 bg-gradient-to-r from-transparent to-pavi-navy/30" />
-            <span className="text-xs font-bold uppercase tracking-[0.25em] text-pavi-muted">
+          <div className="reveal mb-10 flex justify-center">
+            <span className="inline-flex items-center gap-2 rounded-full border border-pavi-green/25 bg-white/85 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-pavi-green shadow-[0_8px_24px_rgba(11,16,51,0.05)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-pavi-green" aria-hidden="true" />
               Momentos PAVIMUN
             </span>
-            <div className="h-[1px] w-8 bg-gradient-to-l from-transparent to-pavi-navy/30" />
           </div>
 
           <div className="mx-auto grid max-w-5xl grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
@@ -182,9 +183,11 @@ const Home = () => {
                 </div>
                 <div className="border-l border-pavi-line/80 pl-4 sm:pl-6">
                   <dt className="text-[11px] font-bold uppercase tracking-[0.16em] text-pavi-muted">
-                    Delegados fundadores
+                    Fundadores
                   </dt>
-                  <dd className="mt-1 text-base font-extrabold tracking-tight text-pavi-green sm:text-2xl">6</dd>
+                  <dd className="mt-1 text-base font-extrabold tracking-tight text-pavi-green sm:text-2xl">
+                    6 estudiantes
+                  </dd>
                 </div>
                 <div className="border-l border-pavi-line/80 pl-4 sm:pl-6">
                   <dt className="text-[11px] font-bold uppercase tracking-[0.16em] text-pavi-muted">Presencia</dt>
@@ -227,41 +230,45 @@ const Home = () => {
         </div>
       </section>
 
-      {/* ====== SCHOOL FOOTER ====== */}
-      <section className="pavi-container relative bg-pavi-paper pb-20 pt-4">
-        <div className="reveal flex flex-col items-center justify-center gap-5">
-          <div className="h-[1px] w-24 bg-gradient-to-r from-transparent via-pavi-navy/15 to-transparent" />
-          <img
-            src="/images/colegio-logo.jpg"
-            alt="Colegio Pablo VI"
-            className="h-16 w-auto object-contain opacity-50 transition-all duration-500 hover:opacity-80"
-          />
-          <p className="text-center text-sm font-semibold tracking-[0.05em] text-pavi-navy/70">
-            U.E. Colegio Pablo VI
-          </p>
-          <p className="text-center text-xs uppercase tracking-[0.15em] text-pavi-muted">
-            Bondad · Ciencia · Paz
-          </p>
-        </div>
+      {/* ====== FOOTER INSTITUCIONAL ====== */}
+      <footer className="bg-pavi-paper">
+        <div className="pavi-container pb-24 pt-4 lg:pb-12">
+          <div className="reveal border-t border-pavi-line/80 pt-10">
+            <div className="flex flex-col items-center text-center">
+              <img
+                src="/brand/pavimun-mark-blue-256.webp"
+                alt="PAVIMUN"
+                className="h-11 w-11 object-contain"
+              />
+              <p className="mt-4 text-sm font-bold tracking-[0.02em] text-pavi-navy">
+                PAVIMUN · II Edición
+              </p>
+              <p className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-pavi-muted">
+                U.E. Colegio Pablo VI
+              </p>
+              <p className="mt-0.5 text-xs font-medium uppercase tracking-[0.14em] text-pavi-muted/80">
+                Bondad · Ciencia · Paz
+              </p>
 
-        {/* Créditos */}
-        <div className="mt-6 flex flex-col items-center gap-1.5 text-center">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-pavi-muted">
-            Creado por Samuel Agreda (@fotagreda)
-          </p>
-          <p className="text-[10px] text-pavi-muted">
-            Navegación inspirada en{' '}
-            <a
-              href="https://rareui.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold underline underline-offset-2 hover:text-pavi-navy"
-            >
-              Rare UI
-            </a>
-          </p>
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-pavi-muted">
+                <span>Creado por Samuel Agreda (@fotagreda)</span>
+                <span aria-hidden="true" className="text-pavi-line">·</span>
+                <span>
+                  Navegación inspirada en{' '}
+                  <a
+                    href="https://rareui.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-pavi-navy underline decoration-pavi-line underline-offset-2 transition-colors hover:text-pavi-green"
+                  >
+                    Rare UI
+                  </a>
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
-      </section>
+      </footer>
     </div>
   );
 };

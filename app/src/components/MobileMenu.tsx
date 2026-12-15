@@ -142,7 +142,8 @@ export default function MobileMenu({ open, onOpenChange }: MobileMenuProps) {
           </div>
 
           <div className="border-t border-pavi-line px-6 py-5 text-[11px] leading-relaxed text-pavi-muted">
-            <p className="font-semibold text-pavi-navy">Modelo de Naciones Unidas · Colegio Pablo VI</p>
+            <p className="font-semibold text-pavi-navy">PAVIMUN · II Edición</p>
+            <p>Modelo de Naciones Unidas · Colegio Pablo VI</p>
             <p>{EDITION_DATE_LINE}</p>
             <p className="mt-2 text-[10px] text-pavi-muted/70">
               Navegación con componentes de{' '}
