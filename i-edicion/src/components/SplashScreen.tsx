@@ -112,7 +112,7 @@ const SplashScreen = ({ onComplete }: SplashScreenProps) => {
                     className={`flex flex-col items-center gap-3 transition-all duration-[800ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${phase >= 2 ? 'opacity-100 translate-y-0 blur-0' : 'opacity-0 translate-y-6 blur-sm'
                         }`}
                 >
-                    <h1 className="font-display text-4xl md:text-5xl font-black text-white tracking-[-0.02em]">
+                    <h1 className="text-4xl md:text-5xl font-black text-white tracking-[-0.03em]">
                         <span className="bg-gradient-to-b from-white via-white to-white/50 bg-clip-text text-transparent">
                             PAVIMUN
                         </span>

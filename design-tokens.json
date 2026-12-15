@@ -94,12 +94,12 @@
     }
   },
   "logo": {
-    "emblem": "app/public/brand/pavimun-mark-color-*.webp",
+    "primaryOnLight": "pavimun-mark-blue-*.webp",
     "onDark": "pavimun-mark-white-*.webp",
     "highlight": "pavimun-mark-yellow-*.webp",
-    "deepBlue": "pavimun-mark-blue-*.webp",
+    "colorAlt": "pavimun-mark-color-*.webp",
     "sizes": [256, 512, 1024],
     "clearSpace": "0.5× el ancho del emblema",
-    "wordmark": "Tipografía Playfair Display 800, mayúsculas: PAVIMUN. El emblema no incluye texto."
+    "wordmark": "Inter 700, mayúsculas: PAVIMUN. El emblema no incluye texto."
   }
 }

@@ -76,7 +76,7 @@ const Navigation = () => {
                 alt="PAVIMUN"
                 className="h-12 w-12 object-contain"
               />
-              <span className={`hidden sm:block font-display text-lg font-extrabold tracking-tight transition-colors duration-500 ${textColorClass}`}>
+              <span className={`hidden sm:block text-sm font-bold tracking-tight transition-colors duration-500 ${textColorClass}`}>
                 PAVIMUN
               </span>
             </Link>

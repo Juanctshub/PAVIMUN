@@ -45,7 +45,7 @@ const Home = () => {
         <div className={`flex flex-col items-center transition-all duration-600 ${welcomeDone ? 'scale-110 opacity-0' : calendarRevealed ? 'scale-100 opacity-100' : 'scale-95 opacity-0'
           }`}>
           <img
-            src="/brand/pavimun-mark-color-512.webp"
+            src="/brand/pavimun-mark-blue-512.webp"
             alt="PAVIMUN"
             className="w-28 h-auto object-contain mb-4"
           />
@@ -90,7 +90,7 @@ const Home = () => {
                 {/* Glow behind logo */}
                 <div className="absolute -inset-8 bg-gradient-to-br from-[#1a237e]/[0.06] to-[#2e7d32]/[0.04] rounded-full blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
                 <img
-                  src="/brand/pavimun-mark-color-512.webp"
+                  src="/brand/pavimun-mark-blue-512.webp"
                   style={{ maxHeight: '320px' }}
                   alt="PAVIMUN"
                   className="relative w-48 md:w-56 lg:w-64 h-auto object-contain drop-shadow-xl transition-transform duration-700 group-hover:scale-[1.03]"

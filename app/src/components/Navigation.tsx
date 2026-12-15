@@ -72,11 +72,11 @@ const Navigation = () => {
               className="flex items-center gap-3 transition-all duration-300 hover:opacity-80 active:scale-[0.97] cursor-pointer"
             >
               <img
-                src={isDarkPage ? '/brand/pavimun-mark-white-256.webp' : '/brand/pavimun-mark-color-256.webp'}
+                src={isDarkPage ? '/brand/pavimun-mark-white-256.webp' : '/brand/pavimun-mark-blue-256.webp'}
                 alt="PAVIMUN"
                 className="h-12 w-12 object-contain"
               />
-              <span className={`hidden sm:block font-display text-lg font-extrabold tracking-tight transition-colors duration-500 ${textColorClass}`}>
+              <span className={`hidden sm:block text-sm font-bold tracking-tight transition-colors duration-500 ${textColorClass}`}>
                 PAVIMUN
               </span>
             </Link>

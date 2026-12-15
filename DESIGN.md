@@ -26,16 +26,17 @@ Archivos optimizados en `app/public/brand/` y `i-edicion/public/brand/`:
 
 | Variante | Archivo (256 / 512 / 1024 px) | Uso |
 | --- | --- | --- |
-| Color | `pavimun-mark-color-{size}.webp` | Fondos claros (papel, blanco) |
+| Azul profundo | `pavimun-mark-blue-{size}.webp` | **Marca principal en fondos claros** (navbar, home, staff, favicon) |
 | Blanco | `pavimun-mark-white-{size}.webp` | Fondos oscuros (navy/negro) |
 | Amarillo | `pavimun-mark-yellow-{size}.webp` | Acento de honor, carta BIS, certificados |
-| Azul profundo | `pavimun-mark-blue-{size}.webp` | Fondos claros con acento institucional |
+| Color | `pavimun-mark-color-{size}.webp` | Usos alternativos / impresión a color |
 
 Además: `favicon-64.png`, `favicon-180.png` y `og-image.jpg` (1200×630).
 
 ### Lockup tipográfico
-El nombre se escribe al lado o debajo del emblema, en **Playfair Display 800**, mayúsculas: **PAVIMUN**.
+El nombre se escribe al lado del emblema en **Inter 700**, mayúsculas: **PAVIMUN** (el wordmark no usa serif).
 Opcional debajo: `Modelo de Naciones Unidas · Colegio Pablo VI` en Inter.
+Playfair Display queda reservada para titulares editoriales, no para el wordmark.
 
 ### Reglas de uso
 - Área de respeto mínima: **0.5× el ancho del emblema**.
