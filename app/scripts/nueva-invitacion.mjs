@@ -44,7 +44,7 @@ const bloque = `  '${hash}': {
     comiteCodigo: '${comiteCodigo}',
     comite: '${comiteCompleto}',
     evento: 'PAVIMUN II Edición',
-    fecha: '08 de diciembre de 2026',
+    fecha: '2, 3 y 4 de abril de 2027',
     ciudad: 'Barquisimeto',
     rsvp: ['584121504444', '584122937583'],
     iv: '${iv.toString('hex')}',
