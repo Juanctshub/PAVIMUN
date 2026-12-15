@@ -4,6 +4,7 @@ import { Volume2, VolumeX } from 'lucide-react';
 import { MUSIC_OFF_ROUTES } from '../lib/routes';
 import { useMusicButtonHidden } from '../hooks/useHideNav';
 import { fadeAudio, onFirstGesture } from '../lib/audio';
+import { setMediaSessionMetadata } from '../lib/mediaSession';
 
 const TARGET_VOL = 0.25; // Volumen suave, no duro
 
@@ -20,6 +21,11 @@ const GlobalMusicPlayer = () => {
         stopFadeRef.current?.();
         stopFadeRef.current = null;
     };
+
+    // Tarjeta de reproducción del sistema con el emblema grande y sin fondo.
+    useEffect(() => {
+        setMediaSessionMetadata('PAVIMUN · II Edición', 'Modelo de Naciones Unidas');
+    }, []);
 
     // Arranque tras el splash: solo después de un gesto del usuario.
     useEffect(() => {

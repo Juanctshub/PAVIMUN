@@ -20,6 +20,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { INVITACIONES_POR_HASH, type Invitacion } from '../data/invitaciones';
+import { setMediaSessionMetadata } from '../lib/mediaSession';
 
 const BASE = '/invitaciones/bis';
 /** La música entra ~3 s antes del primer coro (0:56,8). */
@@ -990,6 +991,11 @@ export default function CartaInvitacion() {
 
     return intento.current;
   }, [fadeTo]);
+
+  // Tarjeta de reproducción del sistema: emblema grande, sin fondo.
+  useEffect(() => {
+    setMediaSessionMetadata('Invitación privada · PAVIMUN', 'II Edición · Abril 2027');
+  }, []);
 
   // Privacidad, idioma y título.
   useEffect(() => {
