@@ -33,8 +33,12 @@ const Prensa = () => {
     return () => window.removeEventListener('mousemove', handleMouseMove);
   }, []);
 
+  const finIntroRef = useRef(false);
+
   // MULTI-PHASE CRT SHUTDOWN when video ends
   const handleVideoEnd = () => {
+    if (finIntroRef.current) return;
+    finIntroRef.current = true;
     setVideoEnded(true);
     // Phase 1: Static/noise flash (200ms)
     setCrtPhase(1);
@@ -51,6 +55,26 @@ const Prensa = () => {
       }, 400);
     }, 250);
   };
+
+  // Arranque explícito de la cinta de intro (algunos navegadores ignoran autoPlay
+  // montado por React). Se mantiene silenciada, igual que antes.
+  useEffect(() => {
+    if (!loading) return;
+    const v = introVideoRef.current;
+    if (!v) return;
+    v.muted = true;
+    v.defaultMuted = true;
+    const intento = v.play();
+    if (intento) intento.catch(() => undefined);
+  }, [loading]);
+
+  // Red de seguridad: si la cinta no carga o no termina, la pantalla de carga
+  // se cierra igual (la intro dura ~10 s) y nunca queda en negro.
+  useEffect(() => {
+    if (!loading) return;
+    const id = window.setTimeout(() => handleVideoEnd(), 12000);
+    return () => window.clearTimeout(id);
+  }, [loading]);
 
   // START BG MUSIC WHEN LOADING FINISHES (solo tras gesto del usuario)
   useEffect(() => {
@@ -136,12 +160,20 @@ const Prensa = () => {
                   ref={introVideoRef}
                   src="/videos/prensa_intro.mp4"
                   poster="/posters/prensa-intro.jpg"
-                  preload="metadata"
+                  preload="auto"
                   autoPlay
                   muted
                   playsInline
-                  className={`w-full h-full object-contain bg-white transition-opacity duration-200 ${crtPhase >= 1 ? 'opacity-0' : 'opacity-100'}`}
+                  onLoadedData={() => {
+                    const v = introVideoRef.current;
+                    if (v && v.paused) {
+                      v.muted = true;
+                      void v.play().catch(() => undefined);
+                    }
+                  }}
                   onEnded={handleVideoEnd}
+                  onError={handleVideoEnd}
+                  className={`w-full h-full object-contain bg-white transition-opacity duration-200 ${crtPhase >= 1 ? 'opacity-0' : 'opacity-100'}`}
                 />
 
                 {/* Static noise overlay — appears during phase 1 */}
