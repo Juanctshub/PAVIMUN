@@ -174,7 +174,7 @@ const Vela = memo(function Vela({ v, i }: { v: { o: number; c: number }; i: numb
   const y = (n: number) => 92 - ((n - 7200) / (11700 - 7200)) * 82;
   const alto = Math.max(3, Math.abs(y(v.o) - y(v.c)));
   const arriba = Math.min(y(v.o), y(v.c));
-  const color = v.c >= v.o ? '#43a047' : '#e53935';
+  const color = v.c >= v.o ? '#1f7058' : '#e53935';
   return (
     <g>
       <line x1={x + 4} x2={x + 4} y1={arriba - 4} y2={arriba + alto + 4} stroke={color} strokeWidth="1" opacity="0.75" />
@@ -398,7 +398,7 @@ function Gate({ onDone, reducir }: { onDone: () => void; reducir: boolean }) {
                         ))}
                         <div className="mt-1.5 h-[2px] w-full origin-left bg-white/10">
                           <motion.div
-                            className="h-full origin-left bg-[#EFDB28]"
+                            className="h-full origin-left bg-[#f5d50f]"
                             initial={{ scaleX: 0 }}
                             animate={{ scaleX: 1 }}
                             transition={{ duration: 0.6, ease: 'linear', delay: 0.15 }}
@@ -529,7 +529,7 @@ function Gate({ onDone, reducir }: { onDone: () => void; reducir: boolean }) {
               </div>
 
               {/* reflejo en la mesa */}
-              <div className="absolute inset-x-0 top-full h-[14%] origin-top scale-y-[-1] bg-[linear-gradient(to_top,rgba(239,219,40,.10),transparent_70%)] blur-[6px]" />
+              <div className="absolute inset-x-0 top-full h-[14%] origin-top scale-y-[-1] bg-[linear-gradient(to_top,rgba(245,213,15,.10),transparent_70%)] blur-[6px]" />
             </motion.div>
           </motion.div>
 
@@ -577,7 +577,7 @@ function Gate({ onDone, reducir }: { onDone: () => void; reducir: boolean }) {
           />
           <motion.div
             className="absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full"
-            style={{ background: 'radial-gradient(closest-side, rgba(239,219,40,.22), transparent)' }}
+            style={{ background: 'radial-gradient(closest-side, rgba(245,213,15,.22), transparent)' }}
             initial={{ opacity: 0 }}
             animate={{ opacity: [0, 0.28, 0] }}
             transition={{ duration: 0.5, delay: 0.3 }}
@@ -605,8 +605,8 @@ function Motivo({ reducir }: { reducir: boolean }) {
       className="relative scroll-mt-16 bg-[#fafaf7] px-5 py-16 sm:px-8 sm:py-24"
     >
       <div className="mx-auto w-full max-w-[42rem]">
-        <div className="h-[3px] w-full bg-[#EFDB28]" />
-        <p className="mt-6 text-[10px] font-semibold uppercase tracking-[0.28em] text-[#1a237e]/70">
+        <div className="h-[3px] w-full bg-[#f5d50f]" />
+        <p className="mt-6 text-[10px] font-semibold uppercase tracking-[0.28em] text-[#1a2164]/70">
           01 · El motivo
         </p>
         <motion.h2
@@ -615,7 +615,7 @@ function Motivo({ reducir }: { reducir: boolean }) {
           whileInView={reducir ? undefined : { opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.4 }}
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-4 text-[clamp(1.9rem,7.6vw,3.1rem)] font-black leading-[1.06] tracking-[-0.03em] text-[#1a237e] [text-wrap:balance]"
+          className="mt-4 text-[clamp(1.9rem,7.6vw,3.1rem)] font-black leading-[1.06] tracking-[-0.03em] text-[#1a2164] [text-wrap:balance]"
         >
           Usted no va a debatir: va a sostener la sala.
         </motion.h2>
@@ -632,15 +632,15 @@ function Motivo({ reducir }: { reducir: boolean }) {
           ].map(({ Icono, texto }) => (
             <li
               key={texto}
-              className="flex items-center gap-3 border border-[#1a237e]/15 bg-white px-4 py-3"
+              className="flex items-center gap-3 border border-[#1a2164]/15 bg-white px-4 py-3"
             >
-              <Icono className="h-4 w-4 shrink-0 text-[#1a237e]" aria-hidden />
+              <Icono className="h-4 w-4 shrink-0 text-[#1a2164]" aria-hidden />
               <span className="text-[13px] font-semibold text-[#141c2e]">{texto}</span>
             </li>
           ))}
         </ul>
 
-        <p className="mt-8 text-[15px] font-bold leading-[1.6] text-[#2e7d32] sm:text-[17px]">
+        <p className="mt-8 text-[15px] font-bold leading-[1.6] text-[#1f7058] sm:text-[17px]">
           Por eso pensamos en usted.
         </p>
       </div>
@@ -655,10 +655,10 @@ function Comite({ reducir }: { reducir: boolean }) {
   return (
     <section aria-labelledby="t-comite" className="relative bg-white px-5 py-16 sm:px-8 sm:py-24">
       <div className="mx-auto w-full max-w-[42rem]">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#1a237e]/70">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#1a2164]/70">
           02 · El comité
         </p>
-        <h2 id="t-comite" className="mt-4 text-[clamp(1.8rem,7vw,2.8rem)] font-black leading-[1.08] tracking-[-0.03em] text-[#1a237e]">
+        <h2 id="t-comite" className="mt-4 text-[clamp(1.8rem,7vw,2.8rem)] font-black leading-[1.08] tracking-[-0.03em] text-[#1a2164]">
           El BIS vuelve a 2008.
         </h2>
         <p className="mt-5 text-[15px] leading-[1.8] text-[#3f4652] sm:text-[17px]">
@@ -667,7 +667,7 @@ function Comite({ reducir }: { reducir: boolean }) {
           la estrategia.
         </p>
 
-        <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[12px] font-semibold text-[#1a237e]">
+        <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[12px] font-semibold text-[#1a2164]">
           {[
             { Icono: TrendingDown, texto: 'Quiebras' },
             { Icono: LifeBuoy, texto: 'Rescates' },
@@ -705,7 +705,7 @@ function Comite({ reducir }: { reducir: boolean }) {
                 }
               }}
               aria-pressed={audio}
-              className="absolute bottom-3 right-3 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/40 bg-black/60 text-white backdrop-blur transition-colors hover:border-[#EFDB28] hover:text-[#EFDB28] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EFDB28]"
+              className="absolute bottom-3 right-3 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/40 bg-black/60 text-white backdrop-blur transition-colors hover:border-[#f5d50f] hover:text-[#f5d50f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d50f]"
             >
               {audio ? <Volume2 className="h-4 w-4" aria-hidden /> : <VolumeX className="h-4 w-4" aria-hidden />}
               <span className="sr-only">Sonido del archivo</span>
@@ -729,14 +729,14 @@ function Invitacion({ data, reducir }: { data: Invitacion; reducir: boolean }) {
   return (
     <section id="invitacion" aria-labelledby="t-invitacion" className="relative scroll-mt-16 bg-[#fafaf7] px-5 py-16 sm:px-8 sm:py-24">
       <div className="mx-auto w-full max-w-[42rem]">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#1a237e]/70">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#1a2164]/70">
           03 · La invitación
         </p>
-        <h2 id="t-invitacion" className="mt-4 text-[clamp(1.8rem,7vw,2.8rem)] font-black leading-[1.08] tracking-[-0.03em] text-[#1a237e]">
+        <h2 id="t-invitacion" className="mt-4 text-[clamp(1.8rem,7vw,2.8rem)] font-black leading-[1.08] tracking-[-0.03em] text-[#1a2164]">
           La invitación.
         </h2>
 
-        <dl className="mt-6 grid grid-cols-1 gap-px overflow-hidden border border-[#1a237e]/15 bg-[#1a237e]/15 sm:grid-cols-2">
+        <dl className="mt-6 grid grid-cols-1 gap-px overflow-hidden border border-[#1a2164]/15 bg-[#1a2164]/15 sm:grid-cols-2">
           {[
             { Icono: CalendarDays, etiqueta: 'Fecha', valor: data.fecha },
             { Icono: MapPin, etiqueta: 'Sede', valor: `${data.ciudad} · Colegio Pablo VI` },
@@ -744,9 +744,9 @@ function Invitacion({ data, reducir }: { data: Invitacion; reducir: boolean }) {
             { Icono: Users, etiqueta: 'Comité', valor: `${data.comiteCodigo} · Crisis de 2008` },
           ].map(({ Icono, etiqueta, valor }) => (
             <div key={etiqueta} className="flex items-start gap-3 bg-[#fafaf7] px-4 py-3">
-              <Icono className="mt-0.5 h-4 w-4 shrink-0 text-[#1a237e]" aria-hidden />
+              <Icono className="mt-0.5 h-4 w-4 shrink-0 text-[#1a2164]" aria-hidden />
               <div>
-                <dt className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#1a237e]/70">
+                <dt className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#1a2164]/70">
                   {etiqueta}
                 </dt>
                 <dd className="mt-0.5 text-[13px] font-semibold leading-snug text-[#141c2e]">
@@ -771,11 +771,11 @@ function Invitacion({ data, reducir }: { data: Invitacion; reducir: boolean }) {
           ))}
         </div>
 
-        <p className="mt-8 font-serif text-[22px] italic leading-snug text-[#1a237e] sm:text-[26px]">
+        <p className="mt-8 font-serif text-[22px] italic leading-snug text-[#1a2164] sm:text-[26px]">
           Lo esperamos en la mesa.
         </p>
 
-        <div className="mt-10 grid grid-cols-1 gap-8 border-t border-[#1a237e]/15 pt-8 sm:grid-cols-2 sm:gap-12">
+        <div className="mt-10 grid grid-cols-1 gap-8 border-t border-[#1a2164]/15 pt-8 sm:grid-cols-2 sm:gap-12">
           {FIRMAS.map((f) => (
             <div key={f.nombre}>
               <div className="flex h-14 items-end sm:h-16">
@@ -790,9 +790,9 @@ function Invitacion({ data, reducir }: { data: Invitacion; reducir: boolean }) {
                   <span className="block h-px w-28 bg-[#141c2e]/25" aria-hidden />
                 )}
               </div>
-              <div className="mt-3 border-t border-[#1a237e]/25 pt-3">
+              <div className="mt-3 border-t border-[#1a2164]/25 pt-3">
                 <p className="text-[14px] font-bold text-[#141c2e] sm:text-[15px]">{f.nombre}</p>
-                <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#1a237e]/70">
+                <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#1a2164]/70">
                   {f.cargo} · PAVIMUN
                 </p>
                 {!f.img && (
@@ -832,7 +832,7 @@ function Decision({ data, reducir }: { data: Invitacion; reducir: boolean }) {
   const activo = opciones.find((o) => o.id === abierto);
 
   return (
-    <section id="respuesta" aria-labelledby="t-respuesta" className="relative scroll-mt-16 overflow-hidden bg-[#1a237e] px-5 py-16 text-white sm:px-8 sm:py-24">
+    <section id="respuesta" aria-labelledby="t-respuesta" className="relative scroll-mt-16 overflow-hidden bg-[#1a2164] px-5 py-16 text-white sm:px-8 sm:py-24">
       <video
         src={`${BASE}/crash-2008.mp4`}
         poster={`${BASE}/archivo-1.jpg`}
@@ -844,10 +844,10 @@ function Decision({ data, reducir }: { data: Invitacion; reducir: boolean }) {
         aria-hidden
         className="pointer-events-none absolute inset-0 h-full w-full object-cover"
       />
-      <div className="pointer-events-none absolute inset-0 bg-[#1a237e]/78" aria-hidden />
+      <div className="pointer-events-none absolute inset-0 bg-[#1a2164]/78" aria-hidden />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-black/50" aria-hidden />
       <div className="relative mx-auto w-full max-w-[42rem]">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#EFDB28]">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#f5d50f]">
           04 · La respuesta
         </p>
         <h2 id="t-respuesta" className="mt-4 text-[clamp(1.9rem,7.4vw,3rem)] font-black leading-[1.05] tracking-[-0.03em]">
@@ -866,9 +866,9 @@ function Decision({ data, reducir }: { data: Invitacion; reducir: boolean }) {
               rel="noopener noreferrer"
               aria-describedby={`ayuda-${o.id}`}
               onClick={() => setAbierto(o.id)}
-              className="group flex min-h-[72px] items-center gap-4 border border-white/25 bg-white/[0.04] px-4 py-4 transition-colors duration-200 hover:border-[#EFDB28] hover:bg-white/[0.08] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EFDB28] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1a237e] sm:px-5"
+              className="group flex min-h-[72px] items-center gap-4 border border-white/25 bg-white/[0.04] px-4 py-4 transition-colors duration-200 hover:border-[#f5d50f] hover:bg-white/[0.08] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d50f] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1a2164] sm:px-5"
             >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#EFDB28]/50 text-[#EFDB28]">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#f5d50f]/50 text-[#f5d50f]">
                 {o.icono}
               </span>
               <span className="min-w-0 flex-1">
@@ -877,7 +877,7 @@ function Decision({ data, reducir }: { data: Invitacion; reducir: boolean }) {
                 <span className="sr-only">— se abre WhatsApp en una pestaña nueva</span>
               </span>
               <ChevronRight
-                className="h-4 w-4 shrink-0 text-white/50 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#EFDB28]"
+                className="h-4 w-4 shrink-0 text-white/50 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#f5d50f]"
                 aria-hidden
               />
             </a>
@@ -897,7 +897,7 @@ function Decision({ data, reducir }: { data: Invitacion; reducir: boolean }) {
               Se abrió WhatsApp con el mensaje escrito. Si no abrió, escriba al{' '}
               <a
                 href={`tel:+${activo.id === 'aceptar' ? data.rsvp[0] : data.rsvp[1]}`}
-                className="inline-flex min-h-11 items-center font-semibold underline decoration-[#EFDB28]/60 underline-offset-4"
+                className="inline-flex min-h-11 items-center font-semibold underline decoration-[#f5d50f]/60 underline-offset-4"
               >
                 {activo.canal}
               </a>
@@ -914,7 +914,7 @@ function Decision({ data, reducir }: { data: Invitacion; reducir: boolean }) {
           </p>
           <Link
             to="/"
-            className="inline-flex min-h-11 items-center gap-1 px-2 text-[11px] font-semibold tracking-[0.18em] text-white/80 transition-colors hover:text-[#EFDB28] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EFDB28]"
+            className="inline-flex min-h-11 items-center gap-1 px-2 text-[11px] font-semibold tracking-[0.18em] text-white/80 transition-colors hover:text-[#f5d50f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d50f]"
           >
             PAVIMUN
             <ChevronRight className="h-3.5 w-3.5" aria-hidden />
@@ -933,6 +933,7 @@ export default function CartaInvitacion() {
   const { hash, data } = useInvitacion(token);
 
   const [abierta, setAbierta] = useState(false);
+  const [gateVisible, setGateVisible] = useState(true);
   const [musicOn, setMusicOn] = useState(false);
   const tituloRef = useRef<HTMLHeadingElement>(null);
 
@@ -1066,6 +1067,13 @@ export default function CartaInvitacion() {
     void iniciarAudio();
   }, [iniciarAudio]);
 
+  // Handoff suave: el gate (pantalla negra del CRT) se desvanece sobre la portada.
+  useEffect(() => {
+    if (!abierta) return;
+    const id = window.setTimeout(() => setGateVisible(false), reducir ? 0 : 650);
+    return () => window.clearTimeout(id);
+  }, [abierta, reducir]);
+
   useEffect(() => {
     if (abierta) tituloRef.current?.focus({ preventScroll: true });
   }, [abierta]);
@@ -1128,7 +1136,7 @@ export default function CartaInvitacion() {
 
   if (hash === 'error') {
     return (
-      <div className="flex min-h-[100dvh] items-center justify-center bg-[#0b1220] px-6 text-center text-white">
+      <div className="flex min-h-[100dvh] items-center justify-center bg-[#0b1033] px-6 text-center text-white">
         <div>
           <p role="alert" className="text-[10px] tracking-[0.4em] text-[#ff8a80]">
             NO SE PUDO VERIFICAR
@@ -1146,7 +1154,7 @@ export default function CartaInvitacion() {
 
   if (!data) {
     return (
-      <div className="flex min-h-[100dvh] items-center justify-center bg-[#0b1220] px-6 text-center text-white">
+      <div className="flex min-h-[100dvh] items-center justify-center bg-[#0b1033] px-6 text-center text-white">
         <div>
           <p className="text-[10px] tracking-[0.4em] text-[#ff8a80]">ACCESO RESTRINGIDO</p>
           <h1 className="mt-3 text-2xl font-black tracking-tight sm:text-3xl">
@@ -1168,21 +1176,29 @@ export default function CartaInvitacion() {
     <div className="relative min-h-[100dvh] overflow-x-hidden bg-[#fafaf7] text-[#141c2e]">
       <audio ref={audioRef} src={`${BASE}/starboy.mp3`} preload="none" onTimeUpdate={alAvanzar} />
 
-      {!abierta && <Gate onDone={abrir} reducir={reducir} />}
+      {gateVisible && (
+        <div
+          className={`fixed inset-0 z-50 bg-[#05070b] transition-opacity duration-500 ease-out ${
+            abierta ? 'pointer-events-none opacity-0' : 'opacity-100'
+          }`}
+        >
+          <Gate onDone={abrir} reducir={reducir} />
+        </div>
+      )}
 
       {abierta && (
-        <>
+        <div className="page-enter relative min-h-[100dvh]">
           <a
             href="#motivo"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-[#EFDB28] focus:px-4 focus:py-3 focus:text-[13px] focus:font-bold focus:text-[#0b1220]"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-[#f5d50f] focus:px-4 focus:py-3 focus:text-[13px] focus:font-bold focus:text-[#0b1033]"
           >
             Saltar a la invitación
           </a>
 
-          <header className="fixed inset-x-0 top-0 z-40 border-b border-white/10 bg-[#0b1220]/90 backdrop-blur">
+          <header className="fixed inset-x-0 top-0 z-40 border-b border-white/10 bg-[#0b1033]/90 backdrop-blur">
             <div className="mx-auto flex max-w-[42rem] items-center justify-between gap-3 px-5 py-2.5">
               <div className="flex items-center gap-2.5">
-                <img src={`${BASE}/logo-amarillo.webp`} alt="PAVIMUN" className="h-6 w-auto" />
+                <img src={`/brand/pavimun-mark-yellow-512.webp`} alt="PAVIMUN" className="h-6 w-auto" />
                 <span className="text-[9px] font-semibold tracking-[0.24em] text-white/70">
                   II EDICIÓN
                 </span>
@@ -1191,7 +1207,7 @@ export default function CartaInvitacion() {
                 type="button"
                 onClick={alternarMusica}
                 aria-pressed={musicOn}
-                className="inline-flex h-11 w-11 items-center justify-center border border-white/25 bg-black/30 text-white/80 transition-colors hover:border-[#EFDB28] hover:text-[#EFDB28] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EFDB28]"
+                className="inline-flex h-11 w-11 items-center justify-center border border-white/25 bg-black/30 text-white/80 transition-colors hover:border-[#f5d50f] hover:text-[#f5d50f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d50f]"
               >
                 {musicOn ? <Volume2 className="h-4 w-4" aria-hidden /> : <VolumeX className="h-4 w-4" aria-hidden />}
                 <span className="sr-only">Música de la invitación</span>
@@ -1199,7 +1215,7 @@ export default function CartaInvitacion() {
             </div>
           </header>
 
-          <section aria-labelledby="t-portada" className="relative flex flex-col justify-start overflow-hidden bg-[#0b1220] px-5 pb-[calc(2.5rem+env(safe-area-inset-bottom))] pt-24 text-white sm:min-h-[100svh] sm:justify-between sm:px-8">
+          <section aria-labelledby="t-portada" className="relative flex flex-col justify-start overflow-hidden bg-[#0b1033] px-5 pb-[calc(2.5rem+env(safe-area-inset-bottom))] pt-24 text-white sm:min-h-[100svh] sm:justify-between sm:px-8">
             {/* fondo: el video del crash, con velo minimo del color del apartado */}
             <video
               src={`${BASE}/crash-2008.mp4`}
@@ -1212,12 +1228,12 @@ export default function CartaInvitacion() {
               aria-hidden
               className="pointer-events-none absolute inset-0 h-full w-full object-cover"
             />
-            <div className="pointer-events-none absolute inset-0 bg-[#0b1220]/60" aria-hidden />
+            <div className="pointer-events-none absolute inset-0 bg-[#0b1033]/60" aria-hidden />
             <div
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  'linear-gradient(180deg, rgba(11,18,32,.55) 0%, rgba(11,18,32,.30) 42%, rgba(11,18,32,.72) 100%)',
+                  'linear-gradient(180deg, rgba(11,16,51,.55) 0%, rgba(11,16,51,.30) 42%, rgba(11,16,51,.72) 100%)',
               }}
               aria-hidden
             />
@@ -1232,7 +1248,7 @@ export default function CartaInvitacion() {
               <div className={`bg-[#efe9d8] p-[7px] shadow-[0_18px_40px_rgba(0,0,0,.55)] ring-1 ring-black/60 ${DECO_PORTADA[1].clase}`}><img src={DECO_PORTADA[1].src} alt="" loading="lazy" className="block w-full object-cover saturate-[0.65]" /></div>
             </div>
             <div className="relative mx-auto w-full max-w-[42rem]">
-              <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.3em] text-[#EFDB28]">
+              <p className="carta-reveal flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.3em] text-[#f5d50f]">
                 <Lock className="h-3 w-3" aria-hidden />
                 Invitación privada · Mesa Directiva
               </p>
@@ -1241,14 +1257,18 @@ export default function CartaInvitacion() {
                 id="t-portada"
                 ref={tituloRef}
                 tabIndex={-1}
-                className="mt-6 break-words text-[clamp(2.75rem,12vw,6rem)] font-black leading-[0.94] tracking-[-0.04em] [text-wrap:balance] focus:outline-none"
+                style={{ animationDelay: '0.08s' }}
+                className="carta-reveal mt-6 break-words text-[clamp(2.75rem,12vw,6rem)] font-black leading-[0.94] tracking-[-0.04em] [text-wrap:balance] focus:outline-none"
               >
                 <span className="sr-only">Invitación privada para {data.nombre}</span>
                 <span className="block" aria-hidden>{primerNombre}</span>
                 <span className="block text-white/70" aria-hidden>{apellido}</span>
               </h1>
 
-              <div className="mt-8 max-w-md border-l-2 border-[#EFDB28]/60 pl-4">
+              <div
+                className="carta-reveal mt-8 max-w-md border-l-2 border-[#f5d50f]/60 pl-4"
+                style={{ animationDelay: '0.16s' }}
+              >
                 <p className="text-[15px] font-bold text-white sm:text-[16px]">
                   {data.cargo} · Comité {data.comiteCodigo}
                 </p>
@@ -1266,7 +1286,11 @@ export default function CartaInvitacion() {
               </div>
 
               {/* collage movil/tablet: la foto de archivo ocupa el aire bajo el nombre */}
-              <div aria-hidden className="mt-10 grid grid-cols-4 gap-2 lg:hidden">
+              <div
+                aria-hidden
+                style={{ animationDelay: '0.24s' }}
+                className="carta-reveal mt-10 grid grid-cols-4 gap-2 lg:hidden"
+              >
                 {DECO_PORTADA.map((d) => (
                   <div key={d.src} className={`bg-[#efe9d8] p-[3px] shadow-lg ring-1 ring-black/50 ${d.clase}`}>
                     <img
@@ -1280,11 +1304,14 @@ export default function CartaInvitacion() {
               </div>
             </div>
 
-            <div className="relative mx-auto mt-10 flex w-full max-w-[42rem] items-end justify-between gap-4 sm:mt-0">
+            <div
+              className="carta-reveal relative mx-auto mt-10 flex w-full max-w-[42rem] items-end justify-between gap-4 sm:mt-0"
+              style={{ animationDelay: '0.32s' }}
+            >
               <button
                 type="button"
                 onClick={() => irA('motivo')}
-                className="group inline-flex min-h-12 items-center gap-2 px-1 text-[11px] font-bold tracking-[0.24em] text-white/80 transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EFDB28]"
+                className="group inline-flex min-h-12 items-center gap-2 px-1 text-[11px] font-bold tracking-[0.24em] text-white/80 transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d50f]"
               >
                 VER LA INVITACIÓN
                 <ArrowDown className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5" aria-hidden />
@@ -1301,7 +1328,7 @@ export default function CartaInvitacion() {
           <Comite reducir={reducir} />
           <Invitacion data={data} reducir={reducir} />
           <Decision data={data} reducir={reducir} />
-        </>
+        </div>
       )}
     </div>
   );

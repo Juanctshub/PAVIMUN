@@ -235,7 +235,21 @@
 @keyframes pageEnter {
   from {
     opacity: 0;
-    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.page-enter {
+  animation: pageEnter 0.5s ease-out both;
+}
+
+@keyframes cartaUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
   }
 
   to {
@@ -244,8 +258,8 @@
   }
 }
 
-.page-enter {
-  animation: pageEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+.carta-reveal {
+  animation: cartaUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* ========== KEYFRAME ANIMATIONS ========== */
@@ -494,6 +508,11 @@
       scroll-behavior: auto !important;
     }
     .reveal, .reveal-left, .reveal-right, .reveal-scale {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+    .page-enter, .carta-reveal {
+      animation: none !important;
       opacity: 1 !important;
       transform: none !important;
     }
