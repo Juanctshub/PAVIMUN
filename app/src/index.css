@@ -335,6 +335,95 @@
   animation: parpadeoRec 1.05s steps(1, end) infinite;
 }
 
+@keyframes lineaCinta {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+.linea-cinta {
+  animation: lineaCinta 0.7s ease-out both;
+}
+
+/* La cinta "salta" cada tanto: inestabilidad de señal. */
+@keyframes cintaInestable {
+  0%,
+  86%,
+  100% {
+    transform: scale(1.02) translate(0, 0);
+    filter: saturate(1.08) contrast(1.06) brightness(0.92);
+  }
+
+  87% {
+    transform: scale(1.045) translate(-4px, 1px);
+    filter: saturate(1.35) contrast(1.14) brightness(1.02);
+  }
+
+  88% {
+    transform: scale(1.02) translate(3px, -1px);
+  }
+
+  89% {
+    transform: scale(1.035) translate(-2px, 0);
+    filter: saturate(1.08) contrast(1.06) brightness(0.82);
+  }
+
+  90% {
+    transform: scale(1.02) translate(0, 0);
+  }
+
+  95% {
+    transform: scale(1.04) translate(2px, -1px);
+    filter: brightness(1.06);
+  }
+
+  96% {
+    transform: scale(1.02) translate(0, 0);
+  }
+}
+
+.cinta-inestable {
+  animation: cintaInestable 6.5s steps(1, end) infinite;
+}
+
+@keyframes umbralAparece {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.umbral-texto {
+  animation: umbralAparece 1.5s ease-out 0.5s both;
+}
+
+@keyframes fotoKen {
+  from {
+    transform: scale(1.02);
+  }
+
+  to {
+    transform: scale(1.1) translateY(-1.5%);
+  }
+}
+
+.foto-inquieta {
+  animation: fotoKen 26s ease-in-out infinite alternate;
+}
+
 /* ========== KEYFRAME ANIMATIONS ========== */
 @keyframes fadeInUp {
   from {
@@ -598,5 +687,15 @@
     }
     .rec-punto {
       animation: none !important;
+    }
+    .cinta-inestable,
+    .linea-cinta,
+    .umbral-texto,
+    .foto-inquieta {
+      animation: none !important;
+    }
+    .umbral-texto {
+      opacity: 1 !important;
+      transform: none !important;
     }
   }

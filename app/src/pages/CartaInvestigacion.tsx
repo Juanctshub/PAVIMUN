@@ -27,6 +27,14 @@ const MUSIC_VOLUME = 0.65;
 /** La música sube despacio mientras la carta aparece. */
 const MUSIC_FADE_MS = 9000;
 
+/** Frases que aparecen sobre la cinta mientras corre el video (en silencio). */
+const LINEAS_CINTA = [
+  { desde: 0, texto: '1 de febrero de 1959. Ladera 1079. −27 °C.' },
+  { desde: 6.5, texto: 'Nueve expedicionarios. Una tienda cortada desde dentro.' },
+  { desde: 13, texto: 'Las huellas se alejan hacia el bosque. Sin abrigo.' },
+  { desde: 19.5, texto: 'Lo que pasó esa noche nunca se explicó.' },
+] as const;
+
 const FIRMAS = [
   { nombre: 'Oriana Bernal', cargo: 'Secretaria General', img: `${BASE}/firma-oriana.webp` },
   { nombre: 'Samuel Agreda', cargo: 'Secretario Académico', img: `${BASE}/firma-samuel.webp` },
@@ -90,14 +98,14 @@ function Nieve({ cantidad = 18 }: { cantidad?: number }) {
 // ---------------------------------------------------------------- arranque
 
 /**
- * Pantalla de carga en silencio: el video corre mudo y centrado.
+ * Pantalla de carga en silencio: el video corre mudo, grande y centrado.
+ * Sin barra de progreso ni controles: sólo la cinta, frases del caso y REC.
  * Al terminar (o si se salta) aparece el botón para abrir el expediente,
  * que es el gesto que habilita la música.
  */
 function GateTension({ onOpen, reducir }: { onOpen: () => void; reducir: boolean }) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [progreso, setProgreso] = useState(0);
-  const [restante, setRestante] = useState(27);
+  const [tiempo, setTiempo] = useState(0);
   const [terminado, setTerminado] = useState(false);
 
   useEffect(() => {
@@ -125,19 +133,16 @@ function GateTension({ onOpen, reducir }: { onOpen: () => void; reducir: boolean
 
   const alTiempo = useCallback(() => {
     const v = videoRef.current;
-    if (!v) return;
-    const d = v.duration;
-    if (Number.isFinite(d) && d > 0) {
-      setProgreso(Math.min(1, v.currentTime / d));
-      setRestante(Math.max(0, Math.ceil(d - v.currentTime)));
-    }
+    if (v) setTiempo(v.currentTime);
   }, []);
 
   const terminar = useCallback(() => {
     setTerminado(true);
-    setProgreso(1);
-    setRestante(0);
+    videoRef.current?.pause();
   }, []);
+
+  const lineaIdx = LINEAS_CINTA.reduce((acc, l, i) => (tiempo >= l.desde ? i : acc), 0);
+  const timecode = `00:00:${String(Math.floor(tiempo)).padStart(2, '0')}`;
 
   return (
     <div
@@ -148,39 +153,72 @@ function GateTension({ onOpen, reducir }: { onOpen: () => void; reducir: boolean
         Cargando la invitación.
       </p>
 
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(ellipse at 50% 42%, rgba(22,58,38,.34) 0%, rgba(0,0,0,0) 64%)',
-        }}
-      />
-
-      <div className="relative flex h-full flex-col">
-        <div className="mx-auto flex w-full max-w-[56rem] items-center justify-between gap-3 px-5 pt-6">
-          <div className="flex items-center gap-2.5">
-            <img src="/brand/pavimun-mark-yellow-512.webp" alt="PAVIMUN" className="h-5 w-auto" />
-            <span className="whitespace-nowrap font-mono text-[9px] tracking-[0.22em] text-white/50">
-              II EDICIÓN
-              <span className="hidden sm:inline"> · ARCHIVO PRIVADO</span>
-            </span>
-          </div>
-          <p className="flex shrink-0 items-center gap-2 whitespace-nowrap font-mono text-[9px] tracking-[0.22em] text-[#c9644f]">
-            <span className="rec-punto h-1.5 w-1.5 rounded-full bg-[#ff5240]" aria-hidden />
-            {terminado ? 'CINTA 01 · FIN' : 'REC'}
+      {terminado ? (
+        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-black px-6 text-center">
+          <p className="rec-punto font-mono text-[10px] font-semibold tracking-[0.34em] text-[#c9644f]">
+            SEÑAL PERDIDA
+          </p>
+          <p className="mt-5 max-w-[20ch] font-serif text-[clamp(1.9rem,8vw,3.4rem)] font-bold leading-[1.08] text-[#e9e2cf]">
+            Nadie sabe qué pasó esa noche.
+          </p>
+          <p className="mt-5 font-mono text-[9px] tracking-[0.22em] text-white/40">
+            NO HAY AUDIO. NO HAY TESTIGOS.
+          </p>
+          <button
+            type="button"
+            onClick={onOpen}
+            className="group mt-10 inline-flex min-h-12 items-center gap-3 border border-[#c9644f]/80 bg-[#8f2a1f]/25 px-6 py-3 font-mono text-[11px] font-bold tracking-[0.24em] text-[#f1e9d5] transition-colors hover:bg-[#8f2a1f]/45 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e0b84c]"
+          >
+            ABRIR EL EXPEDIENTE
+            <ChevronRight
+              className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
+              aria-hidden
+            />
+          </button>
+          <p className="mt-3 font-mono text-[9px] tracking-[0.18em] text-white/35">
+            SONIDO AL ENTRAR
           </p>
         </div>
+      ) : (
+        <>
+          {/* fondo: el póster ampliado y desenfocado llena la pantalla */}
+          <img
+            src={POSTER}
+            alt=""
+            aria-hidden
+            className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-30 blur-2xl"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(ellipse at 50% 45%, rgba(24,70,44,.34) 0%, rgba(0,0,0,.92) 76%)',
+            }}
+          />
+          <div
+            aria-hidden
+            className="film-lineas pointer-events-none absolute inset-0 opacity-40"
+          />
 
-        <div className="flex flex-1 flex-col items-center justify-center px-4 py-6 sm:px-6">
-          <div className="w-full max-w-[52rem]">
-            <div className="mb-3 flex items-center justify-between gap-3 font-mono text-[9px] tracking-[0.2em] text-[#8f9c8b]">
-              <span>EXPEDIENTE 1959 · PASO DYATLOV</span>
-              <span className="hidden sm:inline">GRABACIÓN RECUPERADA · SIN SONIDO</span>
+          <div className="relative flex h-full flex-col">
+            <div className="flex w-full items-center justify-between gap-3 px-5 pt-6">
+              <div className="flex items-center gap-2.5">
+                <img src="/brand/pavimun-mark-yellow-512.webp" alt="PAVIMUN" className="h-5 w-auto" />
+                <span className="whitespace-nowrap font-mono text-[9px] tracking-[0.22em] text-white/50">
+                  II EDICIÓN
+                  <span className="hidden sm:inline"> · ARCHIVO PRIVADO</span>
+                </span>
+              </div>
+              <p className="flex shrink-0 items-center gap-2 whitespace-nowrap font-mono text-[9px] tracking-[0.22em] text-[#c9644f]">
+                <span className="rec-punto h-1.5 w-1.5 rounded-full bg-[#ff5240]" aria-hidden />
+                REC · CINTA 01
+              </p>
             </div>
 
-            <div className="relative border border-[#40584a]/70 bg-[#050706] p-1.5 shadow-[0_0_90px_rgba(40,120,80,.22)] sm:p-2">
-              <div className="relative overflow-hidden bg-black">
+            {/* video gigante, desbordando los bordes del móvil */}
+            <div className="relative flex flex-1 items-center justify-center overflow-hidden">
+              <div className="relative w-[138%] max-w-[76rem] shrink-0 sm:w-full">
                 <video
                   ref={videoRef}
                   src={VIDEO}
@@ -195,92 +233,79 @@ function GateTension({ onOpen, reducir }: { onOpen: () => void; reducir: boolean
                   onEnded={terminar}
                   onError={terminar}
                   aria-label="Grabación recuperada del expediente: dos personas bajo luz verde en una tienda"
-                  className="block aspect-video w-full bg-black object-cover"
+                  className="cinta-inestable block aspect-video w-full bg-black object-cover"
                 />
                 <div
                   aria-hidden
-                  className="film-lineas pointer-events-none absolute inset-0 opacity-60"
+                  className="film-lineas pointer-events-none absolute inset-0 opacity-55"
                 />
-                <div aria-hidden className="vignette pointer-events-none absolute inset-0" />
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse at center, rgba(0,0,0,0) 36%, rgba(0,0,0,.78) 100%)',
+                  }}
+                />
+                <span
+                  aria-hidden
+                  className="absolute left-[calc(13.77%_+_0.75rem)] top-3 h-4 w-4 border-l border-t border-[#9fc7a8]/60 sm:left-3"
+                />
+                <span
+                  aria-hidden
+                  className="absolute right-[calc(13.77%_+_0.75rem)] top-3 h-4 w-4 border-r border-t border-[#9fc7a8]/60 sm:right-3"
+                />
+                <span
+                  aria-hidden
+                  className="absolute bottom-3 left-[calc(13.77%_+_0.75rem)] h-4 w-4 border-b border-l border-[#9fc7a8]/60 sm:left-3"
+                />
+                <span
+                  aria-hidden
+                  className="absolute bottom-3 right-[calc(13.77%_+_0.75rem)] h-4 w-4 border-b border-r border-[#9fc7a8]/60 sm:right-3"
+                />
 
-                <span aria-hidden className="absolute left-2 top-2 h-3 w-3 border-l border-t border-[#9fc7a8]/60" />
-                <span aria-hidden className="absolute right-2 top-2 h-3 w-3 border-r border-t border-[#9fc7a8]/60" />
-                <span aria-hidden className="absolute bottom-2 left-2 h-3 w-3 border-b border-l border-[#9fc7a8]/60" />
-                <span aria-hidden className="absolute bottom-2 right-2 h-3 w-3 border-b border-r border-[#9fc7a8]/60" />
-
-                {!terminado && (
-                  <p className="absolute left-4 top-3.5 flex items-center gap-1.5 font-mono text-[9px] tracking-[0.2em] text-[#b6e3c1]/85">
-                    <span className="rec-punto h-1.5 w-1.5 rounded-full bg-[#ff5240]" aria-hidden />
-                    REC
-                  </p>
-                )}
-                <p className="absolute bottom-3.5 left-4 font-mono text-[9px] tracking-[0.16em] text-[#b6e3c1]/75">
+                <p className="absolute left-[calc(13.77%_+_1.25rem)] top-4 flex items-center gap-1.5 font-mono text-[9px] tracking-[0.2em] text-[#b6e3c1]/85 sm:left-5">
+                  <span className="rec-punto h-1.5 w-1.5 rounded-full bg-[#ff5240]" aria-hidden />
+                  REC
+                </p>
+                <p className="absolute right-[calc(13.77%_+_1.25rem)] top-4 font-mono text-[9px] tracking-[0.18em] text-[#b6e3c1]/75 sm:right-5">
                   01·02·1959 · −27 °C
                 </p>
-                <p className="absolute bottom-3.5 right-4 font-mono text-[9px] tracking-[0.16em] text-[#b6e3c1]/75">
-                  CINTA 01
+                <p className="absolute bottom-4 left-[calc(13.77%_+_1.25rem)] font-mono text-[10px] tabular-nums tracking-[0.18em] text-[#b6e3c1]/80 sm:left-5">
+                  {timecode}
                 </p>
-
-                {terminado && (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/75 px-4 text-center">
-                    <p className="font-mono text-[10px] tracking-[0.3em] text-[#c9644f]">
-                      EVIDENCIA COMPLETA
-                    </p>
-                    <p className="font-serif text-[clamp(1.4rem,5vw,2.2rem)] font-bold leading-tight text-[#e9e2cf]">
-                      El expediente está abierto.
-                    </p>
-                  </div>
-                )}
+                <p className="absolute bottom-4 right-[calc(13.77%_+_1.25rem)] font-mono text-[9px] tracking-[0.18em] text-[#b6e3c1]/70 sm:right-5">
+                  SIN SONIDO
+                </p>
               </div>
             </div>
 
-            <div className="mt-4 w-full">
-              <div className="h-[2px] w-full bg-white/10">
-                <div
-                  className="h-full bg-[#b3402f] transition-[width] duration-300 ease-linear"
-                  style={{ width: `${Math.round(progreso * 100)}%` }}
-                />
-              </div>
-              <div className="mt-2 flex items-center justify-between font-mono text-[9px] tracking-[0.2em] text-white/45">
-                <span>{terminado ? 'ARCHIVO CARGADO' : 'CARGANDO EVIDENCIA'}</span>
-                <span>
-                  {terminado ? '100 %' : `${Math.round(progreso * 100)} % · ${restante}s`}
-                </span>
-              </div>
+            {/* frases del caso: aparecen solas mientras corre la cinta */}
+            <div className="relative z-10 mx-auto w-full max-w-[42rem] px-6 pb-1 text-center">
+              <p
+                key={lineaIdx}
+                className="linea-cinta mx-auto max-w-[26ch] font-serif text-[clamp(1.2rem,5vw,1.7rem)] font-semibold italic leading-snug text-[#e9e2cf]"
+              >
+                {LINEAS_CINTA[lineaIdx].texto}
+              </p>
+              <p className="mt-3 font-mono text-[9px] tracking-[0.24em] text-[#b8a77c]/55">
+                EXPEDIENTE 1959 · PASO DYATLOV
+              </p>
             </div>
-          </div>
-        </div>
 
-        <div className="flex flex-col items-center gap-2 px-5 pb-[calc(1.75rem+env(safe-area-inset-bottom))] pt-4">
-          {terminado ? (
-            <>
+            <div className="flex justify-center px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-3">
               <button
                 type="button"
                 onClick={onOpen}
-                className="group inline-flex min-h-12 items-center gap-3 border border-[#c9644f]/80 bg-[#8f2a1f]/25 px-6 py-3 font-mono text-[11px] font-bold tracking-[0.24em] text-[#f1e9d5] transition-colors hover:bg-[#8f2a1f]/45 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e0b84c]"
+                className="inline-flex min-h-11 items-center gap-2 px-4 font-mono text-[10px] tracking-[0.24em] text-white/40 transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e0b84c]"
               >
-                ABRIR EL EXPEDIENTE
-                <ChevronRight
-                  className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
-                  aria-hidden
-                />
+                SALTAR INTRODUCCIÓN
+                <ChevronRight className="h-3.5 w-3.5" aria-hidden />
               </button>
-              <p className="font-mono text-[9px] tracking-[0.18em] text-white/35">
-                SONIDO AL ENTRAR
-              </p>
-            </>
-          ) : (
-            <button
-              type="button"
-              onClick={onOpen}
-              className="inline-flex min-h-11 items-center gap-2 px-4 font-mono text-[10px] tracking-[0.24em] text-white/45 transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e0b84c]"
-            >
-              SALTAR INTRODUCCIÓN
-              <ChevronRight className="h-3.5 w-3.5" aria-hidden />
-            </button>
-          )}
-        </div>
-      </div>
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -719,6 +744,8 @@ export default function CartaInvestigacion({
 }) {
   const [abierta, setAbierta] = useState(false);
   const [gateVisible, setGateVisible] = useState(true);
+  const [umbralMounted, setUmbralMounted] = useState(false);
+  const [umbralVisible, setUmbralVisible] = useState(false);
   const [musicOn, setMusicOn] = useState(false);
   const tituloRef = useRef<HTMLHeadingElement>(null);
 
@@ -806,11 +833,11 @@ export default function CartaInvestigacion({
     };
   }, []);
 
-  // Bloqueo del scroll mientras corre la grabación de arranque.
+  // Bloqueo del scroll mientras corre la grabación y el umbral negro.
   useEffect(() => {
     const prevBody = document.body.style.overflow;
     const prevHtml = document.documentElement.style.overflow;
-    if (abierta) {
+    if (abierta && !umbralMounted) {
       document.body.style.overflow = prevBody;
       document.documentElement.style.overflow = prevHtml;
     } else {
@@ -821,7 +848,7 @@ export default function CartaInvestigacion({
       document.body.style.overflow = prevBody;
       document.documentElement.style.overflow = prevHtml;
     };
-  }, [abierta]);
+  }, [abierta, umbralMounted]);
 
   // Si el navegador bloqueó el audio (p. ej. con movimiento reducido),
   // el primer gesto dentro de la carta lo enciende.
@@ -843,19 +870,35 @@ export default function CartaInvestigacion({
 
   const abrir = useCallback(() => {
     setAbierta(true);
+    // Corte a negro: una frase sostiene la pantalla mientras la música empieza a subir.
+    if (!reducir) {
+      setUmbralMounted(true);
+      setUmbralVisible(true);
+    }
     void iniciarAudio();
-  }, [iniciarAudio]);
+  }, [iniciarAudio, reducir]);
 
-  // Fundido largo: la pantalla negra se disuelve sobre la carta mientras sube la música.
+  // La pantalla del gate se apaga rápido; debajo ya está el umbral negro.
   useEffect(() => {
     if (!abierta) return;
-    const id = window.setTimeout(() => setGateVisible(false), reducir ? 0 : 1500);
+    const id = window.setTimeout(() => setGateVisible(false), reducir ? 0 : 500);
     return () => window.clearTimeout(id);
   }, [abierta, reducir]);
 
+  // El umbral se mantiene ~3 s y luego se disuelve lento sobre la carta.
   useEffect(() => {
-    if (abierta) tituloRef.current?.focus({ preventScroll: true });
-  }, [abierta]);
+    if (!umbralMounted) return;
+    const t1 = window.setTimeout(() => setUmbralVisible(false), 3000);
+    const t2 = window.setTimeout(() => setUmbralMounted(false), 4200);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, [umbralMounted]);
+
+  useEffect(() => {
+    if (abierta && !umbralMounted) tituloRef.current?.focus({ preventScroll: true });
+  }, [abierta, umbralMounted]);
 
   const alternarMusica = useCallback(() => {
     const audio = audioRef.current;
@@ -902,11 +945,28 @@ export default function CartaInvestigacion({
 
       {gateVisible && (
         <div
-          className={`fixed inset-0 z-50 bg-black transition-opacity duration-[1500ms] ease-out ${
+          className={`fixed inset-0 z-50 bg-black transition-opacity duration-500 ease-out ${
             abierta ? 'pointer-events-none opacity-0' : 'opacity-100'
           }`}
         >
           <GateTension onOpen={abrir} reducir={reducir} />
+        </div>
+      )}
+
+      {umbralMounted && (
+        <div
+          aria-hidden={!umbralVisible}
+          className={`fixed inset-0 z-[45] flex items-center justify-center bg-black px-8 text-center transition-opacity duration-1000 ease-out ${
+            umbralVisible ? 'opacity-100' : 'pointer-events-none opacity-0'
+          }`}
+        >
+          <div aria-hidden className="film-lineas pointer-events-none absolute inset-0 opacity-25" />
+          <div className="umbral-texto relative">
+            <p className="font-mono text-[9px] tracking-[0.3em] text-[#c9644f]">PASO DYATLOV · 1959</p>
+            <p className="mx-auto mt-4 max-w-[22ch] font-serif text-[clamp(1.7rem,7vw,2.9rem)] font-bold italic leading-snug text-[#e9e2cf]">
+              Nadie sabe qué pasó esa noche.
+            </p>
+          </div>
         </div>
       )}
 
@@ -955,7 +1015,7 @@ export default function CartaInvestigacion({
               src={`${BASE}/fotografo.webp`}
               alt=""
               aria-hidden
-              className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[50%_32%] opacity-50 grayscale contrast-110 brightness-75 sepia-[.3]"
+              className="foto-inquieta pointer-events-none absolute inset-0 h-full w-full object-cover object-[50%_32%] opacity-50 grayscale contrast-110 brightness-75 sepia-[.3]"
             />
             <div
               aria-hidden
@@ -965,6 +1025,7 @@ export default function CartaInvestigacion({
                   'linear-gradient(180deg, rgba(10,12,10,.88) 0%, rgba(10,12,10,.60) 42%, rgba(10,12,10,.97) 100%)',
               }}
             />
+            <div aria-hidden className="film-lineas pointer-events-none absolute inset-0 opacity-20" />
             <div aria-hidden className="vignette pointer-events-none absolute inset-0" />
             {!reducir && <Nieve cantidad={16} />}
 
