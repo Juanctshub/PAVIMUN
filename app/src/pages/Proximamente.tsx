@@ -10,7 +10,7 @@ type ProximamenteProps = {
 /** Secciones de la II Edición en construcción (se reemplazan por las páginas reales). */
 export default function Proximamente({ title, description }: ProximamenteProps) {
   return (
-    <section className="relative flex min-h-[calc(100vh-112px)] items-center justify-center overflow-hidden bg-pavi-paper py-20 text-pavi-ink">
+    <section className="relative flex min-h-[calc(100vh-64px)] items-center justify-center overflow-hidden bg-pavi-paper py-20 text-pavi-ink lg:min-h-[calc(100vh-72px)]">
       <div
         className="pointer-events-none absolute inset-0 opacity-[0.035]"
         aria-hidden="true"

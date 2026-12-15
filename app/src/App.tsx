@@ -57,7 +57,7 @@ function AppContent() {
       {!privada && <PageMeta />}
       {!privada && <Navigation />}
       {!privada && <GlobalMusicPlayer />}
-      <main id="contenido-principal" tabIndex={-1} className={`transition-all duration-500 ease-in-out ${privada || hideNavSpacing ? "" : "pt-16 lg:pt-[112px]"} ${isDarkLayout || privada ? "bg-[#020202]" : "bg-white"}`}>
+      <main id="contenido-principal" tabIndex={-1} className={`transition-all duration-500 ease-in-out ${privada || hideNavSpacing ? "" : "pt-16 lg:pt-[72px]"} ${isDarkLayout || privada ? "bg-[#020202]" : "bg-white"}`}>
         <Suspense fallback={null}>
           <AnimatePresence mode="wait">
             <ErrorBoundary>
