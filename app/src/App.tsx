@@ -1,6 +1,5 @@
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { useEffect, useState, useCallback, lazy, Suspense } from 'react';
-import { AnimatePresence } from 'framer-motion';
 import Navigation from './components/Navigation';
 import GlobalMusicPlayer from './components/GlobalMusicPlayer';
 import SplashScreen from './components/SplashScreen';
@@ -23,7 +22,7 @@ const CartaInvitacion = lazy(() => import('./pages/CartaInvitacion'));
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    window.scrollTo(0, 0);
   }, [pathname]);
   return null;
 }
@@ -59,9 +58,8 @@ function AppContent() {
       {!privada && <GlobalMusicPlayer />}
       <main id="contenido-principal" tabIndex={-1} className={`transition-all duration-500 ease-in-out ${privada || hideNavSpacing ? "" : "pt-16 lg:pt-[72px]"} ${isDarkLayout || privada ? "bg-[#020202]" : "bg-white"}`}>
         <Suspense fallback={null}>
-          <AnimatePresence mode="wait">
-            <ErrorBoundary>
-              <Routes location={location} key={location.pathname}>
+          <ErrorBoundary>
+            <Routes location={location} key={location.pathname}>
                 <Route path="/" element={<PageTransition><Home /></PageTransition>} />
                 <Route path="/comites" element={<PageTransition><Proximamente title="Comités" description="Aquí reuniremos los comités de la II Edición con sus temas, mesas directivas y documentos oficiales." /></PageTransition>} />
                 <Route path="/cronograma" element={<PageTransition><Proximamente title="Cronograma" description="Las fechas, sedes y actividades de la II Edición, del 20 al 22 de marzo de 2026." /></PageTransition>} />
@@ -74,8 +72,7 @@ function AppContent() {
                 <Route path="/carta" element={<CartaInvitacion />} />
                 <Route path="*" element={<PageTransition><MinistryOfTruth /></PageTransition>} />
               </Routes>
-            </ErrorBoundary>
-          </AnimatePresence>
+          </ErrorBoundary>
         </Suspense>
       </main>
     </>

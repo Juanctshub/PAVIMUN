@@ -183,50 +183,69 @@
     @apply text-[#2e7d32];
   }
 
-  /* ========== SCROLL REVEAL ========== */
-  .reveal {
+  /* ========== SCROLL REVEAL (a prueba de fallos) ========== */
+  /* Por defecto TODO es visible. Solo si el JS agrega `reveal-ready` a <html>
+     se ocultan los `.reveal*` hasta que el observer (o el respaldo) los muestre. */
+  .reveal-ready .reveal {
     opacity: 0;
     transform: translateY(30px);
     transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
       transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .reveal-visible {
+  .reveal-ready .reveal.reveal-visible {
     opacity: 1;
     transform: translateY(0);
   }
 
-  .reveal-left {
+  .reveal-ready .reveal-left {
     opacity: 0;
     transform: translateX(-40px);
     transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
       transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .reveal-right {
+  .reveal-ready .reveal-right {
     opacity: 0;
     transform: translateX(40px);
     transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
       transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .reveal-left.reveal-visible,
-  .reveal-right.reveal-visible {
+  .reveal-ready .reveal-left.reveal-visible,
+  .reveal-ready .reveal-right.reveal-visible {
     opacity: 1;
     transform: translateX(0);
   }
 
-  .reveal-scale {
+  .reveal-ready .reveal-scale {
     opacity: 0;
     transform: scale(0.92);
     transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
       transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .reveal-scale.reveal-visible {
+  .reveal-ready .reveal-scale.reveal-visible {
     opacity: 1;
     transform: scale(1);
   }
+}
+
+/* ========== PAGE ENTER (solo CSS: si no corre, el contenido queda visible) ========== */
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-enter {
+  animation: pageEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* ========== KEYFRAME ANIMATIONS ========== */

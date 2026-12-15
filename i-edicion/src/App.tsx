@@ -1,6 +1,5 @@
 import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { useEffect, useState, useCallback, lazy, Suspense } from 'react';
-import { AnimatePresence } from 'framer-motion';
 import Navigation from './components/Navigation';
 import GlobalMusicPlayer from './components/GlobalMusicPlayer';
 import SplashScreen from './components/SplashScreen';
@@ -40,7 +39,7 @@ const MesaOIEA = lazy(() => import('./pages/MesaOIEA'));
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    window.scrollTo(0, 0);
   }, [pathname]);
   return null;
 }
@@ -61,9 +60,8 @@ function AppContent() {
       <GlobalMusicPlayer />
       <main id="contenido-principal" tabIndex={-1} className={`transition-all duration-500 ease-in-out ${hideNavSpacing || isDarkLayout ? "" : "pt-[72px]"} ${isDarkLayout ? "bg-[#020202]" : "bg-white"}`}>
         <Suspense fallback={null}>
-          <AnimatePresence mode="wait">
-            <ErrorBoundary>
-              <Routes location={location} key={location.pathname}>
+          <ErrorBoundary>
+            <Routes location={location} key={location.pathname}>
                 <Route path="/" element={<Navigate to="/i-edicion" replace />} />
                 <Route path="/i-edicion" element={<PageTransition><ArchiveFirstEdition /></PageTransition>} />
                 <Route path="/i-edicion/que-es-mun" element={<PageTransition><QueEsMUN /></PageTransition>} />
@@ -89,8 +87,7 @@ function AppContent() {
                 <Route path="/i-edicion/prensa/mesa" element={<PageTransition><MesaPrensa /></PageTransition>} />
                 <Route path="*" element={<PageTransition><MinistryOfTruth /></PageTransition>} />
               </Routes>
-            </ErrorBoundary>
-          </AnimatePresence>
+          </ErrorBoundary>
         </Suspense>
       </main>
     </>
