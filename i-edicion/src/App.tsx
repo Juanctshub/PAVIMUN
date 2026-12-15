@@ -94,8 +94,26 @@ function AppContent() {
   );
 }
 
+const SPLASH_KEY = 'pavimun-splash';
+
 function Shell() {
-  const [showSplash, setShowSplash] = useState(true);
+  const [showSplash, setShowSplash] = useState(() => {
+    try {
+      return !window.sessionStorage.getItem(SPLASH_KEY);
+    } catch {
+      return true;
+    }
+  });
+
+  useEffect(() => {
+    if (!showSplash) return;
+    try {
+      window.sessionStorage.setItem(SPLASH_KEY, '1');
+    } catch {
+      // sessionStorage no disponible: el splash se muestra una vez por carga
+    }
+  }, [showSplash]);
+
   const handleSplashComplete = useCallback(() => {
     setShowSplash(false);
   }, []);

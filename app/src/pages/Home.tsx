@@ -1,5 +1,7 @@
-import { ChevronDown } from 'lucide-react';
+import { ArrowUpRight, ChevronDown } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useScrollReveal } from '../hooks/useScrollReveal';
+import { INSCRIPCIONES_PATH, INSTAGRAM_URL, SECTION_NAV } from '../lib/routes';
 
 const Home = () => {
   useScrollReveal();
@@ -7,7 +9,7 @@ const Home = () => {
   return (
     <div className="min-h-screen">
       {/* ====== HERO — C-blanco editorial ====== */}
-      <section className="relative flex min-h-[calc(100svh-64px)] items-center overflow-hidden bg-pavi-paper pb-24 pt-12 lg:min-h-[calc(100svh-72px)] lg:pb-28 lg:pt-16">
+      <section className="relative flex min-h-[640px] items-center overflow-hidden bg-pavi-paper pb-20 pt-10 lg:min-h-[calc(100svh-72px)] lg:pb-28 lg:pt-16">
         {/* Fondo: fotos reales de la I Edición alrededor del contenido */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
           <figure className="absolute left-[2%] top-[5%] hidden w-[250px] -rotate-[4deg] xl:block 2xl:left-[5%] 2xl:w-[320px]">
@@ -113,10 +115,10 @@ const Home = () => {
 
           <div className="mx-auto grid max-w-5xl grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
             {[
-              { src: '/images/g1.jpeg', alt: 'Delegación PAVIMUN en la I Edición', pos: 'object-[center_top]' },
-              { src: '/images/momentos-svpmun.webp', alt: 'Delegación PAVIMUN en SVPMUN', pos: 'object-[center_35%]' },
-              { src: '/images/g3.jpeg', alt: 'Premiación de la I Edición', pos: 'object-[center_30%]' },
-              { src: '/images/g4.jpeg', alt: 'Equipo PAVIMUN con la bandera del Colegio Pablo VI', pos: 'object-[center_45%]' },
+              { src: '/images/g1.jpeg', alt: 'Delegación PAVIMUN en la I Edición', pos: 'object-[center_top]', w: 960, h: 1280 },
+              { src: '/images/momentos-svpmun.webp', alt: 'Delegación PAVIMUN en SVPMUN', pos: 'object-[center_35%]', w: 1080, h: 986 },
+              { src: '/images/g3.jpeg', alt: 'Premiación de la I Edición', pos: 'object-[center_30%]', w: 1080, h: 810 },
+              { src: '/images/g4.jpeg', alt: 'Equipo PAVIMUN con la bandera del Colegio Pablo VI', pos: 'object-[center_45%]', w: 1280, h: 960 },
             ].map((photo, i) => (
               <div
                 key={photo.src}
@@ -126,6 +128,10 @@ const Home = () => {
                 <img
                   src={photo.src}
                   alt={photo.alt}
+                  width={photo.w}
+                  height={photo.h}
+                  loading="lazy"
+                  decoding="async"
                   className={`h-full w-full object-cover transition-transform duration-700 group-hover:scale-105 ${photo.pos}`}
                 />
               </div>
@@ -205,6 +211,10 @@ const Home = () => {
                   <img
                     src="/images/grupo-jovenes.jpg"
                     alt="Primeros delegados de PAVIMUN"
+                    width={717}
+                    height={341}
+                    loading="lazy"
+                    decoding="async"
                     className="h-auto w-full rounded-xl object-cover"
                   />
                   <figcaption className="flex items-center justify-between gap-3 px-2 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-pavi-muted">
@@ -217,6 +227,10 @@ const Home = () => {
                   <img
                     src="/images/momentos-svpmun.webp"
                     alt="Delegación PAVIMUN en SVPMUN"
+                    width={1080}
+                    height={986}
+                    loading="lazy"
+                    decoding="async"
                     className="aspect-[4/3] w-full rounded-xl object-cover object-[center_30%]"
                   />
                   <figcaption className="flex items-center justify-between gap-2 px-2 pb-1 pt-2.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-pavi-muted">
@@ -230,43 +244,100 @@ const Home = () => {
         </div>
       </section>
 
-      {/* ====== FOOTER INSTITUCIONAL ====== */}
-      <footer className="bg-pavi-paper">
-        <div className="pavi-container pb-24 pt-4 lg:pb-12">
-          <div className="reveal border-t border-pavi-line/80 pt-10">
-            <div className="flex flex-col items-center text-center">
-              <img
-                src="/brand/pavimun-mark-blue-256.webp"
-                alt="PAVIMUN"
-                className="h-11 w-11 object-contain"
-              />
-              <p className="mt-4 text-sm font-bold tracking-[0.02em] text-pavi-navy">
-                PAVIMUN · II Edición
+      {/* ====== FOOTER — FRANJA NAVY ====== */}
+      <footer className="bg-pavi-navy-deep text-white">
+        <div className="pavi-container pb-24 pt-14 md:pb-14">
+          <div className="reveal grid gap-10 md:grid-cols-12 md:gap-8">
+            {/* Marca */}
+            <div className="flex flex-col items-center text-center md:col-span-6 md:items-start md:text-left">
+              <Link
+                to="/"
+                aria-label="PAVIMUN — Inicio"
+                className="inline-flex items-center gap-3 rounded-lg focus-visible:outline-none"
+              >
+                <img
+                  src="/brand/pavimun-mark-white-512.webp"
+                  alt=""
+                  className="h-12 w-12 object-contain"
+                />
+                <span className="flex flex-col leading-none">
+                  <span className="text-lg font-extrabold tracking-tight">PAVIMUN</span>
+                  <span className="mt-1 text-[10px] font-bold uppercase tracking-[0.18em] text-pavi-yellow">
+                    II Edición · Marzo 2026
+                  </span>
+                </span>
+              </Link>
+              <p className="mt-5 max-w-sm text-sm italic leading-relaxed text-white/70">
+                «Los hombres del mañana serán lo que se haga con los jóvenes de hoy»
               </p>
-              <p className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-pavi-muted">
-                U.E. Colegio Pablo VI
-              </p>
-              <p className="mt-0.5 text-xs font-medium uppercase tracking-[0.14em] text-pavi-muted/80">
-                Bondad · Ciencia · Paz
-              </p>
+            </div>
 
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-pavi-muted">
-                <span>Creado por Samuel Agreda (@fotagreda)</span>
-                <span aria-hidden="true" className="text-pavi-line">·</span>
-                <span>
-                  Navegación inspirada en{' '}
+            {/* Explorar */}
+            <nav aria-label="Enlaces del pie de página" className="md:col-span-3">
+              <p className="text-center text-[11px] font-bold uppercase tracking-[0.18em] text-pavi-yellow md:text-left">
+                Explorar
+              </p>
+              <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5 text-center text-sm text-white/80 md:grid-cols-1 md:text-left">
+                {SECTION_NAV.map((item) => (
+                  <li key={item.path}>
+                    <Link to={item.path} className="transition-colors hover:text-white">
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+                <li>
+                  <Link to={INSCRIPCIONES_PATH} className="transition-colors hover:text-white">
+                    Inscripciones
+                  </Link>
+                </li>
+                <li>
                   <a
-                    href="https://rareui.com"
+                    href={INSTAGRAM_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-semibold text-pavi-navy underline decoration-pavi-line underline-offset-2 transition-colors hover:text-pavi-green"
+                    className="inline-flex items-center gap-1.5 transition-colors hover:text-white"
                   >
-                    Rare UI
+                    Instagram
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
-                </span>
-              </div>
+                </li>
+              </ul>
+            </nav>
+
+            {/* La edición */}
+            <div className="flex flex-col items-center text-center md:col-span-3 md:items-start md:text-left">
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-pavi-yellow">
+                La edición
+              </p>
+              <p className="mt-4 text-sm text-white/85">20, 21 y 22 de marzo de 2026</p>
+              <p className="mt-1 text-sm leading-relaxed text-white/65">
+                Colegio Pablo VI
+                <br />
+                Barquisimeto, Venezuela
+              </p>
             </div>
           </div>
+
+          {/* Barra inferior */}
+          <div className="mt-12 flex flex-col items-center gap-2 border-t border-white/10 pt-6 text-center md:flex-row md:justify-between md:text-left">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70">
+              U.E. Colegio Pablo VI · Bondad · Ciencia · Paz
+            </p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/50">
+              © 2026 PAVIMUN
+            </p>
+          </div>
+          <p className="mt-3 text-center text-[11px] text-white/55 md:text-left">
+            Creado por Samuel Agreda (@fotagreda) · Navegación inspirada en{' '}
+            <a
+              href="https://rareui.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-white/80 underline decoration-white/30 underline-offset-2 transition-colors hover:text-white"
+            >
+              Rare UI
+            </a>
+          </p>
         </div>
       </footer>
     </div>

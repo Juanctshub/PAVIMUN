@@ -9,11 +9,11 @@ const SplashScreen = ({ onComplete }: SplashScreenProps) => {
 
     useEffect(() => {
         const timers = [
-            setTimeout(() => setPhase(1), 300),
-            setTimeout(() => setPhase(2), 1400),
-            setTimeout(() => setPhase(3), 2600),
-            setTimeout(() => setPhase(4), 3400),
-            setTimeout(() => onComplete(), 4000),
+            setTimeout(() => setPhase(1), 150),
+            setTimeout(() => setPhase(2), 600),
+            setTimeout(() => setPhase(3), 1050),
+            setTimeout(() => setPhase(4), 1400),
+            setTimeout(() => onComplete(), 1700),
         ];
         return () => timers.forEach(clearTimeout);
     }, [onComplete]);

@@ -120,7 +120,7 @@ const GlobalMusicPlayer = () => {
                     {isPlaying && (
                         <div className="absolute inset-0 rounded-full bg-[#1a237e]/30 animate-ping" />
                     )}
-                    <div className={`relative p-3.5 rounded-full backdrop-blur-xl border shadow-xl transition-all duration-300 hover:scale-110 active:scale-95 ${isPlaying
+                    <div className={`relative p-3 sm:p-3.5 rounded-full backdrop-blur-xl border shadow-xl transition-all duration-300 hover:scale-110 active:scale-95 ${isPlaying
                         ? 'bg-[#1a237e]/90 border-[#1a237e]/50 text-white shadow-[#1a237e]/30'
                         : 'bg-white/80 border-gray-200 text-gray-500 hover:text-[#1a237e] shadow-black/10'
                         }`}>
