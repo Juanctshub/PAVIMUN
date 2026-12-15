@@ -8,9 +8,11 @@ import {
   ChevronRight,
   Clock,
   Fingerprint,
+  Headphones,
   Lock,
   MapPin,
   MessageCircle,
+  Play,
   Search,
   Snowflake,
   Volume2,
@@ -98,48 +100,85 @@ function Nieve({ cantidad = 18 }: { cantidad?: number }) {
 // ---------------------------------------------------------------- arranque
 
 /**
- * Pantalla de carga en silencio: el video corre mudo, grande y centrado.
- * Sin barra de progreso ni controles: sólo la cinta, frases del caso y REC.
- * Al terminar (o si se salta) aparece el botón para abrir el expediente,
- * que es el gesto que habilita la música.
+ * Pantalla de carga: la cinta espera el gesto de "REPRODUCIR" para sonar.
+ * El video corre con su audio original, grande y centrado; la música empieza
+ * a subir cuando termina la grabación (o al abrir el expediente) y sigue
+ * creciendo durante el umbral y la carta.
  */
-function GateTension({ onOpen, reducir }: { onOpen: () => void; reducir: boolean }) {
+function GateTension({
+  onOpen,
+  onEmpezar,
+  onFinGrabacion,
+  reducir,
+}: {
+  onOpen: () => void;
+  onEmpezar: () => void;
+  onFinGrabacion: () => void;
+  reducir: boolean;
+}) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [empezado, setEmpezado] = useState(false);
   const [tiempo, setTiempo] = useState(0);
   const [terminado, setTerminado] = useState(false);
+  const [silenciado, setSilenciado] = useState(false);
+  const finAvisado = useRef(false);
+
+  const terminar = useCallback(() => {
+    setTerminado(true);
+    videoRef.current?.pause();
+    if (!finAvisado.current) {
+      finAvisado.current = true;
+      onFinGrabacion();
+    }
+  }, [onFinGrabacion]);
 
   useEffect(() => {
-    if (reducir) {
-      onOpen();
-      return;
-    }
-    const v = videoRef.current;
-    if (!v) return;
-    v.muted = true;
-    v.volume = 0;
-    void v.play().catch(() => undefined);
+    if (reducir) onOpen();
   }, [reducir, onOpen]);
 
-  // Red de seguridad: si el video no carga o no arranca, el botón aparece igual.
+  // Red de seguridad: si la cinta no carga o no arranca, el botón aparece igual.
   useEffect(() => {
     if (reducir) return;
-    const id = window.setTimeout(() => setTerminado(true), 33000);
+    const id = window.setTimeout(terminar, 36000);
     return () => window.clearTimeout(id);
-  }, [reducir]);
-
-  useEffect(() => {
-    if (terminado) videoRef.current?.pause();
-  }, [terminado]);
+  }, [reducir, terminar]);
 
   const alTiempo = useCallback(() => {
     const v = videoRef.current;
     if (v) setTiempo(v.currentTime);
   }, []);
 
-  const terminar = useCallback(() => {
-    setTerminado(true);
-    videoRef.current?.pause();
+  const comenzar = useCallback(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.muted = false;
+    v.volume = 1;
+    v.currentTime = 0;
+    setTiempo(0);
+    setSilenciado(false);
+    setEmpezado(true);
+    onEmpezar();
+    void v.play().catch(() => {
+      // Si el navegador bloquea el sonido, la cinta arranca muda y se avisa.
+      v.muted = true;
+      setSilenciado(true);
+      void v.play().catch(() => undefined);
+    });
+  }, [onEmpezar]);
+
+  const activarSonido = useCallback(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.muted = false;
+    v.volume = 1;
+    void v.play().catch(() => undefined);
+    setSilenciado(false);
   }, []);
+
+  const abrirExpediente = useCallback(() => {
+    videoRef.current?.pause();
+    onOpen();
+  }, [onOpen]);
 
   const lineaIdx = LINEAS_CINTA.reduce((acc, l, i) => (tiempo >= l.desde ? i : acc), 0);
   const timecode = `00:00:${String(Math.floor(tiempo)).padStart(2, '0')}`;
@@ -153,88 +192,61 @@ function GateTension({ onOpen, reducir }: { onOpen: () => void; reducir: boolean
         Cargando la invitación.
       </p>
 
-      {terminado ? (
-        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-black px-6 text-center">
-          <p className="rec-punto font-mono text-[10px] font-semibold tracking-[0.34em] text-[#c9644f]">
-            SEÑAL PERDIDA
-          </p>
-          <p className="mt-5 max-w-[20ch] font-serif text-[clamp(1.9rem,8vw,3.4rem)] font-bold leading-[1.08] text-[#e9e2cf]">
-            Nadie sabe qué pasó esa noche.
-          </p>
-          <p className="mt-5 font-mono text-[9px] tracking-[0.22em] text-white/40">
-            NO HAY AUDIO. NO HAY TESTIGOS.
-          </p>
-          <button
-            type="button"
-            onClick={onOpen}
-            className="group mt-10 inline-flex min-h-12 items-center gap-3 border border-[#c9644f]/80 bg-[#8f2a1f]/25 px-6 py-3 font-mono text-[11px] font-bold tracking-[0.24em] text-[#f1e9d5] transition-colors hover:bg-[#8f2a1f]/45 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e0b84c]"
-          >
-            ABRIR EL EXPEDIENTE
-            <ChevronRight
-              className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
-              aria-hidden
-            />
-          </button>
-          <p className="mt-3 font-mono text-[9px] tracking-[0.18em] text-white/35">
-            SONIDO AL ENTRAR
-          </p>
-        </div>
-      ) : (
-        <>
-          {/* fondo: el póster ampliado y desenfocado llena la pantalla */}
-          <img
-            src={POSTER}
-            alt=""
-            aria-hidden
-            className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-30 blur-2xl"
-          />
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(ellipse at 50% 45%, rgba(24,70,44,.34) 0%, rgba(0,0,0,.92) 76%)',
-            }}
-          />
-          <div
-            aria-hidden
-            className="film-lineas pointer-events-none absolute inset-0 opacity-40"
-          />
+      {/* fondo: el póster ampliado y desenfocado llena la pantalla */}
+      <img
+        src={POSTER}
+        alt=""
+        aria-hidden
+        className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-30 blur-2xl"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(ellipse at 50% 45%, rgba(24,70,44,.34) 0%, rgba(0,0,0,.92) 76%)',
+        }}
+      />
+      <div aria-hidden className="film-lineas pointer-events-none absolute inset-0 opacity-40" />
 
-          <div className="relative flex h-full flex-col">
-            <div className="flex w-full items-center justify-between gap-3 px-5 pt-6">
-              <div className="flex items-center gap-2.5">
-                <img src="/brand/pavimun-mark-yellow-512.webp" alt="PAVIMUN" className="h-5 w-auto" />
-                <span className="whitespace-nowrap font-mono text-[9px] tracking-[0.22em] text-white/50">
-                  II EDICIÓN
-                  <span className="hidden sm:inline"> · ARCHIVO PRIVADO</span>
-                </span>
-              </div>
-              <p className="flex shrink-0 items-center gap-2 whitespace-nowrap font-mono text-[9px] tracking-[0.22em] text-[#c9644f]">
-                <span className="rec-punto h-1.5 w-1.5 rounded-full bg-[#ff5240]" aria-hidden />
-                REC · CINTA 01
-              </p>
+      <div className="relative flex h-full flex-col">
+        {empezado && !terminado && (
+          <div className="flex w-full items-center justify-between gap-3 px-5 pt-6">
+            <div className="flex items-center gap-2.5">
+              <img src="/brand/pavimun-mark-yellow-512.webp" alt="PAVIMUN" className="h-5 w-auto" />
+              <span className="whitespace-nowrap font-mono text-[9px] tracking-[0.22em] text-white/50">
+                II EDICIÓN
+                <span className="hidden sm:inline"> · ARCHIVO PRIVADO</span>
+              </span>
             </div>
+            <p className="flex shrink-0 items-center gap-2 whitespace-nowrap font-mono text-[9px] tracking-[0.22em] text-[#c9644f]">
+              <span className="rec-punto h-1.5 w-1.5 rounded-full bg-[#ff5240]" aria-hidden />
+              REC · CINTA 01
+            </p>
+          </div>
+        )}
 
-            {/* video gigante, desbordando los bordes del móvil */}
-            <div className="relative flex flex-1 items-center justify-center overflow-hidden">
-              <div className="relative w-[138%] max-w-[76rem] shrink-0 sm:w-full">
-                <video
-                  ref={videoRef}
-                  src={VIDEO}
-                  poster={POSTER}
-                  autoPlay={!reducir}
-                  muted
-                  playsInline
-                  preload="auto"
-                  controls={false}
-                  disablePictureInPicture
-                  onTimeUpdate={alTiempo}
-                  onEnded={terminar}
-                  onError={terminar}
-                  aria-label="Grabación recuperada del expediente: dos personas bajo luz verde en una tienda"
-                  className="cinta-inestable block aspect-video w-full bg-black object-cover"
-                />
+        {/* video gigante, desbordando los bordes del móvil */}
+        <div className="relative flex flex-1 items-center justify-center overflow-hidden">
+          <div className="relative w-[138%] max-w-[76rem] shrink-0 sm:w-full">
+            <video
+              ref={videoRef}
+              src={VIDEO}
+              poster={POSTER}
+              muted={!empezado}
+              playsInline
+              preload="auto"
+              controls={false}
+              disablePictureInPicture
+              onTimeUpdate={alTiempo}
+              onEnded={terminar}
+              onError={terminar}
+              aria-label="Grabación recuperada del expediente: dos personas bajo luz verde en una tienda"
+              className="cinta-inestable block aspect-video w-full bg-black object-cover"
+            />
+
+            {empezado && !terminado && (
+              <>
                 <div
                   aria-hidden
                   className="film-lineas pointer-events-none absolute inset-0 opacity-55"
@@ -275,11 +287,15 @@ function GateTension({ onOpen, reducir }: { onOpen: () => void; reducir: boolean
                   {timecode}
                 </p>
                 <p className="absolute bottom-4 right-[calc(13.77%_+_1.25rem)] font-mono text-[9px] tracking-[0.18em] text-[#b6e3c1]/70 sm:right-5">
-                  SIN SONIDO
+                  SIN CORTES
                 </p>
-              </div>
-            </div>
+              </>
+            )}
+          </div>
+        </div>
 
+        {empezado && !terminado && (
+          <>
             {/* frases del caso: aparecen solas mientras corre la cinta */}
             <div className="relative z-10 mx-auto w-full max-w-[42rem] px-6 pb-1 text-center">
               <p
@@ -296,15 +312,95 @@ function GateTension({ onOpen, reducir }: { onOpen: () => void; reducir: boolean
             <div className="flex justify-center px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-3">
               <button
                 type="button"
-                onClick={onOpen}
+                onClick={abrirExpediente}
                 className="inline-flex min-h-11 items-center gap-2 px-4 font-mono text-[10px] tracking-[0.24em] text-white/40 transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e0b84c]"
               >
                 SALTAR INTRODUCCIÓN
                 <ChevronRight className="h-3.5 w-3.5" aria-hidden />
               </button>
             </div>
+          </>
+        )}
+      </div>
+
+      {/* pantalla previa: la cinta espera el gesto para sonar */}
+      {!empezado && !terminado && (
+        <div className="absolute inset-0 z-20 flex flex-col bg-black/95">
+          <div className="flex w-full items-center justify-between gap-3 px-5 pt-6">
+            <div className="flex items-center gap-2.5">
+              <img src="/brand/pavimun-mark-yellow-512.webp" alt="PAVIMUN" className="h-5 w-auto" />
+              <span className="whitespace-nowrap font-mono text-[9px] tracking-[0.22em] text-white/50">
+                II EDICIÓN
+                <span className="hidden sm:inline"> · ARCHIVO PRIVADO</span>
+              </span>
+            </div>
+            <p className="shrink-0 whitespace-nowrap font-mono text-[9px] tracking-[0.22em] text-[#b8a77c]/60">
+              CINTA 01
+            </p>
           </div>
-        </>
+          <div aria-hidden className="film-lineas pointer-events-none absolute inset-0 opacity-25" />
+          <div className="relative flex flex-1 flex-col items-center justify-center px-6 text-center">
+            <p className="font-mono text-[9px] tracking-[0.3em] text-[#c9644f]">
+              EXPEDIENTE 1959 · GRABACIÓN RECUPERADA
+            </p>
+            <p className="mt-5 font-serif text-[clamp(2.1rem,9vw,3.6rem)] font-bold leading-[1.03] text-[#e9e2cf]">
+              Paso Dyatlov
+            </p>
+            <p className="mt-3 font-mono text-[10px] tracking-[0.2em] text-[#b8a77c]/70">
+              CINTA 01 · 01·02·1959 · −27 °C
+            </p>
+            <button
+              type="button"
+              onClick={comenzar}
+              className="group mt-10 inline-flex min-h-14 items-center gap-3 border border-[#c9644f]/80 bg-[#8f2a1f]/25 px-7 py-4 font-mono text-[11px] font-bold tracking-[0.24em] text-[#f1e9d5] transition-colors hover:bg-[#8f2a1f]/45 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e0b84c]"
+            >
+              <Play className="h-4 w-4 fill-current" aria-hidden />
+              REPRODUCIR CINTA
+            </button>
+            <p className="mt-5 inline-flex items-center gap-2 font-mono text-[9px] tracking-[0.16em] text-white/40">
+              <Headphones className="h-3.5 w-3.5" aria-hidden />
+              USE AUDÍFONOS · SONIDO ORIGINAL DE LA CINTA
+            </p>
+          </div>
+        </div>
+      )}
+
+      {empezado && !terminado && silenciado && (
+        <button
+          type="button"
+          onClick={activarSonido}
+          className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 mx-auto w-max border border-[#e0b84c]/70 bg-black/80 px-4 py-3 font-mono text-[10px] tracking-[0.2em] text-[#e0b84c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e0b84c]"
+        >
+          TOCA PARA ACTIVAR EL SONIDO
+        </button>
+      )}
+
+      {terminado && (
+        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-black px-6 text-center">
+          <p className="font-mono text-[10px] font-semibold tracking-[0.34em] text-[#d0705c]">
+            SEÑAL PERDIDA
+          </p>
+          <p className="mt-5 max-w-[20ch] font-serif text-[clamp(1.9rem,8vw,3.4rem)] font-bold leading-[1.08] text-[#e9e2cf]">
+            Nadie sabe qué pasó esa noche.
+          </p>
+          <p className="mt-5 font-mono text-[9px] tracking-[0.22em] text-white/40">
+            NO HAY TESTIGOS. SÓLO ESTA GRABACIÓN.
+          </p>
+          <button
+            type="button"
+            onClick={abrirExpediente}
+            className="group mt-10 inline-flex min-h-12 items-center gap-3 border border-[#c9644f]/80 bg-[#8f2a1f]/25 px-6 py-3 font-mono text-[11px] font-bold tracking-[0.24em] text-[#f1e9d5] transition-colors hover:bg-[#8f2a1f]/45 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e0b84c]"
+          >
+            ABRIR EL EXPEDIENTE
+            <ChevronRight
+              className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
+              aria-hidden
+            />
+          </button>
+          <p className="mt-3 font-mono text-[9px] tracking-[0.18em] text-white/35">
+            LA MÚSICA SIGUE SUBIENDO
+          </p>
+        </div>
       )}
     </div>
   );
@@ -752,7 +848,6 @@ export default function CartaInvestigacion({
   const audioRef = useRef<HTMLAudioElement>(null);
   const fadeRef = useRef<number | null>(null);
   const audioOk = useRef(false);
-  const intento = useRef<Promise<void> | null>(null);
 
   const detenerFade = useCallback(() => {
     if (fadeRef.current !== null) {
@@ -779,28 +874,43 @@ export default function CartaInvestigacion({
     [detenerFade],
   );
 
-  const iniciarAudio = useCallback((): Promise<void> => {
-    if (audioOk.current) return Promise.resolve();
-    if (intento.current) return intento.current;
+  // La música arranca en silencio junto a la cinta (desbloqueada por el clic de reproducir).
+  const prepararMusica = useCallback(() => {
     const audio = audioRef.current;
-    if (!audio) return Promise.resolve();
+    if (!audio || !audio.paused) return;
+    audio.volume = 0;
+    audio.currentTime = 0;
+    void audio
+      .play()
+      .then(() => {
+        audioOk.current = true;
+      })
+      .catch(() => {
+        audioOk.current = false;
+      });
+  }, []);
 
-    intento.current = (async () => {
-      try {
-        audio.volume = 0;
-        audio.currentTime = 0;
-        await audio.play();
+  // Sube la música poco a poco; si ya está subiendo, no reinicia el fundido.
+  const empezarMusica = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (audioOk.current && !audio.paused) {
+      if (fadeRef.current === null && audio.volume < 0.05) {
+        fadeTo(audio, MUSIC_VOLUME, MUSIC_FADE_MS);
+      }
+      setMusicOn(true);
+      return;
+    }
+    audio.volume = 0;
+    audio.currentTime = 0;
+    void audio
+      .play()
+      .then(() => {
         audioOk.current = true;
         fadeTo(audio, MUSIC_VOLUME, MUSIC_FADE_MS);
         setMusicOn(true);
-      } catch {
-        setMusicOn(false);
-      }
-    })().finally(() => {
-      intento.current = null;
-    });
-
-    return intento.current;
+      })
+      .catch(() => setMusicOn(false));
   }, [fadeTo]);
 
   // Tarjeta de reproducción del sistema: emblema grande, sin fondo.
@@ -855,7 +965,7 @@ export default function CartaInvestigacion({
   useEffect(() => {
     if (!abierta) return;
     const gesto = () => {
-      if (!audioOk.current) void iniciarAudio();
+      if (!audioOk.current) empezarMusica();
     };
     const opts = { passive: true } as const;
     window.addEventListener('pointerdown', gesto, opts);
@@ -866,17 +976,17 @@ export default function CartaInvestigacion({
       window.removeEventListener('keydown', gesto);
       window.removeEventListener('touchstart', gesto);
     };
-  }, [abierta, iniciarAudio]);
+  }, [abierta, empezarMusica]);
 
   const abrir = useCallback(() => {
     setAbierta(true);
-    // Corte a negro: una frase sostiene la pantalla mientras la música empieza a subir.
+    // Corte a negro: una frase sostiene la pantalla mientras la música sigue subiendo.
     if (!reducir) {
       setUmbralMounted(true);
       setUmbralVisible(true);
     }
-    void iniciarAudio();
-  }, [iniciarAudio, reducir]);
+    empezarMusica();
+  }, [empezarMusica, reducir]);
 
   // La pantalla del gate se apaga rápido; debajo ya está el umbral negro.
   useEffect(() => {
@@ -904,6 +1014,10 @@ export default function CartaInvestigacion({
     const audio = audioRef.current;
     if (!audio) return;
     if (audio.paused) {
+      if (!audioOk.current) {
+        audio.volume = 0;
+        audio.currentTime = 0;
+      }
       void audio
         .play()
         .then(() => {
@@ -949,7 +1063,12 @@ export default function CartaInvestigacion({
             abierta ? 'pointer-events-none opacity-0' : 'opacity-100'
           }`}
         >
-          <GateTension onOpen={abrir} reducir={reducir} />
+          <GateTension
+            onOpen={abrir}
+            onEmpezar={prepararMusica}
+            onFinGrabacion={empezarMusica}
+            reducir={reducir}
+          />
         </div>
       )}
 
