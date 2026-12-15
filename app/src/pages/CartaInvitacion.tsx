@@ -844,8 +844,8 @@ function Decision({ data, reducir }: { data: Invitacion; reducir: boolean }) {
         aria-hidden
         className="pointer-events-none absolute inset-0 h-full w-full object-cover"
       />
-      <div className="pointer-events-none absolute inset-0 bg-[#1a2164]/78" aria-hidden />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-black/50" aria-hidden />
+      {/* Velo negro al 45 % sobre el video de fondo */}
+      <div className="pointer-events-none absolute inset-0 bg-black/45" aria-hidden />
       <div className="relative mx-auto w-full max-w-[42rem]">
         <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#f5d50f]">
           04 · La respuesta
