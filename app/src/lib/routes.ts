@@ -14,9 +14,23 @@ export type NavItem = {
 export const I_EDICION_SITE_URL = 'https://pavimun-i-edicion.vercel.app';
 export const I_EDICION_URL = `${I_EDICION_SITE_URL}/i-edicion`;
 
-/** Menú principal del sitio. */
-export const MAIN_NAV: readonly NavItem[] = [
+export const INSTAGRAM_URL = 'https://www.instagram.com/pavimun_/';
+export const EDITION_LABEL = 'II Edición · Marzo 2026';
+export const EDITION_DATE_LINE = '20–22 de marzo de 2026 · Colegio Pablo VI';
+
+/** Secciones principales de la II Edición (navbar y menú móvil). */
+export const SECTION_NAV = [
   { path: '/', label: 'Inicio' },
+  { path: '/comites', label: 'Comités' },
+  { path: '/cronograma', label: 'Cronograma' },
+  { path: '/reglamentos', label: 'Reglamentos' },
+  { path: '/galeria', label: 'Galería' },
+] as const;
+
+export const INSCRIPCIONES_PATH = '/inscripciones';
+
+/** Enlaces secundarios (menú móvil). */
+export const SECONDARY_NAV: readonly NavItem[] = [
   { path: I_EDICION_URL, label: 'I Edición', external: true },
   { path: '/banco', label: 'Economía' },
 ];
@@ -30,6 +44,11 @@ export const MUSIC_OFF_ROUTES: readonly string[] = ['/banco'];
 /** Título propio por ruta (PageMeta). La portada ya viene en index.html. */
 export const ROUTE_TITLES: Record<string, string> = {
   '/': 'PAVIMUN II Edición · Colegio Pablo VI',
+  '/comites': 'Comités',
+  '/cronograma': 'Cronograma',
+  '/reglamentos': 'Reglamentos y documentos',
+  '/galeria': 'Galería',
+  '/inscripciones': 'Inscripciones',
   '/banco': 'El Banco',
 };
 

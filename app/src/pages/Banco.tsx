@@ -235,7 +235,7 @@ const Banco = () => {
 
       {/* STAGE 3: CONTENT */}
       {authPhase === 'content' && (
-        <div className="-mt-[72px] pt-[72px] min-h-screen bg-[#050505] text-white selection:bg-[#b89456] selection:text-white font-sans overflow-x-hidden relative">
+        <div className="min-h-screen bg-[#050505] text-white selection:bg-[#b89456] selection:text-white font-sans overflow-x-hidden relative">
 
           {/* HERO */}
           <section className="relative w-full min-h-screen flex flex-col justify-center items-center border-b-8 border-[#b89456] overflow-hidden bg-[#050505]">

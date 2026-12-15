@@ -1,217 +1,118 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { DARK_LAYOUT_PATHS, MAIN_NAV, inPaths } from '../lib/routes';
+import { ArrowRight, ArrowUpRight, Menu } from 'lucide-react';
+import GooeyNav from './GooeyNav';
+import MobileMenu from './MobileMenu';
+import {
+  I_EDICION_URL,
+  INSCRIPCIONES_PATH,
+  SECTION_NAV,
+} from '../lib/routes';
 import { useNavHidden } from '../hooks/useHideNav';
 
+/**
+ * Masthead PAVIMUN · II Edición
+ * Escritorio: marca centrada arriba + navegación centrada debajo (GooeyNav + CTA).
+ * Móvil: marca + botón Menú; drawer lateral accesible (Radix Dialog).
+ */
 const Navigation = () => {
-  const [isOpen, setIsOpen] = useState(false);
+  const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const isHidden = useNavHidden();
-  const location = useLocation();
+  const { pathname } = useLocation();
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 10);
-    };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
-
-  // Close menu on route change
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- reseteo de UI al cambiar de ruta
-    setIsOpen(false);
-  }, [location.pathname]);
-
-  // Prevent body scroll when menu is open
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => { document.body.style.overflow = ''; };
-  }, [isOpen]);
-
-  const isActive = (path: string) => location.pathname === path;
-
-  // Rutas oscuras: cabecera transparente sobre fondo oscuro, texto blanco.
-  const isDarkPage = inPaths(location.pathname, DARK_LAYOUT_PATHS);
-  const forceWhite = isDarkPage;
-
-  // Dynamic classes
-  const textColorClass = forceWhite ? 'text-white' : 'text-[#1a237e]';
-  const iconColorClass = forceWhite ? 'text-white' : 'text-[#1a237e]';
-  const burgerBgClass = forceWhite ? 'bg-white' : 'bg-[#1a237e]';
-  const burgerHoverClass = forceWhite ? 'hover:bg-white/10' : 'hover:bg-black/[0.04]';
-
-  const headerBgClass = (scrolled || isOpen)
-    ? (isDarkPage
-        ? (location.pathname === '/banco' ? 'bg-[#1a1a1a]/80 backdrop-blur-md shadow-lg border-b border-[#b89456]/20' : 'bg-[#050505]/90 backdrop-blur-md shadow-lg border-b border-white/10')
-        : 'bg-white shadow-[0_1px_3px_rgba(0,0,0,0.06)]')
-    : 'bg-transparent';
 
   if (isHidden) return null;
 
+  const navItems = [
+    ...SECTION_NAV.map((item) => ({ label: item.label, href: item.path })),
+    {
+      label: 'I Edición',
+      href: I_EDICION_URL,
+      icon: <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />,
+    },
+  ];
+  const activeIndex = SECTION_NAV.findIndex((item) => item.path === pathname);
+
   return (
     <>
-      {/* Fixed Header */}
       <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-out ${headerBgClass}`}
-        style={{
-          borderBottom: scrolled && !isDarkPage
-            ? '1px solid rgba(0, 0, 0, 0.06)'
-            : '',
-        }}
+        className={`fixed inset-x-0 top-0 z-50 border-b bg-pavi-paper/95 backdrop-blur-md transition-shadow duration-300 ${
+          scrolled
+            ? 'border-pavi-line shadow-[0_8px_24px_rgba(11,16,51,0.06)]'
+            : 'border-transparent'
+        }`}
       >
         <div className="pavi-container">
-          <div className="flex items-center justify-between h-[72px]">
-            {/* Logo */}
+          {/* Fila 1 — marca (izquierda en móvil, centrada en escritorio) */}
+          <div className="flex h-16 items-center justify-between lg:h-[60px] lg:justify-center">
             <Link
               to="/"
-              className="flex items-center gap-3 transition-all duration-300 hover:opacity-80 active:scale-[0.97] cursor-pointer"
+              aria-label="PAVIMUN — Inicio"
+              className="flex items-center gap-2.5 transition-opacity hover:opacity-80 focus-visible:outline-none"
             >
               <img
-                src={isDarkPage ? '/brand/pavimun-mark-white-256.webp' : '/brand/pavimun-mark-blue-256.webp'}
-                alt="PAVIMUN"
-                className="h-12 w-12 object-contain"
+                src="/brand/pavimun-mark-blue-256.webp"
+                alt=""
+                className="h-10 w-10 object-contain lg:h-11 lg:w-11"
               />
-              <span className={`hidden sm:block text-sm font-bold tracking-tight transition-colors duration-500 ${textColorClass}`}>
-                PAVIMUN
+              <span className="flex flex-col leading-none">
+                <span className="text-lg font-extrabold tracking-tight text-pavi-navy lg:text-xl">
+                  PAVIMUN
+                </span>
+                <span className="mt-1 hidden text-[9px] font-semibold uppercase tracking-[0.18em] text-pavi-muted sm:block">
+                  Modelo de Naciones Unidas
+                </span>
+              </span>
+              <span className="ml-1 hidden rounded-full border border-pavi-line bg-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-pavi-green lg:inline-block">
+                II Edición
               </span>
             </Link>
 
-            {/* Right side — Instagram + Menu */}
-            <div className="flex items-center gap-1.5">
-              {/* Instagram Link */}
-              <a
-                href="https://www.instagram.com/pavimun_/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-center w-10 h-10 rounded-xl transition-all duration-300 group hover:bg-[#E1306C]/[0.08] active:bg-[#E1306C]/[0.12]"
-                aria-label="Instagram de PAVIMUN"
-              >
-                <svg
-                  className={`w-[18px] h-[18px] transition-colors duration-500 group-hover:text-[#E1306C] ${iconColorClass}`}
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <rect x="2" y="2" width="20" height="20" rx="5" />
-                  <circle cx="12" cy="12" r="5" />
-                  <circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none" />
-                </svg>
-              </a>
+            <button
+              type="button"
+              id="menu-movil-trigger"
+              onClick={() => setOpen(true)}
+              aria-label="Abrir menú"
+              aria-expanded={open}
+              aria-controls="menu-movil"
+              className="inline-flex h-10 items-center gap-2 rounded-lg border border-pavi-line bg-white px-3.5 text-sm font-semibold text-pavi-navy transition-colors hover:border-pavi-navy/30 hover:bg-white focus-visible:outline-none lg:hidden"
+            >
+              <Menu className="h-5 w-5" aria-hidden="true" />
+              Menú
+            </button>
+          </div>
 
-              {/* Hamburger Menu Button */}
-              <button
-                onClick={() => setIsOpen(!isOpen)}
-                className={`relative flex items-center justify-center w-10 h-10 rounded-xl transition-all duration-300 ${burgerHoverClass}`}
-                aria-label={isOpen ? 'Cerrar menú' : 'Abrir menú'}
-                aria-expanded={isOpen}
-                aria-controls="menu-principal"
-              >
-                <div className="flex flex-col items-center justify-center w-5 h-4 relative">
-                  <span
-                    className={`absolute w-5 h-[1.5px] rounded-full transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${isOpen ? `rotate-45 top-[7px] ${isDarkPage ? 'bg-white' : 'bg-[#1a237e]'}` : `top-[1px] ${burgerBgClass}`}`}
-                  />
-                  <span
-                    className={`absolute w-5 h-[1.5px] rounded-full transition-all duration-300 top-[7px] ${isOpen ? 'opacity-0 scale-x-0' : 'opacity-100 scale-x-100'} ${burgerBgClass}`}
-                  />
-                  <span
-                    className={`absolute w-5 h-[1.5px] rounded-full transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${isOpen ? `-rotate-45 top-[7px] ${isDarkPage ? 'bg-white' : 'bg-[#1a237e]'}` : `top-[13px] ${burgerBgClass}`}`}
-                  />
-                </div>
-              </button>
-            </div>
+          {/* Fila 2 — navegación centrada (solo escritorio) */}
+          <div className="hidden items-center justify-center gap-3 pb-3 lg:flex">
+            <GooeyNav
+              aria-label="Navegación principal"
+              items={navItems}
+              value={activeIndex}
+              size="md"
+              activeColor="#1a2164"
+              activeLabelColor="#ffffff"
+              radius={12}
+              separation={18}
+            />
+            <Link
+              to={INSCRIPCIONES_PATH}
+              className="inline-flex items-center gap-2 rounded-xl bg-pavi-navy px-5 py-2.5 text-sm font-bold text-white shadow-[0_8px_24px_rgba(26,33,100,0.18)] transition-colors hover:bg-pavi-navy-deep focus-visible:outline-none"
+            >
+              Inscripciones
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </header>
 
-      {/* Full Screen Menu Overlay */}
-      <div
-        id="menu-principal"
-        inert={!isOpen}
-        aria-hidden={!isOpen}
-        className={`fixed inset-0 z-40 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${isOpen
-          ? 'opacity-100 pointer-events-auto'
-          : 'opacity-0 pointer-events-none'
-          }`}
-        style={{ top: '72px' }}
-      >
-        {/* Background */}
-        <div
-          className={`absolute inset-0 ${isDarkPage ? 'bg-[#050505]/[0.97]' : 'bg-white/[0.97]'} backdrop-blur-2xl transition-all duration-500 ${isOpen ? 'opacity-100' : 'opacity-0'
-            }`}
-        />
-
-        {/* Content */}
-        <div className="relative h-full overflow-y-auto pb-20">
-          <div className="pavi-container py-8 max-w-lg mx-auto">
-            {/* Main nav items */}
-            <nav className="flex flex-col gap-0.5 mb-8">
-              {MAIN_NAV.map((item, index) => {
-                const itemClass = `text-lg font-semibold py-3.5 px-6 rounded-2xl transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${isOpen
-                  ? 'opacity-100 translate-y-0'
-                  : 'opacity-0 translate-y-4'
-                  } ${!item.external && isActive(item.path)
-                    ? (isDarkPage ? 'text-black bg-white' : 'text-white bg-[#1a237e]')
-                    : (isDarkPage ? 'text-white hover:bg-white/10' : 'text-[#1a237e] hover:bg-[#1a237e]/[0.05]')
-                  }`;
-                const itemStyle = {
-                  transitionDelay: isOpen ? `${index * 30 + 50}ms` : '0ms',
-                };
-                return item.external ? (
-                  <a
-                    key={item.path}
-                    href={item.path}
-                    onClick={() => setIsOpen(false)}
-                    className={itemClass}
-                    style={itemStyle}
-                  >
-                    {item.label}
-                  </a>
-                ) : (
-                  <Link
-                    key={item.path}
-                    to={item.path}
-                    onClick={() => setIsOpen(false)}
-                    className={itemClass}
-                    style={itemStyle}
-                  >
-                    {item.label}
-                  </Link>
-                );
-              })}
-            </nav>
-
-            {/* Footer Info */}
-            <div
-              className={`mt-12 pt-8 text-center transition-all duration-700 ease-out ${isOpen ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
-                }`}
-              style={{ transitionDelay: isOpen ? '600ms' : '0ms' }}
-            >
-              <div className={`h-[1px] bg-gradient-to-r from-transparent ${isDarkPage ? 'via-white/10' : 'via-[#1a237e]/10'} to-transparent mb-8`} />
-              <img
-                src="/images/colegio-logo.jpg"
-                alt="Colegio Pablo VI"
-                className="h-12 w-auto mx-auto object-contain mb-3 opacity-40"
-              />
-              <p className={`${isDarkPage ? 'text-white/50' : 'text-[#1a237e]/50'} font-semibold text-xs tracking-[0.05em]`}>Colegio Pablo VI</p>
-              <p className="text-gray-300 text-[10px] mt-1 tracking-[0.15em] uppercase">
-                PAVIMUN · II Edición
-              </p>
-              <p className={`text-[8px] font-bold uppercase tracking-widest mt-6 ${isDarkPage ? 'text-white/20' : 'text-[#1a237e]/20'}`}>
-                Creador por Samuel Agreda (@fotagreda)
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
+      <MobileMenu open={open} onOpenChange={setOpen} />
     </>
   );
 };

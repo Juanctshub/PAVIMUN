@@ -16,6 +16,7 @@ import Home from './pages/Home';
 // Lazy load the rest (la I Edición vive en su propio proyecto).
 const Banco = lazy(() => import('./pages/Banco'));
 const MinistryOfTruth = lazy(() => import('./pages/MinistryOfTruth'));
+const Proximamente = lazy(() => import('./pages/Proximamente'));
 // Privada: solo se llega con el token exacto, fuera del menú y con noindex.
 const CartaInvitacion = lazy(() => import('./pages/CartaInvitacion'));
 
@@ -56,12 +57,17 @@ function AppContent() {
       {!privada && <PageMeta />}
       {!privada && <Navigation />}
       {!privada && <GlobalMusicPlayer />}
-      <main id="contenido-principal" tabIndex={-1} className={`transition-all duration-500 ease-in-out ${privada || hideNavSpacing || isDarkLayout ? "" : "pt-[72px]"} ${isDarkLayout || privada ? "bg-[#020202]" : "bg-white"}`}>
+      <main id="contenido-principal" tabIndex={-1} className={`transition-all duration-500 ease-in-out ${privada || hideNavSpacing ? "" : "pt-16 lg:pt-[112px]"} ${isDarkLayout || privada ? "bg-[#020202]" : "bg-white"}`}>
         <Suspense fallback={null}>
           <AnimatePresence mode="wait">
             <ErrorBoundary>
               <Routes location={location} key={location.pathname}>
                 <Route path="/" element={<PageTransition><Home /></PageTransition>} />
+                <Route path="/comites" element={<PageTransition><Proximamente title="Comités" description="Aquí reuniremos los comités de la II Edición con sus temas, mesas directivas y documentos oficiales." /></PageTransition>} />
+                <Route path="/cronograma" element={<PageTransition><Proximamente title="Cronograma" description="Las fechas, sedes y actividades de la II Edición, del 20 al 22 de marzo de 2026." /></PageTransition>} />
+                <Route path="/reglamentos" element={<PageTransition><Proximamente title="Reglamentos" description="Reglamento general, guías de comité y documentos oficiales de la II Edición." /></PageTransition>} />
+                <Route path="/galeria" element={<PageTransition><Proximamente title="Galería" description="Los momentos de PAVIMUN: apertura, sesiones, premiación y equipo." /></PageTransition>} />
+                <Route path="/inscripciones" element={<PageTransition><Proximamente title="Inscripciones" description="Requisitos, cuotas y formulario de inscripción para delegados de la II Edición." /></PageTransition>} />
                 <Route path="/banco" element={<PageTransition><Banco /></PageTransition>} />
                 <Route path="/i-edicion/*" element={<IEdicionRedirect />} />
                 <Route path="/carta/:token" element={<CartaInvitacion />} />

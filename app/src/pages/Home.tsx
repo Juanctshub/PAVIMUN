@@ -336,9 +336,22 @@ const Home = () => {
           </p>
         </div>
         
-        {/* Creator Credit */}
-        <div className="absolute bottom-4 left-6 md:left-auto md:right-6 text-[8px] font-bold text-gray-400 uppercase tracking-[0.2em]">
-          Creador por Samuel Agreda (@fotagreda)
+        {/* Créditos */}
+        <div className="mt-6 flex flex-col items-center gap-1.5 text-center">
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400">
+            Creado por Samuel Agreda (@fotagreda)
+          </p>
+          <p className="text-[10px] text-gray-400">
+            Navegación inspirada en{' '}
+            <a
+              href="https://rareui.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold underline underline-offset-2 hover:text-pavi-navy"
+            >
+              Rare UI
+            </a>
+          </p>
         </div>
       </section>
     </div>
