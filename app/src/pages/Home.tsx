@@ -23,9 +23,9 @@ const Home = () => {
           <figure className="absolute bottom-[5%] left-[5%] hidden w-[260px] rotate-[2.5deg] xl:block 2xl:left-[9%] 2xl:w-[320px]">
             <div className="rounded-xl border border-pavi-line/80 bg-white p-2 shadow-[0_24px_50px_rgba(11,16,51,0.12)]">
               <img
-                src="/images/g2.jpeg"
+                src="/images/momentos-svpmun.webp"
                 alt=""
-                className="aspect-[4/3] w-full rounded-lg object-cover object-[center_30%]"
+                className="aspect-[4/3] w-full rounded-lg object-cover object-[center_32%]"
               />
             </div>
           </figure>
@@ -111,16 +111,21 @@ const Home = () => {
           </div>
 
           <div className="mx-auto grid max-w-5xl grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
-            {['/images/g1.jpeg', '/images/g2.jpeg', '/images/g3.jpeg', '/images/g4.jpeg'].map((src, i) => (
+            {[
+              { src: '/images/g1.jpeg', alt: 'Delegación PAVIMUN en la I Edición', pos: 'object-[center_top]' },
+              { src: '/images/momentos-svpmun.webp', alt: 'Delegación PAVIMUN en SVPMUN', pos: 'object-[center_35%]' },
+              { src: '/images/g3.jpeg', alt: 'Premiación de la I Edición', pos: 'object-[center_30%]' },
+              { src: '/images/g4.jpeg', alt: 'Equipo PAVIMUN con la bandera del Colegio Pablo VI', pos: 'object-[center_45%]' },
+            ].map((photo, i) => (
               <div
-                key={src}
-                className="reveal group relative aspect-[4/5] overflow-hidden rounded-2xl border border-pavi-line/70 bg-white shadow-sm transition-shadow duration-500 hover:shadow-lg"
+                key={photo.src}
+                className="reveal group relative aspect-square overflow-hidden rounded-2xl border border-pavi-line/70 bg-white shadow-sm transition-shadow duration-500 hover:shadow-lg"
                 style={{ transitionDelay: `${i * 0.1}s` }}
               >
                 <img
-                  src={src}
-                  alt={`Momento PAVIMUN ${i + 1}`}
-                  className="h-full w-full object-cover object-[center_top] transition-transform duration-700 group-hover:scale-105"
+                  src={photo.src}
+                  alt={photo.alt}
+                  className={`h-full w-full object-cover transition-transform duration-700 group-hover:scale-105 ${photo.pos}`}
                 />
               </div>
             ))}
