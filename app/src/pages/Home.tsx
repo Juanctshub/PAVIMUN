@@ -133,66 +133,94 @@ const Home = () => {
         </div>
       </section>
 
-      {/* ====== ¿QUIÉNES SOMOS? SECTION ====== */}
-      <section className="relative bg-pavi-paper py-20 md:py-28">
+      {/* ====== ¿QUIÉNES SOMOS? ====== */}
+      <section
+        id="quienes-somos"
+        className="relative scroll-mt-24 border-t border-pavi-line/60 bg-pavi-paper py-20 md:py-28"
+      >
         <div className="pavi-container">
-          <div className="mx-auto max-w-5xl">
-            {/* Section Label */}
-            <div className="reveal mb-6 flex items-center justify-center gap-3">
-              <div className="h-[1px] w-8 bg-gradient-to-r from-transparent to-pavi-navy/30" />
-              <span className="text-xs font-bold uppercase tracking-[0.25em] text-pavi-muted">
-                Nuestra Historia
-              </span>
-              <div className="h-[1px] w-8 bg-gradient-to-l from-transparent to-pavi-navy/30" />
-            </div>
-
-            {/* Title */}
-            <h2
-              className="reveal mb-16 text-center text-4xl font-extrabold tracking-[-0.03em] text-pavi-navy md:text-5xl lg:text-6xl"
-              style={{ transitionDelay: '0.1s' }}
-            >
-              ¿Quiénes somos?
-            </h2>
-
-            {/* Content Grid — Horizontal */}
-            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-5 lg:gap-14">
-              {/* Text Content — 3 cols */}
-              <div className="space-y-6 lg:col-span-3">
-                <div className="reveal" style={{ transitionDelay: '0.2s' }}>
-                  <div className="rounded-2xl border border-pavi-line/80 bg-white p-7 shadow-[0_8px_24px_rgba(11,16,51,0.05)] md:p-9">
-                    <p className="text-base leading-[1.85] text-pavi-muted md:text-lg">
-                      El Modelo de Naciones Unidas (MUN) en el Colegio Pablo VI, denominado PAVIMUN,
-                      surgió como una iniciativa de la Directora Profesora Nancy Viscido y la Sub-Directora Licenciada Hermana Liuha Ching
-                      en el año escolar 2023/2024.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="reveal" style={{ transitionDelay: '0.3s' }}>
-                  <div className="rounded-2xl border border-pavi-line/80 bg-white p-7 shadow-[0_8px_24px_rgba(11,16,51,0.05)] md:p-9">
-                    <p className="text-base leading-[1.85] text-pavi-muted md:text-lg">
-                      Inicialmente se seleccionaron a 6 estudiantes para dar inicio al proyecto. Desde entonces, se han incorporado más representantes, con ahora PAVIMUN formando parte recurrente del circuito larense.
-                    </p>
-                  </div>
-                </div>
+          <div className="mx-auto grid max-w-6xl items-center gap-14 lg:grid-cols-12 lg:gap-16">
+            {/* Texto */}
+            <div className="lg:col-span-7">
+              <div className="reveal">
+                <span className="inline-flex items-center gap-2 rounded-full border border-pavi-green/25 bg-white/85 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-pavi-green shadow-[0_8px_24px_rgba(11,16,51,0.05)]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-pavi-green" aria-hidden="true" />
+                  Nuestra Historia
+                </span>
               </div>
 
-              {/* Image — 2 cols */}
-              <div className="reveal-right lg:col-span-2" style={{ transitionDelay: '0.35s' }}>
-                <div className="relative">
-                  <div className="relative overflow-hidden rounded-2xl border border-pavi-line/80 shadow-[0_24px_60px_rgba(11,16,51,0.12)]">
-                    <img
-                      src="/images/grupo-jovenes.jpg"
-                      alt="Primeros delegados de PAVIMUN"
-                      className="h-auto w-full object-cover"
-                    />
-                    <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-5">
-                      <p className="text-sm font-medium text-white">
-                        Primeros delegados de PAVIMUN
-                      </p>
-                    </div>
-                  </div>
+              <h2
+                className="reveal mt-5 text-4xl font-extrabold tracking-[-0.03em] text-pavi-navy md:text-5xl lg:text-6xl"
+                style={{ transitionDelay: '0.05s' }}
+              >
+                ¿Quiénes <span className="text-pavi-green">somos</span>?
+              </h2>
+
+              <div className="reveal mt-7 space-y-5" style={{ transitionDelay: '0.1s' }}>
+                <p className="text-base leading-[1.85] text-pavi-ink/90 md:text-lg">
+                  El Modelo de Naciones Unidas (MUN) en el Colegio Pablo VI, denominado{' '}
+                  <strong className="font-bold text-pavi-navy">PAVIMUN</strong>, surgió como una iniciativa de la
+                  Directora Profesora Nancy Viscido y la Sub-Directora Licenciada Hermana Liuha Ching en el año
+                  escolar 2023/2024.
+                </p>
+                <p className="text-base leading-[1.85] text-pavi-muted md:text-lg">
+                  Inicialmente se seleccionaron a 6 estudiantes para dar inicio al proyecto. Desde entonces, se han
+                  incorporado más representantes, con ahora PAVIMUN formando parte recurrente del circuito larense.
+                </p>
+              </div>
+
+              {/* Datos clave */}
+              <dl
+                className="reveal mt-10 grid grid-cols-3 gap-4 border-t border-pavi-line/80 pt-7 sm:gap-6"
+                style={{ transitionDelay: '0.15s' }}
+              >
+                <div>
+                  <dt className="text-[11px] font-bold uppercase tracking-[0.16em] text-pavi-muted">Origen</dt>
+                  <dd className="mt-1 text-base font-extrabold tracking-tight text-pavi-navy sm:text-2xl">
+                    2023/2024
+                  </dd>
                 </div>
+                <div className="border-l border-pavi-line/80 pl-4 sm:pl-6">
+                  <dt className="text-[11px] font-bold uppercase tracking-[0.16em] text-pavi-muted">
+                    Delegados fundadores
+                  </dt>
+                  <dd className="mt-1 text-base font-extrabold tracking-tight text-pavi-green sm:text-2xl">6</dd>
+                </div>
+                <div className="border-l border-pavi-line/80 pl-4 sm:pl-6">
+                  <dt className="text-[11px] font-bold uppercase tracking-[0.16em] text-pavi-muted">Presencia</dt>
+                  <dd className="mt-1 text-base font-extrabold tracking-tight text-pavi-navy sm:text-2xl">
+                    Circuito larense
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            {/* Fotos: ayer y hoy */}
+            <div className="reveal-right lg:col-span-5">
+              <div className="relative mx-auto max-w-md lg:max-w-none">
+                <figure className="overflow-hidden rounded-2xl border border-pavi-line/80 bg-white p-2 shadow-[0_24px_60px_rgba(11,16,51,0.12)]">
+                  <img
+                    src="/images/grupo-jovenes.jpg"
+                    alt="Primeros delegados de PAVIMUN"
+                    className="h-auto w-full rounded-xl object-cover"
+                  />
+                  <figcaption className="flex items-center justify-between gap-3 px-2 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-pavi-muted">
+                    Primeros delegados de PAVIMUN
+                    <span className="text-pavi-green">Origen</span>
+                  </figcaption>
+                </figure>
+
+                <figure className="relative mt-5 ml-auto mr-1 w-[68%] rotate-[2deg] overflow-hidden rounded-2xl border border-pavi-line/80 bg-white p-2 shadow-[0_20px_50px_rgba(11,16,51,0.16)] sm:w-[58%]">
+                  <img
+                    src="/images/momentos-svpmun.webp"
+                    alt="Delegación PAVIMUN en SVPMUN"
+                    className="aspect-[4/3] w-full rounded-xl object-cover object-[center_30%]"
+                  />
+                  <figcaption className="flex items-center justify-between gap-2 px-2 pb-1 pt-2.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-pavi-muted">
+                    Delegación PAVIMUN
+                    <span className="text-pavi-green">Hoy</span>
+                  </figcaption>
+                </figure>
               </div>
             </div>
           </div>
