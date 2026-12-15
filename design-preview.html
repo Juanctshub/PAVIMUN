@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PAVIMUN · Brand kit y sistema de diseño</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #1a2164; --navy-deep: #12174a; --navy-ink: #0b1033;
+      --green: #1f7058; --green-dark: #175a46;
+      --blue: #2c5b9e; --sky: #6c9bd2; --yellow: #f5d50f;
+      --paper: #fafaf7; --cream: #efe9d8; --ink: #141c2e; --muted: #5b6478; --line: #d5d8d6;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: Inter, system-ui, sans-serif; line-height: 1.6; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 48px 24px 96px; }
+    .eyebrow { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .18em; color: var(--green); }
+    h1, h2, h3, .display { font-family: "Playfair Display", Georgia, serif; color: var(--navy); letter-spacing: -.01em; line-height: 1.05; }
+    h1 { font-size: clamp(44px, 7vw, 84px); margin: 8px 0 8px; font-weight: 800; }
+    h2 { font-size: clamp(28px, 4vw, 42px); margin: 64px 0 16px; font-weight: 700; }
+    h3 { font-size: 24px; margin: 0 0 8px; }
+    p { margin: 0 0 12px; color: var(--muted); }
+    .lead { font-size: 19px; color: var(--ink); max-width: 62ch; }
+    .divider { height: 1px; background: var(--line); margin: 48px 0; }
+    header.hero { display: flex; gap: 28px; align-items: center; margin-bottom: 8px; }
+    header.hero img { width: 112px; height: auto; }
+    .logos { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
+    .logo-card { border-radius: var(--radius); padding: 28px 20px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+    .logo-card img { width: 132px; height: auto; }
+    .logo-card span { font-size: 13px; font-weight: 600; }
+    .logo-card small { font-size: 12px; opacity: .7; }
+    .light { background: #fff; border: 1px solid var(--line); color: var(--ink); }
+    .paper { background: var(--cream); color: var(--ink); }
+    .dark { background: var(--navy); color: #fff; }
+    .dark span, .dark small { color: #fff; }
+    .swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+    .swatch { border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #fff; }
+    .swatch .chip { height: 76px; }
+    .swatch .meta { padding: 10px 12px; font-size: 12px; }
+    .swatch b { display: block; font-size: 13px; color: var(--ink); }
+    .swatch code { color: var(--muted); font-size: 12px; }
+    .type { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+    .type .sample-serif { font-family: "Playfair Display", Georgia, serif; color: var(--navy); }
+    .type .sample-serif .big { font-size: clamp(36px, 5vw, 64px); font-weight: 800; line-height: 1.05; }
+    .type .sample-sans .big { font-size: 20px; font-weight: 600; color: var(--ink); }
+    .scale { font-size: 13px; color: var(--muted); margin-top: 8px; }
+    .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 12px 0 24px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 12px 22px; border-radius: 10px; font-weight: 600; font-size: 14px; text-decoration: none; border: 1.5px solid transparent; }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-outline { border-color: var(--navy); color: var(--navy); }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-yellow { background: var(--yellow); color: var(--navy-ink); }
+    .badge { display: inline-block; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; background: var(--navy); color: #fff; }
+    .badge.light { background: var(--cream); color: var(--navy); border: 0; }
+    .card-demo { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 28px; box-shadow: 0 1px 2px rgba(11,16,51,.06); max-width: 420px; }
+    .card-demo .kicker { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .16em; color: var(--green); }
+    .dark-panel { background: var(--navy); border-radius: 18px; padding: 32px; color: #fff; display: flex; gap: 24px; align-items: center; }
+    .dark-panel h3 { color: #fff; }
+    .dark-panel p { color: #c8cee8; margin: 0; }
+    .dark-panel img { width: 84px; height: auto; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .caption { font-size: 12px; color: var(--muted); }
+    @media (max-width: 720px) { .type, .grid2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <img src="app/public/brand/pavimun-mark-color-512.webp" alt="Emblema PAVIMUN" />
+      <div>
+        <div class="eyebrow">Modelo de Naciones Unidas · Colegio Pablo VI</div>
+        <h1>PAVIMUN</h1>
+        <p style="margin:0;color:var(--muted)">Brand kit y sistema de diseño · v1.0 · Diciembre 2026</p>
+      </div>
+    </header>
+    <p class="lead">Diplomacia, rigor académico y liderazgo joven. Un sistema editorial y sobrio, con el emblema oficial como protagonista.</p>
+
+    <h2>Emblema</h2>
+    <p>El emblema oficial (águila + globo + laurel) no incluye texto. El nombre <strong>PAVIMUN</strong> se compone aparte en Playfair Display.</p>
+    <div class="logos">
+      <div class="logo-card light"><img src="app/public/brand/pavimun-mark-color-512.webp" alt="Variante color" /><span>Color</span><small>Sobre fondos claros</small></div>
+      <div class="logo-card dark"><img src="app/public/brand/pavimun-mark-white-512.webp" alt="Variante blanca" /><span>Blanco</span><small>Sobre fondos oscuros</small></div>
+      <div class="logo-card light"><img src="app/public/brand/pavimun-mark-blue-512.webp" alt="Variante azul" /><span>Azul profundo</span><small>Acento institucional</small></div>
+      <div class="logo-card dark"><img src="app/public/brand/pavimun-mark-yellow-512.webp" alt="Variante amarilla" /><span>Amarillo</span><small>Honor · carta · certificados</small></div>
+    </div>
+
+    <h2>Color</h2>
+    <p>Paleta medida del emblema oficial. Todos los valores viven como tokens (<code>--pavi-*</code> y <code>design-tokens.json</code>).</p>
+    <div class="swatches">
+      <div class="swatch"><div class="chip" style="background:#1a2164"></div><div class="meta"><b>Navy</b><code>#1A2164</code></div></div>
+      <div class="swatch"><div class="chip" style="background:#12174a"></div><div class="meta"><b>Navy deep</b><code>#12174A</code></div></div>
+      <div class="swatch"><div class="chip" style="background:#1f7058"></div><div class="meta"><b>Green</b><code>#1F7058</code></div></div>
+      <div class="swatch"><div class="chip" style="background:#2c5b9e"></div><div class="meta"><b>Blue</b><code>#2C5B9E</code></div></div>
+      <div class="swatch"><div class="chip" style="background:#6c9bd2"></div><div class="meta"><b>Sky</b><code>#6C9BD2</code></div></div>
+      <div class="swatch"><div class="chip" style="background:#f5d50f"></div><div class="meta"><b>Yellow</b><code>#F5D50F</code></div></div>
+      <div class="swatch"><div class="chip" style="background:#fafaf7"></div><div class="meta"><b>Paper</b><code>#FAFAF7</code></div></div>
+      <div class="swatch"><div class="chip" style="background:#efe9d8"></div><div class="meta"><b>Cream</b><code>#EFE9D8</code></div></div>
+      <div class="swatch"><div class="chip" style="background:#141c2e"></div><div class="meta"><b>Ink</b><code>#141C2E</code></div></div>
+      <div class="swatch"><div class="chip" style="background:#5b6478"></div><div class="meta"><b>Muted</b><code>#5B6478</code></div></div>
+      <div class="swatch"><div class="chip" style="background:#d5d8d6"></div><div class="meta"><b>Line</b><code>#D5D8D6</code></div></div>
+    </div>
+
+    <h2>Tipografía</h2>
+    <div class="type">
+      <div class="sample-serif">
+        <div class="caption">Playfair Display · Titulares</div>
+        <div class="big">La diplomacia<br /><em>se aprende</em> debatiendo.</div>
+      </div>
+      <div class="sample-sans">
+        <div class="caption">Inter · UI y cuerpo</div>
+        <div class="big">PAVIMUN II Edición · Marzo 2026</div>
+        <p>El Modelo de Naciones Unidas del Colegio Pablo VI reúne a delegados de distintos comités para debatir, negociar y resolver los desafíos del mundo.</p>
+        <div class="scale">Display · H1 · H2 · H3 · Lead · Body · Small · Eyebrow — mínimo 12 px.</div>
+      </div>
+    </div>
+
+    <h2>Componentes</h2>
+    <div class="row">
+      <span class="badge">II Edición · Marzo 2026</span>
+      <span class="badge light">I Edición · Archivo</span>
+      <span class="eyebrow">Nuestra Historia</span>
+    </div>
+    <div class="row">
+      <a class="btn btn-primary" href="#">Inscribirse</a>
+      <a class="btn btn-outline" href="#">Ver comités</a>
+      <a class="btn btn-green" href="#">Descargar reglamento</a>
+      <span style="background:var(--navy);padding:12px 20px;border-radius:10px"><a class="btn btn-yellow" href="#" style="padding:8px 16px">Acento de honor</a></span>
+    </div>
+    <div class="grid2">
+      <div class="card-demo">
+        <div class="kicker">Comité · Crisis</div>
+        <h3>Congreso Bicameral de Venezuela</h3>
+        <p>Un espacio de debate sobre la Venezuela de 1973–1998, con enfoque en negociación y estrategia.</p>
+        <a href="#" style="color:var(--green);font-weight:700;text-decoration:none">Explorar comité →</a>
+      </div>
+      <div class="dark-panel">
+        <img src="app/public/brand/pavimun-mark-white-512.webp" alt="" />
+        <div>
+          <div class="eyebrow" style="color:var(--yellow)">Colegio Pablo VI</div>
+          <h3>Bondad · Ciencia · Paz</h3>
+          <p>U.E. Colegio Pablo VI · Barquisimeto, Venezuela</p>
+        </div>
+      </div>
+    </div>
+
+    <h2>Movimiento y espaciado</h2>
+    <p>150 ms (micro) · 250 ms (UI) · 450 ms (entradas). Easing <code>cubic-bezier(0.22, 1, 0.36, 1)</code>. Reveal sutil de opacidad + 12 px. Splash máximo 1.5 s. Respeto total a <code>prefers-reduced-motion</code>.</p>
+    <p>Espaciado en base 4: 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64 · 96 · 128 px. Radios: 6 · 10 · 16 · 24 · pill. Contenedor 1120 px.</p>
+
+    <div class="divider"></div>
+    <p class="caption">Fuente: emblema oficial en <code>MUN/PAVIMUN</code> · Guía completa en <code>DESIGN.md</code> · Tokens en <code>design-tokens.json</code></p>
+  </div>
+</body>
+</html>

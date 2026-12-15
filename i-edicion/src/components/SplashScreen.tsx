@@ -91,9 +91,9 @@ const SplashScreen = ({ onComplete }: SplashScreenProps) => {
                             }`}
                     >
                         <img
-                            src="/images/pavimun-logo.jpg"
+                            src="/brand/pavimun-mark-white-512.webp"
                             alt="PAVIMUN"
-                            className="w-28 h-28 md:w-36 md:h-36 rounded-3xl object-contain shadow-[0_0_60px_rgba(26,35,126,0.4)]"
+                            className="w-32 h-auto md:w-40 object-contain drop-shadow-[0_0_40px_rgba(108,155,210,0.35)]"
                         />
                     </div>
                 </div>
@@ -112,7 +112,7 @@ const SplashScreen = ({ onComplete }: SplashScreenProps) => {
                     className={`flex flex-col items-center gap-3 transition-all duration-[800ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${phase >= 2 ? 'opacity-100 translate-y-0 blur-0' : 'opacity-0 translate-y-6 blur-sm'
                         }`}
                 >
-                    <h1 className="text-4xl md:text-5xl font-black text-white tracking-[-0.03em]">
+                    <h1 className="font-display text-4xl md:text-5xl font-black text-white tracking-[-0.02em]">
                         <span className="bg-gradient-to-b from-white via-white to-white/50 bg-clip-text text-transparent">
                             PAVIMUN
                         </span>
@@ -129,7 +129,7 @@ const SplashScreen = ({ onComplete }: SplashScreenProps) => {
                 >
                     <div className="px-5 py-2 bg-gradient-to-r from-white/[0.04] to-white/[0.08] border border-white/[0.08] rounded-full backdrop-blur-sm">
                         <span className="text-xs font-bold text-white/50 tracking-[0.2em] uppercase">
-                            Pagina Principal
+                            I Edición · Archivo
                         </span>
                     </div>
                 </div>

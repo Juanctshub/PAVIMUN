@@ -4,7 +4,26 @@ module.exports = {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
+      fontFamily: {
+        display: ['"Playfair Display"', 'Georgia', '"Times New Roman"', 'serif'],
+        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
+      },
       colors: {
+        pavi: {
+          navy: 'var(--pavi-navy)',
+          'navy-deep': 'var(--pavi-navy-deep)',
+          'navy-ink': 'var(--pavi-navy-ink)',
+          green: 'var(--pavi-green)',
+          'green-dark': 'var(--pavi-green-dark)',
+          blue: 'var(--pavi-blue)',
+          sky: 'var(--pavi-sky)',
+          yellow: 'var(--pavi-yellow)',
+          paper: 'var(--pavi-paper)',
+          cream: 'var(--pavi-cream)',
+          ink: 'var(--pavi-ink)',
+          muted: 'var(--pavi-muted)',
+          line: 'var(--pavi-line)',
+        },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",

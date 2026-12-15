@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -27,11 +25,20 @@
     --ring: 230 60% 25%;
     --radius: 0.75rem;
 
-    /* PAVIMUN Custom Colors */
-    --pavi-navy: 230 60% 25%;
-    --pavi-green: 145 60% 30%;
-    --pavi-blue: 200 80% 45%;
-    --pavi-gold: 45 80% 50%;
+    /* PAVIMUN · paleta oficial (medida del emblema) */
+    --pavi-navy: #1a2164;
+    --pavi-navy-deep: #12174a;
+    --pavi-navy-ink: #0b1033;
+    --pavi-green: #1f7058;
+    --pavi-green-dark: #175a46;
+    --pavi-blue: #2c5b9e;
+    --pavi-sky: #6c9bd2;
+    --pavi-yellow: #f5d50f;
+    --pavi-paper: #fafaf7;
+    --pavi-cream: #efe9d8;
+    --pavi-ink: #141c2e;
+    --pavi-muted: #5b6478;
+    --pavi-line: #d5d8d6;
   }
 }
 

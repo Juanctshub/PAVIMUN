@@ -35,8 +35,8 @@ const StaffOrganizador = () => {
         <div className="text-center mb-20 animate-fade-in-up">
           <div className="inline-block p-4 rounded-full bg-white shadow-lg mb-8 animate-fade-in-scale">
             <img
-              src="/images/pavimun-logo.jpg"
-              alt="PAVIMUN Logo"
+              src="/brand/pavimun-mark-color-512.webp"
+              alt="PAVIMUN"
               className="h-24 w-auto object-contain"
             />
           </div>

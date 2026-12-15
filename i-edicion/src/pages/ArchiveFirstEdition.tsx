@@ -185,9 +185,9 @@ const ArchiveFirstEdition = () => {
         >
           <div className="flex items-center gap-10">
             <img
-              src="/images/pavimun-logo.jpg"
-              alt="PAVIMUN Logo"
-              className="h-16 w-auto rounded-xl grayscale hover:grayscale-0 transition-all duration-700 opacity-30 hover:opacity-100 cursor-pointer"
+              src="/brand/pavimun-mark-white-512.webp"
+              alt="PAVIMUN"
+              className="h-16 w-auto object-contain transition-all duration-700 opacity-40 hover:opacity-100 cursor-pointer"
             />
             <div className="h-8 w-px bg-white/10" />
             <img
