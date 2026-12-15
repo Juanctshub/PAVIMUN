@@ -126,7 +126,7 @@ Paleta medida del emblema oficial. Todos los valores viven como tokens CSS y en 
 - **Eyebrow + título + línea**: patrón de encabezado de sección.
 - **Card**: `rounded-lg`, borde `line`, sombra `sm`, hover con sombra `md` (sin scale).
 - **Botones**: primario navy, secundario outline navy, acento green; radios `md`; foco visible con anillo sky.
-- **Badge de edición**: píldora navy/paper `II Edición · Marzo 2026`.
+- **Badge de edición**: píldora navy/paper `II Edición · Abril 2027`.
 - **Comité**: tarjeta con emblema/icono, nombre, tema y enlace. En II Edición habrá una ficha por comité.
 
 ---
@@ -134,9 +134,9 @@ Paleta medida del emblema oficial. Todos los valores viven como tokens CSS y en 
 ## 8. Voz y contenido
 
 - Español venezolano formal pero cercano; tuteo respetuoso.
-- Unificar: **PAVIMUN** (nunca PAVI en la web), **I Edición · Archivo** / **II Edición · Marzo 2026**.
+- Unificar: **PAVIMUN** (nunca PAVI en la web), **I Edición · Archivo** / **II Edición · Abril 2027**.
 - Correcciones: "Creado por" (no "Creador por"), "Página" con tilde, "I Edición" con tilde.
-- Definir años de ediciones (hoy ambos proyectos dicen "Marzo 2026"; confirmar si la I Edición fue 2025 o 2026).
+- Fechas confirmadas: **II Edición: 2, 3 y 4 de abril de 2027** (Barquisimeto, Venezuela). El archivo de la I Edición conserva su fecha histórica.
 - Créditos en 14 px, nunca en 8 px.
 
 ---

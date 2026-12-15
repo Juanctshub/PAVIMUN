@@ -15,8 +15,8 @@ export const I_EDICION_SITE_URL = 'https://pavimun-i-edicion.vercel.app';
 export const I_EDICION_URL = `${I_EDICION_SITE_URL}/i-edicion`;
 
 export const INSTAGRAM_URL = 'https://www.instagram.com/pavimun_/';
-export const EDITION_LABEL = 'II Edición · Marzo 2026';
-export const EDITION_DATE_LINE = '20–22 de marzo de 2026 · Barquisimeto';
+export const EDITION_LABEL = 'II Edición · Abril 2027';
+export const EDITION_DATE_LINE = '2, 3 y 4 de abril de 2027 · Barquisimeto';
 
 /** Secciones principales de la II Edición (navbar y menú móvil). */
 export const SECTION_NAV = [

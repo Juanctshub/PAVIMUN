@@ -129,7 +129,7 @@ const SplashScreen = ({ onComplete }: SplashScreenProps) => {
                 >
                     <div className="px-5 py-2 bg-gradient-to-r from-white/[0.04] to-white/[0.08] border border-white/[0.08] rounded-full backdrop-blur-sm">
                         <span className="text-xs font-bold text-white/50 tracking-[0.2em] uppercase">
-                            II Edición · Marzo 2026
+                            II Edición · Abril 2027
                         </span>
                     </div>
                 </div>

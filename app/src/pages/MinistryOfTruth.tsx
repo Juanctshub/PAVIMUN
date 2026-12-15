@@ -82,7 +82,7 @@ const MinistryOfTruth = () => {
 
         {/* Footer attribution */}
         <div className="mt-16 text-[10px] uppercase tracking-[0.3em] text-green-500/70">
-          <p>MINISTERIO DE LA VERDAD · PAVIMUN · II Edición · Marzo 2026</p>
+          <p>MINISTERIO DE LA VERDAD · PAVIMUN · II Edición · Abril 2027</p>
           <p className="mt-1">Creado por Samuel Agreda (@fotagreda)</p>
         </div>
       </div>

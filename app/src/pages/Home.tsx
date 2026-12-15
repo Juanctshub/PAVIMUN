@@ -1,10 +1,37 @@
-import { ArrowUpRight, ChevronDown } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, ChevronDown, Instagram } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 import { INSCRIPCIONES_PATH, INSTAGRAM_URL, SECTION_NAV } from '../lib/routes';
 
+type FooterPanel = 'explorar' | 'edicion' | null;
+
 const Home = () => {
   useScrollReveal();
+  const [footerPanel, setFooterPanel] = useState<FooterPanel>(null);
+  const footerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!footerPanel) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (footerRef.current && !footerRef.current.contains(event.target as Node)) {
+        setFooterPanel(null);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setFooterPanel(null);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [footerPanel]);
+
+  const toggleFooterPanel = (panel: Exclude<FooterPanel, null>) => {
+    setFooterPanel((current) => (current === panel ? null : panel));
+  };
 
   return (
     <div className="min-h-screen">
@@ -62,7 +89,7 @@ const Home = () => {
             {/* Estilo del navbar: píldora clara + verde esmeralda */}
             <p className="inline-flex items-center gap-2 rounded-full border border-pavi-green/25 bg-white/85 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-pavi-green shadow-[0_8px_24px_rgba(11,16,51,0.05)] backdrop-blur-sm">
               <span className="h-1.5 w-1.5 rounded-full bg-pavi-green" aria-hidden="true" />
-              II Edición · Marzo 2026
+              II Edición · Abril 2027
             </p>
 
             <h1 className="mt-6 text-balance text-4xl font-extrabold leading-[1.05] tracking-tight text-pavi-navy sm:text-5xl lg:text-6xl">
@@ -70,7 +97,7 @@ const Home = () => {
             </h1>
 
             <p className="mt-6 text-base font-medium text-pavi-muted sm:text-lg">
-              <span className="block sm:inline">20, 21 y 22 de marzo de 2026</span>
+              <span className="block sm:inline">2, 3 y 4 de abril de 2027</span>
               <span className="hidden sm:inline"> · </span>
               <span className="block sm:inline">Colegio Pablo VI · Barquisimeto</span>
             </p>
@@ -244,101 +271,162 @@ const Home = () => {
         </div>
       </section>
 
-      {/* ====== FOOTER — FRANJA NAVY ====== */}
-      <footer className="bg-pavi-navy-deep text-white">
-        <div className="pavi-container pb-24 pt-14 md:pb-14">
-          <div className="reveal grid gap-10 md:grid-cols-12 md:gap-8">
-            {/* Marca */}
-            <div className="flex flex-col items-center text-center md:col-span-6 md:items-start md:text-left">
-              <Link
-                to="/"
-                aria-label="PAVIMUN — Inicio"
-                className="inline-flex items-center gap-3 rounded-lg focus-visible:outline-none"
-              >
-                <img
-                  src="/brand/pavimun-mark-white-512.webp"
-                  alt=""
-                  className="h-12 w-12 object-contain"
-                />
-                <span className="flex flex-col leading-none">
-                  <span className="text-lg font-extrabold tracking-tight">PAVIMUN</span>
-                  <span className="mt-1 text-[10px] font-bold uppercase tracking-[0.18em] text-pavi-yellow">
-                    II Edición · Marzo 2026
-                  </span>
+      {/* ====== FOOTER — FRANJA NAVY COMPACTA ====== */}
+      <footer ref={footerRef} className="relative bg-pavi-navy-deep text-white">
+        <div className="pavi-container pb-20 pt-8 md:pb-8">
+          <div className="reveal flex flex-col items-center gap-5 text-center md:flex-row md:items-center md:justify-between md:text-left">
+            <Link
+              to="/"
+              aria-label="PAVIMUN — Inicio"
+              className="inline-flex items-center gap-3 rounded-lg focus-visible:outline-none"
+            >
+              <img
+                src="/brand/pavimun-mark-white-512.webp"
+                alt=""
+                className="h-10 w-10 object-contain"
+              />
+              <span className="flex flex-col leading-none">
+                <span className="text-base font-extrabold tracking-tight">PAVIMUN</span>
+                <span className="mt-1 text-[10px] font-bold uppercase tracking-[0.18em] text-pavi-yellow">
+                  II Edición · Abril 2027
                 </span>
-              </Link>
-              <p className="mt-5 max-w-sm text-sm italic leading-relaxed text-white/70">
-                «Los hombres del mañana serán lo que se haga con los jóvenes de hoy»
-              </p>
-            </div>
+              </span>
+            </Link>
 
-            {/* Explorar */}
-            <nav aria-label="Enlaces del pie de página" className="md:col-span-3">
-              <p className="text-center text-[11px] font-bold uppercase tracking-[0.18em] text-pavi-yellow md:text-left">
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => toggleFooterPanel('explorar')}
+                aria-expanded={footerPanel === 'explorar'}
+                aria-controls="footer-panel"
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-none ${
+                  footerPanel === 'explorar'
+                    ? 'bg-white/10 text-white'
+                    : 'text-white/75 hover:bg-white/5 hover:text-white'
+                }`}
+              >
                 Explorar
-              </p>
-              <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5 text-center text-sm text-white/80 md:grid-cols-1 md:text-left">
-                {SECTION_NAV.map((item) => (
-                  <li key={item.path}>
-                    <Link to={item.path} className="transition-colors hover:text-white">
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-                <li>
-                  <Link to={INSCRIPCIONES_PATH} className="transition-colors hover:text-white">
-                    Inscripciones
-                  </Link>
-                </li>
-                <li>
-                  <a
-                    href={INSTAGRAM_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 transition-colors hover:text-white"
-                  >
-                    Instagram
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
-                </li>
-              </ul>
-            </nav>
-
-            {/* La edición */}
-            <div className="flex flex-col items-center text-center md:col-span-3 md:items-start md:text-left">
-              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-pavi-yellow">
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform duration-200 ${
+                    footerPanel === 'explorar' ? 'rotate-180' : ''
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+              <button
+                type="button"
+                onClick={() => toggleFooterPanel('edicion')}
+                aria-expanded={footerPanel === 'edicion'}
+                aria-controls="footer-panel"
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-none ${
+                  footerPanel === 'edicion'
+                    ? 'bg-white/10 text-white'
+                    : 'text-white/75 hover:bg-white/5 hover:text-white'
+                }`}
+              >
                 La edición
-              </p>
-              <p className="mt-4 text-sm text-white/85">20, 21 y 22 de marzo de 2026</p>
-              <p className="mt-1 text-sm leading-relaxed text-white/65">
-                Colegio Pablo VI
-                <br />
-                Barquisimeto, Venezuela
-              </p>
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform duration-200 ${
+                    footerPanel === 'edicion' ? 'rotate-180' : ''
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+              <a
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram de PAVIMUN"
+                className="ml-1 inline-flex h-9 w-9 items-center justify-center rounded-lg text-white/75 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-none"
+              >
+                <Instagram className="h-[18px] w-[18px]" aria-hidden="true" />
+              </a>
             </div>
           </div>
 
-          {/* Barra inferior */}
-          <div className="mt-12 flex flex-col items-center gap-2 border-t border-white/10 pt-6 text-center md:flex-row md:justify-between md:text-left">
+          <div className="mt-5 flex flex-col items-center gap-2 border-t border-white/10 pt-4 text-center md:flex-row md:items-center md:justify-between md:pr-14 md:text-left">
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70">
               U.E. Colegio Pablo VI · Bondad · Ciencia · Paz
             </p>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/50">
-              © 2026 PAVIMUN
+            <p className="text-[11px] text-white/55">
+              Creado por Samuel Agreda (@fotagreda) · Navegación inspirada en{' '}
+              <a
+                href="https://rareui.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-white/80 underline decoration-white/30 underline-offset-2 transition-colors hover:text-white"
+              >
+                Rare UI
+              </a>{' '}
+              · © 2027 PAVIMUN
             </p>
           </div>
-          <p className="mt-3 text-center text-[11px] text-white/55 md:text-left">
-            Creado por Samuel Agreda (@fotagreda) · Navegación inspirada en{' '}
-            <a
-              href="https://rareui.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-white/80 underline decoration-white/30 underline-offset-2 transition-colors hover:text-white"
-            >
-              Rare UI
-            </a>
-          </p>
         </div>
+
+        {/* Panel flotante: se abre sobre el contenido sin cambiar la altura del footer */}
+        {footerPanel && (
+          <div
+            id="footer-panel"
+            role="region"
+            aria-label={footerPanel === 'explorar' ? 'Explorar' : 'La edición'}
+            className="absolute bottom-full left-1/2 z-40 mb-3 w-[min(22rem,calc(100vw-2rem))] -translate-x-1/2 rounded-2xl border border-pavi-line/80 bg-pavi-paper p-5 text-left text-pavi-ink shadow-[0_24px_60px_rgba(0,0,0,0.35)]"
+          >
+            {footerPanel === 'explorar' ? (
+              <>
+                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-pavi-green">
+                  Explorar
+                </p>
+                <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm font-semibold text-pavi-navy">
+                  {SECTION_NAV.map((item) => (
+                    <li key={item.path}>
+                      <Link
+                        to={item.path}
+                        onClick={() => setFooterPanel(null)}
+                        className="transition-colors hover:text-pavi-green"
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
+                  <li>
+                    <Link
+                      to={INSCRIPCIONES_PATH}
+                      onClick={() => setFooterPanel(null)}
+                      className="transition-colors hover:text-pavi-green"
+                    >
+                      Inscripciones
+                    </Link>
+                  </li>
+                  <li>
+                    <a
+                      href={INSTAGRAM_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setFooterPanel(null)}
+                      className="inline-flex items-center gap-1 transition-colors hover:text-pavi-green"
+                    >
+                      Instagram
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  </li>
+                </ul>
+              </>
+            ) : (
+              <>
+                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-pavi-green">
+                  La edición
+                </p>
+                <p className="mt-2 text-xl font-extrabold tracking-tight text-pavi-navy">
+                  2, 3 y 4 de abril de 2027
+                </p>
+                <p className="mt-2 text-sm text-pavi-muted">
+                  Modelo de Naciones Unidas · Colegio Pablo VI
+                </p>
+                <p className="mt-1 text-sm text-pavi-muted">Barquisimeto, Venezuela</p>
+              </>
+            )}
+          </div>
+        )}
       </footer>
     </div>
   );

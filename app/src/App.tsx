@@ -62,7 +62,7 @@ function AppContent() {
             <Routes location={location} key={location.pathname}>
                 <Route path="/" element={<PageTransition><Home /></PageTransition>} />
                 <Route path="/comites" element={<PageTransition><Proximamente title="Comités" description="Aquí reuniremos los comités de la II Edición con sus temas, mesas directivas y documentos oficiales." /></PageTransition>} />
-                <Route path="/cronograma" element={<PageTransition><Proximamente title="Cronograma" description="Las fechas, sedes y actividades de la II Edición, del 20 al 22 de marzo de 2026." /></PageTransition>} />
+                <Route path="/cronograma" element={<PageTransition><Proximamente title="Cronograma" description="Las fechas, sedes y actividades de la II Edición, del 2 al 4 de abril de 2027." /></PageTransition>} />
                 <Route path="/reglamentos" element={<PageTransition><Proximamente title="Reglamentos" description="Reglamento general, guías de comité y documentos oficiales de la II Edición." /></PageTransition>} />
                 <Route path="/galeria" element={<PageTransition><Proximamente title="Galería" description="Los momentos de PAVIMUN: apertura, sesiones, premiación y equipo." /></PageTransition>} />
                 <Route path="/inscripciones" element={<PageTransition><Proximamente title="Inscripciones" description="Requisitos, cuotas y formulario de inscripción para delegados de la II Edición." /></PageTransition>} />
