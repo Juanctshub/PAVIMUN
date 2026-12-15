@@ -286,34 +286,53 @@
   animation: nieveCaida linear infinite;
 }
 
-@keyframes gateProgress {
-  from {
-    width: 0%;
-  }
-
-  to {
-    width: 100%;
-  }
+/* ========== CARTA INVESTIGACIÓN (expediente 1959) ========== */
+.tipo-maquina {
+  font-family: 'Courier New', Courier, ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-.gate-progress {
-  animation: gateProgress 5.6s linear both;
+.film-lineas {
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.28) 0px,
+    rgba(0, 0, 0, 0.28) 1px,
+    transparent 1px,
+    transparent 3px
+  );
 }
 
-@keyframes gateLine {
+.vignette {
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 42%, rgba(0, 0, 0, 0.82) 100%);
+}
+
+@keyframes nocheEntra {
   from {
     opacity: 0;
-    transform: translateY(4px);
   }
 
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
-.gate-line {
-  animation: gateLine 0.35s ease-out both;
+.carta-noche {
+  animation: nocheEntra 1.8s ease-out both;
+}
+
+@keyframes parpadeoRec {
+  0%,
+  49% {
+    opacity: 1;
+  }
+
+  50%,
+  100% {
+    opacity: 0.15;
+  }
+}
+
+.rec-punto {
+  animation: parpadeoRec 1.05s steps(1, end) infinite;
 }
 
 /* ========== KEYFRAME ANIMATIONS ========== */
@@ -573,13 +592,11 @@
     .nieve-caida {
       display: none !important;
     }
-    .gate-progress {
-      animation: none !important;
-      width: 100% !important;
-    }
-    .gate-line {
+    .carta-noche {
       animation: none !important;
       opacity: 1 !important;
-      transform: none !important;
+    }
+    .rec-punto {
+      animation: none !important;
     }
   }

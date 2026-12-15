@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowDown,
@@ -15,21 +15,17 @@ import {
   Snowflake,
   Volume2,
   VolumeX,
-  Wind,
 } from 'lucide-react';
 import type { Invitacion } from '../data/invitaciones';
 import { setMediaSessionMetadata } from '../lib/mediaSession';
 
 const BASE = '/invitaciones/investigacion';
-const GATE_TOTAL = 5600;
-const GATE_PASOS = [
-  '> abriendo expediente 1959…',
-  '01 FEB 1959 · cordillera de los Urales',
-  '07 expedicionarios · ladera 1079',
-  '02 FEB 1959 · la tienda aparece vacía',
-  '> reconstruyendo la noche…',
-] as const;
-const GATE_TIEMPOS = [850, 1600, 2350, 3150, 3900] as const;
+const VIDEO = `${BASE}/expediente-1959.mp4`;
+const POSTER = `${BASE}/expediente-1959-poster.jpg`;
+const MUSICA = `${BASE}/noche-oscura.mp3`;
+const MUSIC_VOLUME = 0.65;
+/** La música sube despacio mientras la carta aparece. */
+const MUSIC_FADE_MS = 9000;
 
 const FIRMAS = [
   { nombre: 'Oriana Bernal', cargo: 'Secretaria General', img: `${BASE}/firma-oriana.webp` },
@@ -63,6 +59,11 @@ const COPOS = Array.from({ length: 18 }, (_, i) => ({
   op: 0.22 + (i % 5) * 0.11,
 }));
 
+const PAPEL: CSSProperties = {
+  background:
+    'radial-gradient(ellipse at 18% 0%, rgba(255,255,255,.28), rgba(255,255,255,0) 55%), radial-gradient(ellipse at 88% 100%, rgba(72,48,22,.38), rgba(72,48,22,0) 58%), linear-gradient(180deg, #d8ceb5 0%, #c9bc9f 100%)',
+};
+
 // ---------------------------------------------------------------- ambiente
 
 function Nieve({ cantidad = 18 }: { cantidad?: number }) {
@@ -86,284 +87,198 @@ function Nieve({ cantidad = 18 }: { cantidad?: number }) {
   );
 }
 
-/** Montañas de los Urales en silueta, sin imágenes externas. */
-function Montanas({ className = '' }: { className?: string }) {
-  return (
-    <svg
-      aria-hidden
-      viewBox="0 0 1440 320"
-      preserveAspectRatio="none"
-      className={className}
-      fill="none"
-    >
-      <path
-        d="M0 320 L0 232 L128 170 L214 214 L336 104 L428 186 L520 138 L618 210 L724 132 L832 200 L934 148 L1046 218 L1160 126 L1272 192 L1364 160 L1440 204 L1440 320 Z"
-        fill="#12374c"
-        opacity="0.55"
-      />
-      <path
-        d="M0 320 L0 278 L150 236 L268 268 L398 202 L522 258 L648 224 L764 274 L890 232 L1014 276 L1140 226 L1268 268 L1382 240 L1440 262 L1440 320 Z"
-        fill="#0a1f2e"
-      />
-    </svg>
-  );
-}
-
-/** Viento polar generado con Web Audio: sin archivos de audio. */
-function useViento() {
-  const ctxRef = useRef<AudioContext | null>(null);
-  const masterRef = useRef<GainNode | null>(null);
-  const deseado = useRef(true);
-  const sonando = useRef(false);
-  const [on, setOn] = useState(false);
-
-  const subir = useCallback((ctx: AudioContext, master: GainNode) => {
-    master.gain.cancelScheduledValues(ctx.currentTime);
-    master.gain.setValueAtTime(0, ctx.currentTime);
-    master.gain.linearRampToValueAtTime(0.06, ctx.currentTime + 2.4);
-  }, []);
-
-  const arrancar = useCallback(
-    (ctx: AudioContext) => {
-      if (!deseado.current || sonando.current) return;
-      const master = masterRef.current;
-      if (!master) return;
-      subir(ctx, master);
-      sonando.current = true;
-      setOn(true);
-    },
-    [subir],
-  );
-
-  const iniciar = useCallback(() => {
-    const existente = ctxRef.current;
-    if (existente) {
-      if (!deseado.current || sonando.current) return;
-      void existente
-        .resume()
-        .then(() => arrancar(existente))
-        .catch(() => undefined);
-      return;
-    }
-
-    try {
-      const Ctor: typeof AudioContext | undefined =
-        window.AudioContext ??
-        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!Ctor) return;
-      const ctx = new Ctor();
-
-      const len = Math.floor(ctx.sampleRate * 4);
-      const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
-      const datos = buffer.getChannelData(0);
-      let last = 0;
-      for (let i = 0; i < len; i += 1) {
-        const white = Math.random() * 2 - 1;
-        last = (last + 0.02 * white) / 1.02;
-        datos[i] = last * 3.2;
-      }
-
-      const fuente = ctx.createBufferSource();
-      fuente.buffer = buffer;
-      fuente.loop = true;
-
-      const filtro = ctx.createBiquadFilter();
-      filtro.type = 'lowpass';
-      filtro.frequency.value = 380;
-      filtro.Q.value = 0.7;
-
-      const rafaga = ctx.createGain();
-      rafaga.gain.value = 1;
-
-      const master = ctx.createGain();
-      master.gain.value = 0;
-
-      // Ráfagas lentas: modulan volumen y tono del viento.
-      const lfo = ctx.createOscillator();
-      lfo.type = 'sine';
-      lfo.frequency.value = 0.09;
-      const lfoVol = ctx.createGain();
-      lfoVol.gain.value = 0.35;
-      lfo.connect(lfoVol);
-      lfoVol.connect(rafaga.gain);
-      const lfoTono = ctx.createGain();
-      lfoTono.gain.value = 170;
-      lfo.connect(lfoTono);
-      lfoTono.connect(filtro.frequency);
-
-      fuente.connect(filtro);
-      filtro.connect(rafaga);
-      rafaga.connect(master);
-      master.connect(ctx.destination);
-
-      fuente.start();
-      lfo.start();
-
-      ctxRef.current = ctx;
-      masterRef.current = master;
-
-      if (ctx.state === 'suspended') {
-        void ctx
-          .resume()
-          .then(() => arrancar(ctx))
-          .catch(() => setOn(false));
-      } else {
-        arrancar(ctx);
-      }
-    } catch {
-      setOn(false);
-    }
-  }, [arrancar]);
-
-  const alternar = useCallback(() => {
-    const ctx = ctxRef.current;
-    const master = masterRef.current;
-    // Aún no suena (el navegador pedía un gesto): este clic lo enciende.
-    if (!ctx || !master || !sonando.current) {
-      deseado.current = true;
-      iniciar();
-      return;
-    }
-    deseado.current = !deseado.current;
-    sonando.current = deseado.current;
-    const ahora = ctx.currentTime;
-    master.gain.cancelScheduledValues(ahora);
-    master.gain.setTargetAtTime(deseado.current ? 0.06 : 0, ahora, deseado.current ? 0.4 : 0.14);
-    if (deseado.current) void ctx.resume().catch(() => undefined);
-    setOn(deseado.current);
-  }, [iniciar]);
-
-  const cerrar = useCallback(() => {
-    const ctx = ctxRef.current;
-    ctxRef.current = null;
-    masterRef.current = null;
-    sonando.current = false;
-    if (ctx) void ctx.close().catch(() => undefined);
-  }, []);
-
-  return { on, iniciar, alternar, cerrar };
-}
-
 // ---------------------------------------------------------------- arranque
 
-function GateInvestigacion({ onDone, reducir }: { onDone: () => void; reducir: boolean }) {
-  const [paso, setPaso] = useState(-1);
-  const hecho = useRef(false);
-  const timers = useRef<number[]>([]);
-
-  const finish = useCallback(() => {
-    if (hecho.current) return;
-    hecho.current = true;
-    timers.current.forEach((id) => window.clearTimeout(id));
-    timers.current = [];
-    onDone();
-  }, [onDone]);
+/**
+ * Pantalla de carga en silencio: el video corre mudo y centrado.
+ * Al terminar (o si se salta) aparece el botón para abrir el expediente,
+ * que es el gesto que habilita la música.
+ */
+function GateTension({ onOpen, reducir }: { onOpen: () => void; reducir: boolean }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [progreso, setProgreso] = useState(0);
+  const [restante, setRestante] = useState(27);
+  const [terminado, setTerminado] = useState(false);
 
   useEffect(() => {
     if (reducir) {
-      finish();
+      onOpen();
       return;
     }
-    GATE_TIEMPOS.forEach((ms, i) => {
-      timers.current.push(window.setTimeout(() => setPaso(i), ms));
-    });
-    timers.current.push(window.setTimeout(finish, GATE_TOTAL));
-    return () => {
-      timers.current.forEach((id) => window.clearTimeout(id));
-      timers.current = [];
-    };
-  }, [finish, reducir]);
+    const v = videoRef.current;
+    if (!v) return;
+    v.muted = true;
+    v.volume = 0;
+    void v.play().catch(() => undefined);
+  }, [reducir, onOpen]);
+
+  // Red de seguridad: si el video no carga o no arranca, el botón aparece igual.
+  useEffect(() => {
+    if (reducir) return;
+    const id = window.setTimeout(() => setTerminado(true), 33000);
+    return () => window.clearTimeout(id);
+  }, [reducir]);
+
+  useEffect(() => {
+    if (terminado) videoRef.current?.pause();
+  }, [terminado]);
+
+  const alTiempo = useCallback(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    const d = v.duration;
+    if (Number.isFinite(d) && d > 0) {
+      setProgreso(Math.min(1, v.currentTime / d));
+      setRestante(Math.max(0, Math.ceil(d - v.currentTime)));
+    }
+  }, []);
+
+  const terminar = useCallback(() => {
+    setTerminado(true);
+    setProgreso(1);
+    setRestante(0);
+  }, []);
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden bg-[#040b12]" aria-busy="true">
+    <div
+      className="fixed inset-0 z-50 overflow-hidden bg-black text-[#d9d2bf]"
+      aria-busy={!terminado}
+    >
       <p role="status" className="sr-only">
         Cargando la invitación.
       </p>
 
-      {/* halo polar */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse at 50% 28%, rgba(62,132,162,.30) 0%, rgba(4,11,18,0) 62%)',
+            'radial-gradient(ellipse at 50% 42%, rgba(22,58,38,.34) 0%, rgba(0,0,0,0) 64%)',
         }}
       />
-      {/* líneas de escaneo */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-60"
-        style={{
-          background:
-            'repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0px, rgba(255,255,255,.035) 1px, transparent 1px, transparent 3px)',
-        }}
-      />
-      <Montanas className="pointer-events-none absolute inset-x-0 bottom-0 h-[34vh] w-full opacity-80" />
-      <Nieve cantidad={16} />
 
       <div className="relative flex h-full flex-col">
-        <div className="mx-auto flex w-full max-w-[34rem] items-center justify-between gap-3 px-6 pt-7">
+        <div className="mx-auto flex w-full max-w-[56rem] items-center justify-between gap-3 px-5 pt-6">
           <div className="flex items-center gap-2.5">
-            <img src="/brand/pavimun-mark-yellow-512.webp" alt="PAVIMUN" className="h-6 w-auto" />
-            <span className="text-[9px] font-semibold tracking-[0.24em] text-white/60">
+            <img src="/brand/pavimun-mark-yellow-512.webp" alt="PAVIMUN" className="h-5 w-auto" />
+            <span className="whitespace-nowrap font-mono text-[9px] tracking-[0.22em] text-white/50">
               II EDICIÓN
+              <span className="hidden sm:inline"> · ARCHIVO PRIVADO</span>
             </span>
           </div>
-          <p className="flex items-center gap-2 font-mono text-[9px] tracking-[0.22em] text-[#9fc7d9]">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#f5d50f]" aria-hidden />
-            ARCHIVO PRIVADO
+          <p className="flex shrink-0 items-center gap-2 whitespace-nowrap font-mono text-[9px] tracking-[0.22em] text-[#c9644f]">
+            <span className="rec-punto h-1.5 w-1.5 rounded-full bg-[#ff5240]" aria-hidden />
+            {terminado ? 'CINTA 01 · FIN' : 'REC'}
           </p>
         </div>
 
-        <div className="mx-auto flex w-full max-w-[34rem] flex-1 flex-col justify-center px-6">
-          <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-[#9fc7d9]">
-            Expediente 1959 · Urales
-          </p>
-          <p className="mt-3 text-[clamp(2.2rem,10vw,3.4rem)] font-black leading-[0.96] tracking-[-0.04em] text-white">
-            Paso Dyatlov
-          </p>
-          <p className="mt-2 text-[12px] tracking-[0.14em] text-white/55">
-            Comité de Investigación · PAVIMUN II Edición
-          </p>
+        <div className="flex flex-1 flex-col items-center justify-center px-4 py-6 sm:px-6">
+          <div className="w-full max-w-[52rem]">
+            <div className="mb-3 flex items-center justify-between gap-3 font-mono text-[9px] tracking-[0.2em] text-[#8f9c8b]">
+              <span>EXPEDIENTE 1959 · PASO DYATLOV</span>
+              <span className="hidden sm:inline">GRABACIÓN RECUPERADA · SIN SONIDO</span>
+            </div>
 
-          <div className="mt-8 border border-white/12 bg-black/45 p-4 sm:p-5">
-            <div className="min-h-[9.5rem] font-mono text-[11px] leading-[1.9] text-[#cfe9f3] sm:min-h-[10rem] sm:text-[12px]">
-              {GATE_PASOS.map((linea, i) => (
-                <p
-                  key={linea}
-                  className={`gate-line ${
-                    i <= paso ? 'block' : 'hidden'
-                  } ${i === GATE_PASOS.length - 1 ? 'text-[#f5d50f]' : ''}`}
-                  style={{ animationDelay: `${i === paso ? 0.04 : 0}s` }}
-                >
-                  {linea}
-                  {i === paso && (
-                    <span aria-hidden className="ml-1 inline-block animate-pulse">
-                      ▌
-                    </span>
-                  )}
+            <div className="relative border border-[#40584a]/70 bg-[#050706] p-1.5 shadow-[0_0_90px_rgba(40,120,80,.22)] sm:p-2">
+              <div className="relative overflow-hidden bg-black">
+                <video
+                  ref={videoRef}
+                  src={VIDEO}
+                  poster={POSTER}
+                  autoPlay={!reducir}
+                  muted
+                  playsInline
+                  preload="auto"
+                  controls={false}
+                  disablePictureInPicture
+                  onTimeUpdate={alTiempo}
+                  onEnded={terminar}
+                  onError={terminar}
+                  aria-label="Grabación recuperada del expediente: dos personas bajo luz verde en una tienda"
+                  className="block aspect-video w-full bg-black object-cover"
+                />
+                <div
+                  aria-hidden
+                  className="film-lineas pointer-events-none absolute inset-0 opacity-60"
+                />
+                <div aria-hidden className="vignette pointer-events-none absolute inset-0" />
+
+                <span aria-hidden className="absolute left-2 top-2 h-3 w-3 border-l border-t border-[#9fc7a8]/60" />
+                <span aria-hidden className="absolute right-2 top-2 h-3 w-3 border-r border-t border-[#9fc7a8]/60" />
+                <span aria-hidden className="absolute bottom-2 left-2 h-3 w-3 border-b border-l border-[#9fc7a8]/60" />
+                <span aria-hidden className="absolute bottom-2 right-2 h-3 w-3 border-b border-r border-[#9fc7a8]/60" />
+
+                {!terminado && (
+                  <p className="absolute left-4 top-3.5 flex items-center gap-1.5 font-mono text-[9px] tracking-[0.2em] text-[#b6e3c1]/85">
+                    <span className="rec-punto h-1.5 w-1.5 rounded-full bg-[#ff5240]" aria-hidden />
+                    REC
+                  </p>
+                )}
+                <p className="absolute bottom-3.5 left-4 font-mono text-[9px] tracking-[0.16em] text-[#b6e3c1]/75">
+                  01·02·1959 · −27 °C
                 </p>
-              ))}
+                <p className="absolute bottom-3.5 right-4 font-mono text-[9px] tracking-[0.16em] text-[#b6e3c1]/75">
+                  CINTA 01
+                </p>
+
+                {terminado && (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/75 px-4 text-center">
+                    <p className="font-mono text-[10px] tracking-[0.3em] text-[#c9644f]">
+                      EVIDENCIA COMPLETA
+                    </p>
+                    <p className="font-serif text-[clamp(1.4rem,5vw,2.2rem)] font-bold leading-tight text-[#e9e2cf]">
+                      El expediente está abierto.
+                    </p>
+                  </div>
+                )}
+              </div>
             </div>
-            <div className="mt-4 h-[3px] w-full overflow-hidden bg-white/10">
-              <div className="gate-progress h-full bg-[#f5d50f]" />
-            </div>
-            <div className="mt-2.5 flex items-center justify-between font-mono text-[9px] tracking-[0.2em] text-white/55">
-              <span>ACCESO PRIVADO</span>
-              <span>EXP. 1959</span>
+
+            <div className="mt-4 w-full">
+              <div className="h-[2px] w-full bg-white/10">
+                <div
+                  className="h-full bg-[#b3402f] transition-[width] duration-300 ease-linear"
+                  style={{ width: `${Math.round(progreso * 100)}%` }}
+                />
+              </div>
+              <div className="mt-2 flex items-center justify-between font-mono text-[9px] tracking-[0.2em] text-white/45">
+                <span>{terminado ? 'ARCHIVO CARGADO' : 'CARGANDO EVIDENCIA'}</span>
+                <span>
+                  {terminado ? '100 %' : `${Math.round(progreso * 100)} % · ${restante}s`}
+                </span>
+              </div>
             </div>
           </div>
         </div>
 
-        <div className="relative flex justify-center px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
-          <button
-            type="button"
-            onClick={finish}
-            className="inline-flex min-h-11 items-center gap-2 px-4 text-[11px] font-semibold tracking-[0.22em] text-white/60 transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d50f]"
-          >
-            SALTAR INTRODUCCIÓN
-            <ChevronRight className="h-3.5 w-3.5" aria-hidden />
-          </button>
+        <div className="flex flex-col items-center gap-2 px-5 pb-[calc(1.75rem+env(safe-area-inset-bottom))] pt-4">
+          {terminado ? (
+            <>
+              <button
+                type="button"
+                onClick={onOpen}
+                className="group inline-flex min-h-12 items-center gap-3 border border-[#c9644f]/80 bg-[#8f2a1f]/25 px-6 py-3 font-mono text-[11px] font-bold tracking-[0.24em] text-[#f1e9d5] transition-colors hover:bg-[#8f2a1f]/45 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e0b84c]"
+              >
+                ABRIR EL EXPEDIENTE
+                <ChevronRight
+                  className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                  aria-hidden
+                />
+              </button>
+              <p className="font-mono text-[9px] tracking-[0.18em] text-white/35">
+                SONIDO AL ENTRAR
+              </p>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={onOpen}
+              className="inline-flex min-h-11 items-center gap-2 px-4 font-mono text-[10px] tracking-[0.24em] text-white/45 transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e0b84c]"
+            >
+              SALTAR INTRODUCCIÓN
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+            </button>
+          )}
         </div>
       </div>
     </div>
@@ -377,57 +292,92 @@ function Expediente() {
     <section
       id="expediente"
       aria-labelledby="t-expediente"
-      className="relative scroll-mt-16 overflow-hidden bg-[#fafaf7] px-5 py-16 sm:px-8 sm:py-24"
+      className="relative scroll-mt-16 bg-[#0a0c0a] px-4 py-16 sm:px-8 sm:py-24"
     >
-      <div className="mx-auto w-full max-w-[42rem]">
-        <div className="h-[3px] w-full bg-[#f5d50f]" />
-        <div className="mt-6 flex items-start justify-between gap-4">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#1a2164]/70">
-            01 · El expediente
-          </p>
-          <span
-            aria-hidden
-            className="hidden -rotate-2 border-2 border-[#b3261e]/70 px-2 py-1 font-mono text-[9px] font-bold uppercase tracking-[0.18em] text-[#b3261e]/80 sm:inline-block"
-          >
-            Expediente 1959
-          </span>
-        </div>
-        <h2
-          id="t-expediente"
-          className="mt-4 text-[clamp(1.9rem,7.6vw,3.1rem)] font-black leading-[1.06] tracking-[-0.03em] text-[#1a2164] [text-wrap:balance]"
+      <div className="mx-auto w-full max-w-[46rem]">
+        <article
+          className="relative border border-[#7d6c4c]/50 p-5 shadow-[0_34px_90px_rgba(0,0,0,.7)] sm:p-10"
+          style={PAPEL}
         >
-          Siete expedicionarios. Una noche sin respuesta.
-        </h2>
-        <p className="mt-6 text-[15px] leading-[1.8] text-[#3f4652] sm:text-[17px]">
-          La noche del 1 al 2 de febrero de 1959, un grupo de estudiantes y egresados del Instituto
-          Politécnico de los Urales acampó en la ladera 1079, camino al monte Holatchahl. Semanas
-          después, la tienda apareció vacía y cortada desde el interior; las huellas se alejaban
-          hacia el bosque. El caso sigue abierto.
-        </p>
-        <p className="mt-4 text-[15px] leading-[1.8] text-[#3f4652] sm:text-[17px]">
-          En esta mesa usted no dicta sentencia: conduce la reconstrucción de los hechos. Ordenar la
-          evidencia, cuestionar los testimonios y separar lo comprobable de lo posible es el trabajo.
-        </p>
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 shadow-[inset_0_0_70px_rgba(60,40,15,.42)]"
+          />
+          <div className="relative">
+            <div className="flex items-start justify-between gap-4">
+              <p className="tipo-maquina text-[10px] font-bold uppercase tracking-[0.26em] text-[#4a3f2c]">
+                01 · El expediente
+              </p>
+              <span
+                aria-hidden
+                className="shrink-0 -rotate-3 border-2 border-[#8f2a1f]/80 px-2 py-1 font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-[#8f2a1f]/90"
+              >
+                Confidencial
+              </span>
+            </div>
 
-        <ul className="mt-7 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-          {[
-            { Icono: Fingerprint, texto: 'Evidencia física' },
-            { Icono: Search, texto: 'Testimonios' },
-            { Icono: Snowflake, texto: 'Hipótesis' },
-          ].map(({ Icono, texto }) => (
-            <li
-              key={texto}
-              className="flex items-center gap-3 border border-[#1a2164]/15 bg-white px-4 py-3"
+            <h2
+              id="t-expediente"
+              className="mt-5 font-serif text-[clamp(1.9rem,7vw,3rem)] font-bold leading-[1.08] tracking-[-0.02em] text-[#1b1a17] [text-wrap:balance]"
             >
-              <Icono className="h-4 w-4 shrink-0 text-[#1f7058]" aria-hidden />
-              <span className="text-[13px] font-semibold text-[#141c2e]">{texto}</span>
-            </li>
-          ))}
-        </ul>
+              Siete expedicionarios. Una noche sin respuesta.
+            </h2>
 
-        <p className="mt-8 text-[15px] font-bold leading-[1.6] text-[#1f7058] sm:text-[17px]">
-          Por eso pensamos en usted.
-        </p>
+            <div className="tipo-maquina mt-6 space-y-5 text-[13.5px] leading-[1.9] text-[#25221b] sm:text-[14.5px]">
+              <p>
+                La noche del 1 al 2 de febrero de 1959, un grupo de estudiantes y egresados del
+                Instituto Politécnico de los Urales acampó en la ladera 1079, camino al monte
+                Holatchahl. Semanas después, la tienda apareció vacía y cortada desde el interior;
+                las huellas se alejaban hacia el bosque. El caso sigue abierto.
+              </p>
+              <p>
+                En esta mesa usted no dicta sentencia: conduce la reconstrucción de los hechos.
+                Ordenar la evidencia, cuestionar los testimonios y separar lo comprobable de lo
+                posible es el trabajo.
+              </p>
+            </div>
+
+            <figure className="relative mt-8 rotate-[-0.8deg] border border-black/10 bg-[#e6ddc7] p-2 pb-3 shadow-[0_14px_34px_rgba(30,20,8,.35)]">
+              <span
+                aria-hidden
+                className="absolute -left-3 -top-3 h-6 w-16 -rotate-6 bg-[#b9aa84]/70 shadow-sm"
+              />
+              <span
+                aria-hidden
+                className="absolute -right-3 -top-3 h-6 w-16 rotate-6 bg-[#b9aa84]/70 shadow-sm"
+              />
+              <img
+                src={`${BASE}/retratos.webp`}
+                alt="Retratos de los nueve expedicionarios: Lyudmila Dubinina, Yuri Krivonischenko, Rustem Slobodin, Aleksander Kolevatov, Semyon Zolotaryov, Yuri Doroshenko, Zinaida Kolmogorova, Ígor Dyatlov y Nikolay Thibeaux-Brignolle"
+                loading="lazy"
+                className="block w-full sepia-[.18] contrast-[1.03]"
+              />
+              <figcaption className="tipo-maquina mt-2.5 px-1 text-[10px] tracking-[0.08em] text-[#4a4335]">
+                Los nueve de la expedición · enero de 1959
+              </figcaption>
+            </figure>
+
+            <ul className="mt-7 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+              {[
+                { Icono: Fingerprint, texto: 'Evidencia física' },
+                { Icono: Search, texto: 'Testimonios' },
+                { Icono: Snowflake, texto: 'Hipótesis' },
+              ].map(({ Icono, texto }) => (
+                <li
+                  key={texto}
+                  className="flex items-center gap-3 border border-[#1b1a17]/35 bg-[#e2d9c2]/60 px-4 py-3"
+                >
+                  <Icono className="h-4 w-4 shrink-0 text-[#8f2a1f]" aria-hidden />
+                  <span className="tipo-maquina text-[12px] font-bold text-[#1b1a17]">{texto}</span>
+                </li>
+              ))}
+            </ul>
+
+            <p className="mt-8 font-serif text-[18px] font-bold italic leading-snug text-[#6d241b]">
+              Por eso pensamos en usted.
+            </p>
+          </div>
+        </article>
       </div>
     </section>
   );
@@ -435,47 +385,92 @@ function Expediente() {
 
 function Comite() {
   return (
-    <section aria-labelledby="t-comite" className="relative bg-white px-5 py-16 sm:px-8 sm:py-24">
-      <div className="mx-auto w-full max-w-[42rem]">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#1a2164]/70">
+    <section
+      aria-labelledby="t-comite"
+      className="relative overflow-hidden border-t border-[#b8a77c]/10 bg-[#0a0c0a] px-5 py-16 sm:px-8 sm:py-24"
+    >
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(ellipse at 18% 0%, rgba(42,66,48,.25) 0%, rgba(10,12,10,0) 55%)',
+        }}
+      />
+      <div className="relative mx-auto w-full max-w-[46rem]">
+        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.28em] text-[#b8a77c]">
           02 · El comité
         </p>
         <h2
           id="t-comite"
-          className="mt-4 text-[clamp(1.8rem,7vw,2.8rem)] font-black leading-[1.08] tracking-[-0.03em] text-[#1a2164]"
+          className="mt-4 font-serif text-[clamp(1.8rem,7vw,2.8rem)] font-bold leading-[1.08] tracking-[-0.02em] text-[#e9e2cf]"
         >
           Comité de Investigación.
         </h2>
-        <p className="mt-5 text-[15px] leading-[1.8] text-[#3f4652] sm:text-[17px]">
+        <p className="mt-5 text-[15px] leading-[1.8] text-[#cfc8b6] sm:text-[17px]">
           Durante tres días, la mesa reconstruye el incidente del paso Dyatlov: qué se sabe, qué se
           supone y qué falta por demostrar. Los delegados trabajan el caso como un expediente vivo,
           con documentos, peritajes y preguntas incómodas.
         </p>
 
-        <ol className="mt-8 space-y-3">
+        <div className="mt-8 grid grid-cols-5 items-end gap-3 sm:gap-5">
+          <figure className="relative col-span-3 rotate-[-1deg] border border-[#b8a77c]/25 bg-[#0f130f] p-1.5 shadow-[0_18px_40px_rgba(0,0,0,.6)]">
+            <span
+              aria-hidden
+              className="absolute -left-2 -top-2 h-5 w-12 -rotate-6 bg-[#b8a77c]/50 shadow-sm"
+            />
+            <img
+              src={`${BASE}/grupo.webp`}
+              alt="Los nueve expedicionarios posan en la nieve durante la ruta"
+              loading="lazy"
+              className="block aspect-[16/9] w-full object-cover opacity-90 grayscale contrast-[1.05] sepia-[.3]"
+            />
+            <figcaption className="tipo-maquina mt-2 px-1 text-[9px] tracking-[0.1em] text-[#b8a77c]/70">
+              Los nueve · 1959
+            </figcaption>
+          </figure>
+          <figure className="relative col-span-2 rotate-[1.5deg] border border-[#b8a77c]/25 bg-[#0f130f] p-1.5 shadow-[0_18px_40px_rgba(0,0,0,.6)]">
+            <span
+              aria-hidden
+              className="absolute -right-2 -top-2 h-5 w-12 rotate-6 bg-[#b8a77c]/50 shadow-sm"
+            />
+            <img
+              src={`${BASE}/tienda.webp`}
+              alt="La tienda de campaña cubierta de nieve en la ladera"
+              loading="lazy"
+              className="block aspect-[16/9] w-full object-cover opacity-90 grayscale contrast-[1.05] sepia-[.35]"
+            />
+            <figcaption className="tipo-maquina mt-2 px-1 text-[9px] tracking-[0.1em] text-[#b8a77c]/70">
+              La tienda · hallazgo
+            </figcaption>
+          </figure>
+        </div>
+
+        <ol className="mt-9 border-l border-[#b8a77c]/25">
           {CRONOLOGIA.map((hito) => (
-            <li
-              key={hito.fecha}
-              className="grid grid-cols-1 gap-1.5 border-l-2 border-[#1a2164]/20 bg-[#fafaf7] px-4 py-3.5 sm:grid-cols-[11.5rem_1fr] sm:gap-4"
-            >
-              <span className="flex items-start gap-2 font-mono text-[10px] font-bold tracking-[0.12em] text-[#1f7058]">
-                <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+            <li key={hito.fecha} className="relative pb-6 pl-5 last:pb-0">
+              <span
+                aria-hidden
+                className="absolute -left-[5px] top-1.5 h-2.5 w-2.5 rounded-full bg-[#a33427] ring-4 ring-[#0a0c0a]"
+              />
+              <p className="flex items-center gap-2 font-mono text-[10px] font-bold tracking-[0.14em] text-[#c9a24a]">
+                <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden />
                 {hito.fecha}
-              </span>
-              <span className="text-[13.5px] leading-[1.65] text-[#2b3342]">{hito.texto}</span>
+              </p>
+              <p className="mt-1.5 text-[13.5px] leading-[1.65] text-[#cfc8b6]">{hito.texto}</p>
             </li>
           ))}
         </ol>
 
-        <div className="mt-8 overflow-hidden bg-[#071521] p-5 text-white sm:p-6">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-[#f5d50f]">
+        <div className="relative mt-8 overflow-hidden border border-[#b8a77c]/25 bg-[#101511] p-5 sm:p-6">
+          <span aria-hidden className="absolute inset-x-0 top-0 h-[2px] bg-[#8f2a1f]" />
+          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.26em] text-[#c9644f]">
             La pregunta de la mesa
           </p>
-          <p className="mt-3 text-[17px] font-extrabold leading-snug tracking-tight sm:text-[19px]">
+          <p className="mt-3 font-serif text-[20px] font-bold leading-snug text-[#f1ead9] sm:text-[23px]">
             ¿Qué ocurrió en la ladera 1079 durante la noche del 1 al 2 de febrero de 1959?
           </p>
-          <p className="mt-3 flex items-center gap-2 text-[11px] tracking-[0.12em] text-white/60">
-            <Wind className="h-3.5 w-3.5 text-[#9fc7d9]" aria-hidden />
+          <p className="tipo-maquina mt-4 text-[9.5px] leading-relaxed tracking-[0.12em] text-[#b8a77c]/70">
             HECHOS COMPROBADOS · HIPÓTESIS · VACÍOS DEL EXPEDIENTE
           </p>
         </div>
@@ -494,81 +489,91 @@ function Invitacion({ data }: { data: Invitacion }) {
     <section
       id="invitacion"
       aria-labelledby="t-invitacion"
-      className="relative scroll-mt-16 bg-[#fafaf7] px-5 py-16 sm:px-8 sm:py-24"
+      className="relative scroll-mt-16 bg-[#0a0c0a] px-4 py-16 sm:px-8 sm:py-24"
     >
-      <div className="mx-auto w-full max-w-[42rem]">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#1a2164]/70">
-          03 · La invitación
-        </p>
-        <h2
-          id="t-invitacion"
-          className="mt-4 text-[clamp(1.8rem,7vw,2.8rem)] font-black leading-[1.08] tracking-[-0.03em] text-[#1a2164]"
+      <div className="mx-auto w-full max-w-[46rem]">
+        <article
+          className="relative border border-[#7d6c4c]/50 p-5 shadow-[0_34px_90px_rgba(0,0,0,.7)] sm:p-10"
+          style={PAPEL}
         >
-          La invitación.
-        </h2>
-
-        <dl className="mt-6 grid grid-cols-1 gap-px overflow-hidden border border-[#1a2164]/15 bg-[#1a2164]/15 sm:grid-cols-2">
-          {[
-            { Icono: CalendarDays, etiqueta: 'Fecha', valor: data.fecha },
-            { Icono: MapPin, etiqueta: 'Sede', valor: `${data.ciudad} · Colegio Pablo VI` },
-            { Icono: Building2, etiqueta: 'Evento', valor: data.evento },
-            {
-              Icono: Search,
-              etiqueta: 'Comité',
-              valor: 'Investigación · Incidente del paso Dyatlov',
-            },
-          ].map(({ Icono, etiqueta, valor }) => (
-            <div key={etiqueta} className="flex items-start gap-3 bg-[#fafaf7] px-4 py-3">
-              <Icono className="mt-0.5 h-4 w-4 shrink-0 text-[#1a2164]" aria-hidden />
-              <div>
-                <dt className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#1a2164]/70">
-                  {etiqueta}
-                </dt>
-                <dd className="mt-0.5 text-[13px] font-semibold leading-snug text-[#141c2e]">
-                  {valor}
-                </dd>
-              </div>
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 shadow-[inset_0_0_70px_rgba(60,40,15,.42)]"
+          />
+          <div className="relative">
+            <div className="flex items-center justify-between gap-3 border-b-2 border-double border-[#1b1a17]/40 pb-2 font-mono text-[9px] uppercase tracking-[0.2em] text-[#4a3f2c]">
+              <span>PAVIMUN · Mesa Directiva</span>
+              <span>II Edición</span>
             </div>
-          ))}
-        </dl>
 
-        <div className="mt-6 space-y-5 text-[15px] leading-[1.85] text-[#2b3342] hyphens-auto sm:text-[17px]">
-          {parrafos.map((t, i) => (
-            <p key={i}>{t}</p>
-          ))}
-        </div>
+            <p className="tipo-maquina mt-5 text-[10px] font-bold uppercase tracking-[0.26em] text-[#4a3f2c]">
+              03 · La invitación
+            </p>
+            <h2
+              id="t-invitacion"
+              className="mt-3 font-serif text-[clamp(1.8rem,7vw,2.8rem)] font-bold leading-[1.08] tracking-[-0.02em] text-[#1b1a17]"
+            >
+              La invitación.
+            </h2>
 
-        <p className="mt-8 font-serif text-[22px] italic leading-snug text-[#1a2164] sm:text-[26px]">
-          Lo esperamos en la mesa.
-        </p>
+            <dl className="mt-6 grid grid-cols-1 gap-px overflow-hidden border border-[#1b1a17]/30 bg-[#1b1a17]/30 sm:grid-cols-2">
+              {[
+                { Icono: CalendarDays, etiqueta: 'Fecha', valor: data.fecha },
+                { Icono: MapPin, etiqueta: 'Sede', valor: `${data.ciudad} · Colegio Pablo VI` },
+                { Icono: Building2, etiqueta: 'Evento', valor: data.evento },
+                {
+                  Icono: Search,
+                  etiqueta: 'Comité',
+                  valor: 'Investigación · Incidente del paso Dyatlov',
+                },
+              ].map(({ Icono, etiqueta, valor }) => (
+                <div key={etiqueta} className="flex items-start gap-3 bg-[#d2c6aa] px-4 py-3">
+                  <Icono className="mt-0.5 h-4 w-4 shrink-0 text-[#6d241b]" aria-hidden />
+                  <div>
+                    <dt className="tipo-maquina text-[9px] font-bold uppercase tracking-[0.18em] text-[#4a3f2c]">
+                      {etiqueta}
+                    </dt>
+                    <dd className="tipo-maquina mt-1 text-[12px] font-bold leading-snug text-[#1b1a17]">
+                      {valor}
+                    </dd>
+                  </div>
+                </div>
+              ))}
+            </dl>
 
-        <div className="mt-10 grid grid-cols-1 gap-8 border-t border-[#1a2164]/15 pt-8 sm:grid-cols-2 sm:gap-12">
-          {FIRMAS.map((f) => (
-            <div key={f.nombre}>
-              <div className="flex h-14 items-end sm:h-16">
-                {f.img ? (
-                  <img
-                    src={f.img}
-                    alt=""
-                    loading="lazy"
-                    className="h-12 w-auto object-contain object-left sm:h-14"
-                  />
-                ) : (
-                  <span className="block h-px w-28 bg-[#141c2e]/25" aria-hidden />
-                )}
-              </div>
-              <div className="mt-3 border-t border-[#1a2164]/25 pt-3">
-                <p className="text-[14px] font-bold text-[#141c2e] sm:text-[15px]">{f.nombre}</p>
-                <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#1a2164]/70">
-                  {f.cargo} · PAVIMUN
-                </p>
-                {!f.img && (
-                  <p className="mt-1 text-[10px] tracking-[0.12em] text-[#5a6475]">Firma en curso</p>
-                )}
-              </div>
+            <div className="tipo-maquina mt-6 space-y-5 text-[13.5px] leading-[1.9] text-[#25221b] sm:text-[14.5px]">
+              {parrafos.map((t, i) => (
+                <p key={i}>{t}</p>
+              ))}
             </div>
-          ))}
-        </div>
+
+            <p className="mt-8 font-serif text-[22px] italic leading-snug text-[#1b1a17] sm:text-[26px]">
+              Lo esperamos en la mesa.
+            </p>
+
+            <div className="mt-10 grid grid-cols-1 gap-8 border-t border-[#1b1a17]/30 pt-8 sm:grid-cols-2 sm:gap-12">
+              {FIRMAS.map((f) => (
+                <div key={f.nombre}>
+                  <div className="flex h-14 items-end sm:h-16">
+                    <img
+                      src={f.img}
+                      alt=""
+                      loading="lazy"
+                      style={{ filter: 'sepia(0.28)' }}
+                      className="h-12 w-auto object-contain object-left sm:h-14"
+                    />
+                  </div>
+                  <div className="mt-3 border-t border-[#1b1a17]/30 pt-3">
+                    <p className="text-[14px] font-bold text-[#1b1a17] sm:text-[15px]">{f.nombre}</p>
+                    <p className="tipo-maquina mt-1 text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#4a3f2c]">
+                      {f.cargo} · PAVIMUN
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </article>
       </div>
     </section>
   );
@@ -602,30 +607,32 @@ function Decision({ data, reducir }: { data: Invitacion; reducir: boolean }) {
     <section
       id="respuesta"
       aria-labelledby="t-respuesta"
-      className="relative scroll-mt-16 overflow-hidden bg-[#071521] px-5 py-16 text-white sm:px-8 sm:py-24"
+      className="relative scroll-mt-16 overflow-hidden border-t border-[#b8a77c]/10 bg-[#070908] px-5 py-16 text-[#e9e2cf] sm:px-8 sm:py-24"
     >
+      <img
+        src={`${BASE}/grupo.webp`}
+        alt=""
+        aria-hidden
+        loading="lazy"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-20 grayscale contrast-110 sepia-[.35]"
+      />
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(ellipse at 70% 12%, rgba(62,132,162,.30) 0%, rgba(7,21,33,0) 58%), linear-gradient(180deg, rgba(7,21,33,.2) 0%, rgba(4,11,18,.75) 100%)',
-        }}
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#070908]/82 via-[#070908]/72 to-[#070908]/96"
       />
-      <Montanas className="pointer-events-none absolute inset-x-0 bottom-0 h-[42%] w-full opacity-70" />
-      {!reducir && <Nieve cantidad={14} />}
+      {!reducir && <Nieve cantidad={12} />}
 
       <div className="relative mx-auto w-full max-w-[42rem]">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#f5d50f]">
+        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.28em] text-[#c9a24a]">
           04 · La respuesta
         </p>
         <h2
           id="t-respuesta"
-          className="mt-4 text-[clamp(1.9rem,7.4vw,3rem)] font-black leading-[1.05] tracking-[-0.03em]"
+          className="mt-4 font-serif text-[clamp(1.9rem,7.4vw,3rem)] font-bold leading-[1.05] tracking-[-0.02em] text-[#f1ead9]"
         >
           ¿Se suma a la investigación?
         </h2>
-        <p className="mt-4 max-w-md text-[14px] leading-relaxed text-white/80 sm:text-[15px]">
+        <p className="mt-4 max-w-md text-[14px] leading-relaxed text-[#cfc8b6] sm:text-[15px]">
           Se abre WhatsApp con el mensaje ya escrito. Solo falta enviarlo.
         </p>
 
@@ -638,20 +645,22 @@ function Decision({ data, reducir }: { data: Invitacion; reducir: boolean }) {
               rel="noopener noreferrer"
               aria-describedby={`ayuda-${o.id}`}
               onClick={() => setAbierto(o.id)}
-              className="group flex min-h-[72px] items-center gap-4 border border-white/25 bg-white/[0.05] px-4 py-4 transition-colors duration-200 hover:border-[#f5d50f] hover:bg-white/[0.09] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d50f] focus-visible:ring-offset-2 focus-visible:ring-offset-[#071521] sm:px-5"
+              className="group flex min-h-[72px] items-center gap-4 border border-[#b8a77c]/30 bg-[#0d110d]/80 px-4 py-4 transition-colors duration-200 hover:border-[#e0b84c] hover:bg-[#141a14] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e0b84c] focus-visible:ring-offset-2 focus-visible:ring-offset-[#070908] sm:px-5"
             >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#f5d50f]/50 text-[#f5d50f]">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#a33427]/70 text-[#e0b84c]">
                 {o.icono}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-bold tracking-tight">{o.titulo}</span>
-                <span className="mt-0.5 block text-[12px] leading-relaxed text-white/80">
+                <span className="block text-[15px] font-bold tracking-tight text-[#f1ead9]">
+                  {o.titulo}
+                </span>
+                <span className="mt-0.5 block text-[12px] leading-relaxed text-[#b8b09c]">
                   {o.detalle}
                 </span>
                 <span className="sr-only">— se abre WhatsApp en una pestaña nueva</span>
               </span>
               <ChevronRight
-                className="h-4 w-4 shrink-0 text-white/50 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#f5d50f]"
+                className="h-4 w-4 shrink-0 text-[#b8a77c]/60 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#e0b84c]"
                 aria-hidden
               />
             </a>
@@ -665,13 +674,13 @@ function Decision({ data, reducir }: { data: Invitacion; reducir: boolean }) {
           Abre WhatsApp con el mensaje ya redactado. Si no se abre, escriba al +58 412-293 7583.
         </p>
 
-        <p role="status" className="mt-4 min-h-[2.5rem] text-[12px] leading-relaxed text-white/80">
+        <p role="status" className="mt-4 min-h-[2.5rem] text-[12px] leading-relaxed text-[#cfc8b6]">
           {activo ? (
             <>
               Se abrió WhatsApp con el mensaje escrito. Si no abrió, escriba al{' '}
               <a
                 href={`tel:+${activo.id === 'aceptar' ? data.rsvp[0] : data.rsvp[1]}`}
-                className="inline-flex min-h-11 items-center font-semibold underline decoration-[#f5d50f]/60 underline-offset-4"
+                className="inline-flex min-h-11 items-center font-semibold underline decoration-[#e0b84c]/60 underline-offset-4"
               >
                 {activo.canal}
               </a>
@@ -680,15 +689,15 @@ function Decision({ data, reducir }: { data: Invitacion; reducir: boolean }) {
           ) : null}
         </p>
 
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/20 pt-5">
-          <p className="text-[10px] leading-relaxed tracking-[0.16em] text-white/70">
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#b8a77c]/20 pt-5">
+          <p className="font-mono text-[9.5px] leading-relaxed tracking-[0.14em] text-[#b8a77c]/70">
             {data.evento} · Colegio Pablo VI
             <br />
             {data.ciudad}
           </p>
           <Link
             to="/"
-            className="inline-flex min-h-11 items-center gap-1 px-2 text-[11px] font-semibold tracking-[0.18em] text-white/80 transition-colors hover:text-[#f5d50f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d50f]"
+            className="inline-flex min-h-11 items-center gap-1 px-2 text-[11px] font-semibold tracking-[0.18em] text-[#cfc8b6] transition-colors hover:text-[#e0b84c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e0b84c]"
           >
             PAVIMUN
             <ChevronRight className="h-3.5 w-3.5" aria-hidden />
@@ -710,8 +719,62 @@ export default function CartaInvestigacion({
 }) {
   const [abierta, setAbierta] = useState(false);
   const [gateVisible, setGateVisible] = useState(true);
+  const [musicOn, setMusicOn] = useState(false);
   const tituloRef = useRef<HTMLHeadingElement>(null);
-  const { on: musicOn, iniciar: iniciarAudio, alternar: alternarMusica, cerrar } = useViento();
+
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const fadeRef = useRef<number | null>(null);
+  const audioOk = useRef(false);
+  const intento = useRef<Promise<void> | null>(null);
+
+  const detenerFade = useCallback(() => {
+    if (fadeRef.current !== null) {
+      window.clearInterval(fadeRef.current);
+      fadeRef.current = null;
+    }
+  }, []);
+
+  const fadeTo = useCallback(
+    (el: HTMLAudioElement, target: number, ms: number) => {
+      detenerFade();
+      const steps = Math.max(1, Math.round(ms / 60));
+      const delta = (target - el.volume) / steps;
+      let step = 0;
+      fadeRef.current = window.setInterval(() => {
+        step += 1;
+        el.volume = Math.min(1, Math.max(0, el.volume + delta));
+        if (step >= steps) {
+          el.volume = target;
+          detenerFade();
+        }
+      }, 60);
+    },
+    [detenerFade],
+  );
+
+  const iniciarAudio = useCallback((): Promise<void> => {
+    if (audioOk.current) return Promise.resolve();
+    if (intento.current) return intento.current;
+    const audio = audioRef.current;
+    if (!audio) return Promise.resolve();
+
+    intento.current = (async () => {
+      try {
+        audio.volume = 0;
+        audio.currentTime = 0;
+        await audio.play();
+        audioOk.current = true;
+        fadeTo(audio, MUSIC_VOLUME, MUSIC_FADE_MS);
+        setMusicOn(true);
+      } catch {
+        setMusicOn(false);
+      }
+    })().finally(() => {
+      intento.current = null;
+    });
+
+    return intento.current;
+  }, [fadeTo]);
 
   // Tarjeta de reproducción del sistema: emblema grande, sin fondo.
   useEffect(() => {
@@ -743,7 +806,7 @@ export default function CartaInvestigacion({
     };
   }, []);
 
-  // Bloqueo del scroll mientras corre la animación de arranque.
+  // Bloqueo del scroll mientras corre la grabación de arranque.
   useEffect(() => {
     const prevBody = document.body.style.overflow;
     const prevHtml = document.documentElement.style.overflow;
@@ -760,33 +823,33 @@ export default function CartaInvestigacion({
     };
   }, [abierta]);
 
-  // El navegador exige un gesto para sonar: el primero que llegue, suena.
+  // Si el navegador bloqueó el audio (p. ej. con movimiento reducido),
+  // el primer gesto dentro de la carta lo enciende.
   useEffect(() => {
+    if (!abierta) return;
     const gesto = () => {
-      iniciarAudio();
+      if (!audioOk.current) void iniciarAudio();
     };
     const opts = { passive: true } as const;
     window.addEventListener('pointerdown', gesto, opts);
     window.addEventListener('keydown', gesto, opts);
-    window.addEventListener('wheel', gesto, opts);
     window.addEventListener('touchstart', gesto, opts);
     return () => {
       window.removeEventListener('pointerdown', gesto);
       window.removeEventListener('keydown', gesto);
-      window.removeEventListener('wheel', gesto);
       window.removeEventListener('touchstart', gesto);
     };
-  }, [iniciarAudio]);
+  }, [abierta, iniciarAudio]);
 
   const abrir = useCallback(() => {
     setAbierta(true);
-    iniciarAudio();
+    void iniciarAudio();
   }, [iniciarAudio]);
 
-  // Handoff suave: el gate se desvanece sobre la portada.
+  // Fundido largo: la pantalla negra se disuelve sobre la carta mientras sube la música.
   useEffect(() => {
     if (!abierta) return;
-    const id = window.setTimeout(() => setGateVisible(false), reducir ? 0 : 650);
+    const id = window.setTimeout(() => setGateVisible(false), reducir ? 0 : 1500);
     return () => window.clearTimeout(id);
   }, [abierta, reducir]);
 
@@ -794,7 +857,32 @@ export default function CartaInvestigacion({
     if (abierta) tituloRef.current?.focus({ preventScroll: true });
   }, [abierta]);
 
-  useEffect(() => () => cerrar(), [cerrar]);
+  const alternarMusica = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (audio.paused) {
+      void audio
+        .play()
+        .then(() => {
+          audioOk.current = true;
+          fadeTo(audio, MUSIC_VOLUME, 2500);
+          setMusicOn(true);
+        })
+        .catch(() => setMusicOn(false));
+    } else {
+      detenerFade();
+      audio.pause();
+      setMusicOn(false);
+    }
+  }, [detenerFade, fadeTo]);
+
+  useEffect(
+    () => () => {
+      detenerFade();
+      audioRef.current?.pause();
+    },
+    [detenerFade],
+  );
 
   const irA = useCallback(
     (id: string) => {
@@ -809,35 +897,37 @@ export default function CartaInvestigacion({
   const apellido = restoNombre.join(' ');
 
   return (
-    <div className="relative min-h-[100dvh] overflow-x-hidden bg-[#fafaf7] text-[#141c2e]">
+    <div className="relative min-h-[100dvh] overflow-x-hidden bg-[#0a0c0a] text-[#e9e2cf]">
+      <audio ref={audioRef} src={MUSICA} preload="none" loop />
+
       {gateVisible && (
         <div
-          className={`fixed inset-0 z-50 bg-[#040b12] transition-opacity duration-500 ease-out ${
+          className={`fixed inset-0 z-50 bg-black transition-opacity duration-[1500ms] ease-out ${
             abierta ? 'pointer-events-none opacity-0' : 'opacity-100'
           }`}
         >
-          <GateInvestigacion onDone={abrir} reducir={reducir} />
+          <GateTension onOpen={abrir} reducir={reducir} />
         </div>
       )}
 
       {abierta && (
-        <div className="page-enter relative min-h-[100dvh]">
+        <div className="carta-noche relative min-h-[100dvh]">
           <a
             href="#expediente"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-[#f5d50f] focus:px-4 focus:py-3 focus:text-[13px] font-bold focus:text-[#0b1033]"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-[#f5d50f] focus:px-4 focus:py-3 focus:text-[13px] focus:font-bold focus:text-[#0b1033]"
           >
             Saltar a la invitación
           </a>
 
-          <header className="fixed inset-x-0 top-0 z-40 border-b border-white/10 bg-[#071521]/90 backdrop-blur">
+          <header className="fixed inset-x-0 top-0 z-40 border-b border-[#b8a77c]/15 bg-[#0a0c0a]/88 backdrop-blur">
             <div className="mx-auto flex max-w-[42rem] items-center justify-between gap-3 px-5 py-2.5">
               <div className="flex items-center gap-2.5">
                 <img src="/brand/pavimun-mark-yellow-512.webp" alt="PAVIMUN" className="h-6 w-auto" />
-                <span className="text-[9px] font-semibold tracking-[0.24em] text-white/70">
+                <span className="text-[9px] font-semibold tracking-[0.24em] text-[#d9d2bf]/70">
                   II EDICIÓN
                 </span>
-                <span className="hidden h-3 w-px bg-white/20 sm:block" aria-hidden />
-                <span className="hidden font-mono text-[9px] tracking-[0.18em] text-[#9fc7d9] sm:inline">
+                <span aria-hidden className="hidden h-3 w-px bg-[#b8a77c]/25 sm:block" />
+                <span className="hidden font-mono text-[9px] tracking-[0.18em] text-[#b8a77c]/70 sm:inline">
                   EXP. 1959
                 </span>
               </div>
@@ -845,43 +935,49 @@ export default function CartaInvestigacion({
                 type="button"
                 onClick={alternarMusica}
                 aria-pressed={musicOn}
-                className="inline-flex h-11 w-11 items-center justify-center border border-white/25 bg-black/30 text-white/80 transition-colors hover:border-[#f5d50f] hover:text-[#f5d50f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d50f]"
+                className="inline-flex h-11 w-11 items-center justify-center border border-[#b8a77c]/30 bg-black/30 text-[#d9d2bf]/80 transition-colors hover:border-[#e0b84c] hover:text-[#e0b84c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e0b84c]"
               >
                 {musicOn ? (
                   <Volume2 className="h-4 w-4" aria-hidden />
                 ) : (
                   <VolumeX className="h-4 w-4" aria-hidden />
                 )}
-                <span className="sr-only">Sonido ambiente de la invitación</span>
+                <span className="sr-only">Música de la invitación</span>
               </button>
             </div>
           </header>
 
           <section
             aria-labelledby="t-portada"
-            className="relative flex flex-col justify-start overflow-hidden bg-[#071521] px-5 pb-[calc(2.5rem+env(safe-area-inset-bottom))] pt-24 text-white sm:min-h-[100svh] sm:justify-between sm:px-8"
+            className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#0a0c0a] px-5 pb-[calc(2.5rem+env(safe-area-inset-bottom))] pt-24 text-[#e9e2cf] sm:px-8"
           >
+            <img
+              src={`${BASE}/fotografo.webp`}
+              alt=""
+              aria-hidden
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[50%_32%] opacity-50 grayscale contrast-110 brightness-75 sepia-[.3]"
+            />
             <div
               aria-hidden
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  'radial-gradient(ellipse at 78% 8%, rgba(126,190,214,.26) 0%, rgba(7,21,33,0) 52%), linear-gradient(180deg, rgba(7,21,33,0) 45%, rgba(4,11,18,.88) 100%)',
+                  'linear-gradient(180deg, rgba(10,12,10,.88) 0%, rgba(10,12,10,.60) 42%, rgba(10,12,10,.97) 100%)',
               }}
             />
-            <Montanas className="pointer-events-none absolute inset-x-0 bottom-0 h-[36%] w-full opacity-80" />
-            {!reducir && <Nieve cantidad={18} />}
+            <div aria-hidden className="vignette pointer-events-none absolute inset-0" />
+            {!reducir && <Nieve cantidad={16} />}
 
             <div className="relative mx-auto w-full max-w-[42rem]">
-              <p className="carta-reveal flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.3em] text-[#f5d50f]">
+              <p className="carta-reveal inline-flex items-center gap-2 border border-[#a33427]/80 px-2.5 py-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.22em] text-[#d0705c]">
                 <Lock className="h-3 w-3" aria-hidden />
                 Invitación privada · Mesa Directiva
               </p>
               <p
-                className="carta-reveal mt-4 font-mono text-[10px] uppercase tracking-[0.24em] text-[#9fc7d9]"
+                className="carta-reveal mt-5 font-mono text-[10px] uppercase tracking-[0.24em] text-[#b8a77c]"
                 style={{ animationDelay: '0.04s' }}
               >
-                Expediente 1959 · Paso Dyatlov, Urales
+                Expediente 1079 · Paso Dyatlov, Urales · 1959
               </p>
 
               <h1
@@ -892,29 +988,29 @@ export default function CartaInvestigacion({
                 className="carta-reveal mt-4 break-words text-[clamp(2.75rem,12vw,6rem)] font-black leading-[0.94] tracking-[-0.04em] [text-wrap:balance] focus:outline-none"
               >
                 <span className="sr-only">Invitación privada para {data.nombre}</span>
-                <span className="block" aria-hidden>
+                <span className="block text-[#f1ead9]" aria-hidden>
                   {primerNombre}
                 </span>
-                <span className="block text-white/70" aria-hidden>
+                <span className="block text-[#b8a77c]/80" aria-hidden>
                   {apellido}
                 </span>
               </h1>
 
               <div
-                className="carta-reveal mt-8 max-w-md border-l-2 border-[#f5d50f]/60 pl-4"
+                className="carta-reveal mt-8 max-w-md border-l-2 border-[#a33427] pl-4"
                 style={{ animationDelay: '0.16s' }}
               >
-                <p className="text-[15px] font-bold text-white sm:text-[16px]">
+                <p className="text-[15px] font-bold text-[#f1ead9] sm:text-[16px]">
                   {data.cargo} · Comité de Investigación
                 </p>
-                <p className="mt-1 text-[13px] text-white/80">Incidente del paso Dyatlov</p>
-                <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] tracking-[0.14em] text-white/70">
+                <p className="mt-1 text-[13px] text-[#cfc8b6]">Incidente del paso Dyatlov</p>
+                <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10.5px] tracking-[0.12em] text-[#b8b09c]">
                   <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="h-3.5 w-3.5" aria-hidden />
+                    <MapPin className="h-3.5 w-3.5 text-[#c9a24a]" aria-hidden />
                     {data.ciudad}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <CalendarDays className="h-3.5 w-3.5" aria-hidden />
+                    <CalendarDays className="h-3.5 w-3.5 text-[#c9a24a]" aria-hidden />
                     {data.fecha}
                   </span>
                 </p>
@@ -923,7 +1019,7 @@ export default function CartaInvestigacion({
               <dl
                 aria-hidden
                 style={{ animationDelay: '0.24s' }}
-                className="carta-reveal mt-10 grid max-w-md grid-cols-3 gap-3 border-t border-white/15 pt-5"
+                className="carta-reveal mt-10 grid max-w-md grid-cols-3 gap-3 border-t border-[#b8a77c]/20 pt-5"
               >
                 {[
                   ['07', 'expedicionarios'],
@@ -931,10 +1027,10 @@ export default function CartaInvestigacion({
                   ['1079', 'ladera · Urales'],
                 ].map(([dato, etiqueta]) => (
                   <div key={etiqueta}>
-                    <dt className="font-mono text-[9px] uppercase tracking-[0.16em] text-[#9fc7d9]">
+                    <dt className="font-mono text-[8.5px] uppercase tracking-[0.14em] text-[#b8a77c]/75">
                       {etiqueta}
                     </dt>
-                    <dd className="mt-1 font-mono text-[20px] font-bold leading-none text-white sm:text-[24px]">
+                    <dd className="mt-1 font-mono text-[20px] font-bold leading-none text-[#f1ead9] sm:text-[24px]">
                       {dato}
                     </dd>
                   </div>
@@ -949,7 +1045,7 @@ export default function CartaInvestigacion({
               <button
                 type="button"
                 onClick={() => irA('expediente')}
-                className="group inline-flex min-h-12 items-center gap-2 px-1 text-[11px] font-bold tracking-[0.24em] text-white/80 transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d50f]"
+                className="group inline-flex min-h-12 items-center gap-2 px-1 font-mono text-[10.5px] font-bold tracking-[0.22em] text-[#d9d2bf]/80 transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e0b84c]"
               >
                 VER EL EXPEDIENTE
                 <ArrowDown
@@ -957,7 +1053,7 @@ export default function CartaInvestigacion({
                   aria-hidden
                 />
               </button>
-              <p className="text-right text-[10px] leading-relaxed tracking-[0.2em] text-white/70">
+              <p className="text-right font-mono text-[9px] leading-relaxed tracking-[0.18em] text-[#b8a77c]/70">
                 {data.evento}
                 <br />
                 COLEGIO PABLO VI
