@@ -41,7 +41,7 @@ export const MAIN_NAV: readonly NavItem[] = [
 ];
 
 /** Rutas con fondo oscuro: main, overlay de transición y cabecera transparente. */
-export const DARK_LAYOUT_PATHS = ['/i-edicion'] as const;
+export const DARK_LAYOUT_PATHS: readonly string[] = [];
 
 /** Rutas que silencian la música global: comités y sus mesas. */
 export const MUSIC_OFF_ROUTES: readonly string[] = [

@@ -1,213 +1,450 @@
-import { motion } from 'framer-motion';
-import { 
-  Users, BookOpen, Clipboard, UserPlus, Image as ImageIcon, 
-  Gavel, Search, AlertTriangle, Shield, Radio, Radiation, Newspaper,
-  ChevronRight, Award, History, Sparkles, Box
-} from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { useScrollReveal } from '../hooks/useScrollReveal';
+import {
+  AlertTriangle,
+  ArrowUpRight,
+  Award,
+  BookOpen,
+  CalendarDays,
+  ChevronRight,
+  Clipboard,
+  Gavel,
+  History,
+  Image as ImageIcon,
+  Instagram,
+  MapPin,
+  Newspaper,
+  Radiation,
+  Radio,
+  Search,
+  Shield,
+  UserPlus,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
+import { MAIN_SITE_URL } from '../lib/routes';
+
+const INSTAGRAM_URL = 'https://www.instagram.com/pavimun_/';
+
+type ComiteArchivo = {
+  path: string;
+  label: string;
+  tag: string;
+  descripcion: string;
+  Icono: LucideIcon;
+};
+
+const COMITES_ARCHIVO: readonly ComiteArchivo[] = [
+  {
+    path: '/i-edicion/corte',
+    label: 'Corte',
+    tag: 'Judicial',
+    descripcion: 'Debate jurídico y análisis de pruebas ante el tribunal.',
+    Icono: Gavel,
+  },
+  {
+    path: '/i-edicion/investigacion',
+    label: 'Investigación',
+    tag: 'Especial',
+    descripcion: 'Reconstrucción de un caso a partir de evidencia y testimonios.',
+    Icono: Search,
+  },
+  {
+    path: '/i-edicion/crisis',
+    label: 'Crisis',
+    tag: 'Alta tensión',
+    descripcion: 'Una crisis en tiempo real y decisiones bajo presión.',
+    Icono: AlertTriangle,
+  },
+  {
+    path: '/i-edicion/cia',
+    label: 'CIA',
+    tag: 'Inteligencia',
+    descripcion: 'Inteligencia, ética y seguridad en el tablero internacional.',
+    Icono: Shield,
+  },
+  {
+    path: '/i-edicion/consejo-seguridad',
+    label: 'Consejo de Seguridad',
+    tag: 'Urgencia',
+    descripcion: 'Respuesta internacional ante conflictos y amenazas a la paz.',
+    Icono: Radio,
+  },
+  {
+    path: '/i-edicion/oiea',
+    label: 'OIEA',
+    tag: 'Atómico',
+    descripcion: 'Energía nuclear, salvaguardias y regulación atómica.',
+    Icono: Radiation,
+  },
+  {
+    path: '/i-edicion/prensa',
+    label: 'Prensa',
+    tag: 'Comunicación',
+    descripcion: 'Cobertura periodística, entrevistas y publicaciones del modelo.',
+    Icono: Newspaper,
+  },
+];
+
+const ARCHIVO_ITEMS: ReadonlyArray<{
+  path: string;
+  label: string;
+  descripcion: string;
+  Icono: LucideIcon;
+}> = [
+  {
+    path: '/i-edicion/staff',
+    label: 'Staff Organizador',
+    descripcion: 'El equipo que lideró la primera edición.',
+    Icono: Users,
+  },
+  {
+    path: '/i-edicion/matrices',
+    label: 'Matrices',
+    descripcion: 'Asignaciones oficiales de países y cargos.',
+    Icono: Clipboard,
+  },
+  {
+    path: '/i-edicion/inscripciones',
+    label: 'Inscripciones',
+    descripcion: 'Formatos y registros históricos.',
+    Icono: UserPlus,
+  },
+  {
+    path: '/i-edicion/reglamentos',
+    label: 'Reglamentos',
+    descripcion: 'Normativas y protocolos académicos.',
+    Icono: BookOpen,
+  },
+  {
+    path: '/i-edicion/baremos',
+    label: 'Baremos',
+    descripcion: 'Criterios de evaluación de excelencia.',
+    Icono: Award,
+  },
+  {
+    path: '/i-edicion/galeria',
+    label: 'Galería',
+    descripcion: 'Momentos capturados en alta resolución.',
+    Icono: ImageIcon,
+  },
+];
 
 const ArchiveFirstEdition = () => {
-  useScrollReveal();
-
-  const infoItems = [
-    { path: '/i-edicion/staff', label: 'Staff Organizador', icon: <Users className="w-7 h-7" />, color: 'from-blue-500 to-indigo-600', description: 'El equipo que lideró la primera edición.' },
-    { path: '/i-edicion/matrices', label: 'Matrices', icon: <Clipboard className="w-7 h-7" />, color: 'from-emerald-500 to-teal-600', description: 'Asignaciones oficiales de países y cargos.' },
-    { path: '/i-edicion/inscripciones', label: 'Inscripciones', icon: <UserPlus className="w-7 h-7" />, color: 'from-indigo-500 to-purple-600', description: 'Formatos y registros históricos.' },
-    { path: '/i-edicion/reglamentos', label: 'Reglamentos', icon: <BookOpen className="w-7 h-7" />, color: 'from-sky-500 to-blue-600', description: 'Normativas y protocolos académicos.' },
-    { path: '/i-edicion/baremos', label: 'Baremos', icon: <Award className="w-7 h-7" />, color: 'from-amber-500 to-orange-600', description: 'Criterios de evaluación de excelencia.' },
-    { path: '/i-edicion/galeria', label: 'Galería', icon: <ImageIcon className="w-7 h-7" />, color: 'from-purple-500 to-pink-600', description: 'Momentos capturados en alta resolución.' },
-  ];
-
-  const committeeItems = [
-    { path: '/i-edicion/corte', label: 'Corte', icon: <Gavel className="w-6 h-6" />, color: 'slate', tag: 'Judicial' },
-    { path: '/i-edicion/investigacion', label: 'Investigación', icon: <Search className="w-6 h-6" />, color: 'amber', tag: 'Especial' },
-    { path: '/i-edicion/crisis', label: 'Crisis', icon: <AlertTriangle className="w-6 h-6" />, color: 'red', tag: 'Alta Tensión' },
-    { path: '/i-edicion/cia', label: 'CIA', icon: <Shield className="w-6 h-6" />, color: 'blue', tag: 'Inteligencia' },
-    { path: '/i-edicion/consejo-seguridad', label: 'Consejo de Seguridad', icon: <Radio className="w-6 h-6" />, color: 'red', tag: 'Urgencia' },
-    { path: '/i-edicion/oiea', label: 'OIEA', icon: <Radiation className="w-6 h-6" />, color: 'cyan', tag: 'Atómico' },
-    { path: '/i-edicion/prensa', label: 'Prensa', icon: <Newspaper className="w-6 h-6" />, color: 'blue', tag: 'Comunicación' },
-  ];
-
   return (
-    <div className="min-h-screen bg-[#0a0a0c] text-white selection:bg-indigo-500/30 overflow-x-hidden">
-      
-      {/* Background Decorative Elements */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-indigo-600/10 rounded-full blur-[120px] -translate-y-1/2" />
-        <div className="absolute bottom-0 right-1/4 w-[600px] h-[600px] bg-purple-600/10 rounded-full blur-[150px] translate-y-1/2" />
-        <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-[0.03] mix-blend-overlay" />
-      </div>
+    <div className="min-h-screen overflow-x-hidden bg-pavi-paper text-pavi-ink">
+      {/* ====== PORTADA DEL ARCHIVO ====== */}
+      <section className="relative overflow-hidden border-b border-pavi-line/60 bg-pavi-paper">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-[0.04]"
+          style={{
+            backgroundImage:
+              'linear-gradient(#1a2164 1px, transparent 1px), linear-gradient(90deg, #1a2164 1px, transparent 1px)',
+            backgroundSize: '56px 56px',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-24 -top-32 h-[420px] w-[420px] rounded-full bg-pavi-green/10 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-28 bottom-0 h-[320px] w-[320px] rounded-full bg-pavi-yellow/15 blur-3xl"
+        />
 
-      <div className="pavi-container max-w-7xl mx-auto px-6 pt-32 pb-32 relative z-10">
-        
-        {/* ====== HERO SECTION ====== */}
-        <header className="mb-24 text-center">
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="inline-flex items-center gap-3 px-5 py-2 bg-white/5 backdrop-blur-md rounded-full border border-white/10 text-indigo-400 text-[10px] md:text-xs font-bold tracking-[0.3em] uppercase mb-8 shadow-xl shadow-black/20"
-          >
-            <History className="w-4 h-4" />
-            Repositorio Histórico de Excelencia
-          </motion.div>
-          
-          <motion.h1 
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.1, duration: 0.8 }}
-            className="text-6xl md:text-9xl font-black mb-8 tracking-tighter leading-none"
-          >
-            PAVIMUN <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 via-purple-400 to-indigo-600">I EDICIÓN</span>
-          </motion.h1>
-          
-          <motion.p 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.3 }}
-            className="text-xl md:text-2xl text-gray-400 max-w-3xl mx-auto font-light leading-relaxed mb-12"
-          >
-            El origen de una nueva era académica. Navega a través de los documentos, 
-            protagonistas y escenarios que definieron nuestro primer encuentro.
-          </motion.p>
+        <div className="pavi-container relative py-12 md:py-16 lg:py-20">
+          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
+            <div className="lg:col-span-7">
+              <span className="inline-flex items-center gap-2 rounded-full border border-pavi-green/25 bg-white/85 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-pavi-green shadow-[0_8px_24px_rgba(11,16,51,0.05)]">
+                <History className="h-3.5 w-3.5" aria-hidden="true" />
+                Archivo histórico · I Edición
+              </span>
 
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5 }}
-            className="flex justify-center gap-4"
-          >
-             <div className="h-1 w-24 bg-gradient-to-r from-transparent via-indigo-500 to-transparent rounded-full" />
-             <Sparkles className="w-6 h-6 text-indigo-500/50 animate-pulse" />
-             <div className="h-1 w-24 bg-gradient-to-r from-transparent via-indigo-500 to-transparent rounded-full" />
-          </motion.div>
-        </header>
+              <h1 className="mt-6 text-balance text-[clamp(2.9rem,9vw,5.2rem)] font-black leading-[0.96] tracking-[-0.04em] text-pavi-navy">
+                PAVIMUN
+                <span className="mt-1 block text-pavi-green">I Edición</span>
+              </h1>
 
-        {/* ====== CONTENT GRID ====== */}
-        <div className="grid lg:grid-cols-12 gap-16 items-start">
-          
-          {/* Información Section (Left) */}
-          <div className="lg:col-span-5 space-y-12">
-            <div className="flex items-center gap-6 mb-4 reveal">
-              <h2 className="text-2xl font-black text-white uppercase tracking-widest flex items-center gap-3">
-                <Box className="w-6 h-6 text-indigo-500" />
-                Legado
-              </h2>
-              <div className="h-px flex-grow bg-gradient-to-r from-white/10 to-transparent" />
-            </div>
-            
-            <div className="space-y-4">
-              {infoItems.map((item, idx) => (
-                <motion.div
-                  key={item.path}
-                  initial={{ opacity: 0, x: -20 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: idx * 0.1 }}
+              <p className="mt-6 max-w-xl text-base leading-[1.8] text-pavi-muted md:text-lg">
+                El origen de PAVIMUN: los comités, las mesas directivas, los documentos y los
+                momentos que marcaron la primera edición.
+              </p>
+
+              <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px] font-semibold text-pavi-navy">
+                <span className="inline-flex items-center gap-2">
+                  <CalendarDays className="h-4 w-4 text-pavi-green" aria-hidden="true" />
+                  20, 21 y 22 de marzo
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <MapPin className="h-4 w-4 text-pavi-green" aria-hidden="true" />
+                  Colegio Pablo VI · Barquisimeto
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <Award className="h-4 w-4 text-pavi-green" aria-hidden="true" />
+                  7 comités
+                </span>
+              </div>
+
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <a
+                  href="#comites"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-pavi-navy px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-pavi-navy-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pavi-green"
                 >
-                  <Link
-                    to={item.path}
-                    className="group relative flex items-center gap-6 p-6 bg-white/[0.03] backdrop-blur-sm border border-white/5 rounded-[2rem] hover:bg-white/[0.06] hover:border-indigo-500/30 transition-all duration-500"
-                  >
-                    <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${item.color} flex items-center justify-center text-white shadow-lg shadow-black/20 group-hover:scale-110 group-hover:rotate-3 transition-all duration-500`}>
-                      {item.icon}
-                    </div>
-                    <div className="flex-grow">
-                      <h3 className="text-xl font-bold text-white mb-1 group-hover:text-indigo-400 transition-colors">
-                        {item.label}
-                      </h3>
-                      <p className="text-xs text-gray-500 line-clamp-1">{item.description}</p>
-                    </div>
-                    <ChevronRight className="w-6 h-6 text-gray-600 group-hover:text-indigo-400 group-hover:translate-x-1 transition-all" />
-                  </Link>
-                </motion.div>
-              ))}
+                  Explorar comités
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+                <a
+                  href={`${MAIN_SITE_URL}/`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-pavi-line bg-white px-5 py-3 text-sm font-semibold text-pavi-navy transition-colors hover:border-pavi-navy/30 hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pavi-green"
+                >
+                  Ir a la II Edición
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+
+            {/* Afiches del archivo */}
+            <div className="lg:col-span-5">
+              <div className="relative mx-auto flex w-full max-w-md items-center justify-center py-6 sm:py-8">
+                <figure className="relative z-10 w-[58%] -rotate-2 rounded-2xl border border-pavi-line/80 bg-white p-2 shadow-[0_28px_60px_rgba(11,16,51,0.16)]">
+                  <img
+                    src="/images/edicion-banner.jpg"
+                    alt="Afiche oficial de la I Edición de PAVIMUN"
+                    width={964}
+                    height={1208}
+                    className="aspect-[4/5] w-full rounded-xl object-cover object-top"
+                  />
+                </figure>
+                <figure className="absolute right-0 top-2 z-20 w-[40%] rotate-3 rounded-xl border border-pavi-line/80 bg-white p-1.5 shadow-[0_18px_44px_rgba(11,16,51,0.16)]">
+                  <img
+                    src="/images/save-the-date.jpg"
+                    alt="Save the date de la I Edición: 20, 21 y 22 de marzo"
+                    width={976}
+                    height={1220}
+                    loading="lazy"
+                    className="aspect-[4/5] w-full rounded-lg object-cover object-top"
+                  />
+                </figure>
+                <figure className="absolute bottom-0 left-0 z-20 hidden w-[36%] -rotate-6 rounded-xl border border-pavi-line/80 bg-white p-1.5 shadow-[0_18px_44px_rgba(11,16,51,0.14)] sm:block">
+                  <img
+                    src="/images/quienes-somos-card.jpg"
+                    alt="Tarjeta de la I Edición: ¿Quiénes somos?"
+                    width={924}
+                    height={1115}
+                    loading="lazy"
+                    className="aspect-[4/5] w-full rounded-lg object-cover object-top"
+                  />
+                </figure>
+              </div>
             </div>
           </div>
-
-          {/* Comités Section (Right) */}
-          <div className="lg:col-span-7 space-y-12">
-            <div className="flex items-center gap-6 mb-4 reveal">
-              <div className="h-px flex-grow bg-gradient-to-l from-white/10 to-transparent" />
-              <h2 className="text-2xl font-black text-white uppercase tracking-widest flex items-center gap-3">
-                Comités
-                <Award className="w-6 h-6 text-purple-500" />
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              {committeeItems.map((item, idx) => (
-                <motion.div
-                  key={item.path}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: idx * 0.1 }}
-                >
-                  <Link
-                    to={item.path}
-                    className="group relative h-full flex flex-col p-8 bg-gradient-to-br from-white/[0.04] to-transparent backdrop-blur-sm border border-white/5 rounded-[2.5rem] hover:border-purple-500/30 transition-all duration-700 overflow-hidden"
-                  >
-                    {/* Animated background glow */}
-                    <div className="absolute -bottom-20 -right-20 w-40 h-40 bg-indigo-600/10 rounded-full blur-[60px] group-hover:bg-purple-600/20 group-hover:scale-150 transition-all duration-1000" />
-                    
-                    <div className="flex justify-between items-start mb-10">
-                      <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-white group-hover:bg-indigo-600/20 group-hover:border-indigo-500/50 transition-all duration-500">
-                        {item.icon}
-                      </div>
-                      <span className="px-3 py-1 bg-white/5 border border-white/5 rounded-full text-[10px] font-bold text-gray-500 uppercase tracking-widest group-hover:text-indigo-400 group-hover:border-indigo-500/20 transition-all">
-                        {item.tag}
-                      </span>
-                    </div>
-                    
-                    <div className="mt-auto">
-                      <h3 className="text-3xl font-black text-white mb-4 group-hover:translate-x-2 transition-transform duration-500">{item.label}</h3>
-                      <div className="flex items-center gap-2 text-[10px] font-black text-indigo-500/60 uppercase tracking-[0.2em] group-hover:text-indigo-400 transition-colors">
-                        Protocolo de Archivo
-                        <ChevronRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
-                      </div>
-                    </div>
-                  </Link>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-
         </div>
+      </section>
 
-        {/* ====== FOOTER CREDIT ====== */}
-        <motion.div 
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          className="mt-40 pt-16 border-t border-white/5 flex flex-col items-center gap-8"
-        >
-          <div className="flex items-center gap-10">
-            <img
-              src="/brand/pavimun-mark-white-512.webp"
-              alt="PAVIMUN"
-              className="h-16 w-auto object-contain transition-all duration-700 opacity-40 hover:opacity-100 cursor-pointer"
-            />
-            <div className="h-8 w-px bg-white/10" />
-            <img
-              src="/images/colegio-logo.jpg"
-              alt="Colegio Pablo VI"
-              className="h-16 w-auto grayscale hover:grayscale-0 transition-all duration-700 opacity-30 hover:opacity-100 cursor-pointer"
-            />
-          </div>
-          
-          <div className="text-center space-y-2">
-            <p className="text-[12px] font-black text-indigo-500 uppercase tracking-[0.6em]">PAVIMUN · DIGITAL ARCHIVE</p>
-            <p className="text-[10px] font-medium text-gray-600 uppercase tracking-[0.2em]">© 2026 — Preservando la excelencia académica</p>
-          </div>
-          
-          <div className="mt-4 px-6 py-2 bg-white/5 rounded-full border border-white/5 text-[9px] font-bold text-gray-500 uppercase tracking-widest">
-            Diseño por Samuel Agreda <span className="text-indigo-500/50">(@fotagreda)</span>
-          </div>
-        </motion.div>
+      {/* ====== COMITÉS DE LA I EDICIÓN ====== */}
+      <section id="comites" className="scroll-mt-24 bg-pavi-paper py-14 md:py-20">
+        <div className="pavi-container">
+          <div className="mx-auto max-w-6xl">
+            <div className="max-w-2xl">
+              <span className="inline-flex items-center gap-2 rounded-full border border-pavi-green/25 bg-white/85 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-pavi-green shadow-[0_8px_24px_rgba(11,16,51,0.05)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-pavi-green" aria-hidden="true" />
+                Comités · I Edición
+              </span>
+              <h2 className="mt-5 text-3xl font-extrabold tracking-[-0.03em] text-pavi-navy md:text-5xl">
+                Siete comités, <span className="text-pavi-green">una primera vez</span>.
+              </h2>
+              <p className="mt-4 text-base leading-relaxed text-pavi-muted">
+                Cada comité conserva su página con contexto, documentos y mesa directiva. Entra y
+                recorre lo que fue la primera edición.
+              </p>
+            </div>
 
-      </div>
+            <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 md:gap-5">
+              {COMITES_ARCHIVO.map(({ path, label, tag, descripcion, Icono }) => (
+                <Link
+                  key={path}
+                  to={path}
+                  className="group flex h-full flex-col rounded-2xl border border-pavi-line/80 bg-white p-5 shadow-[0_14px_36px_rgba(11,16,51,0.05)] transition-all duration-300 hover:-translate-y-1 hover:border-pavi-green/40 hover:shadow-[0_22px_50px_rgba(11,16,51,0.1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pavi-green sm:p-6"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-pavi-navy/5 text-pavi-navy transition-colors duration-300 group-hover:bg-pavi-green group-hover:text-white">
+                      <Icono className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <span className="rounded-full border border-pavi-green/20 bg-pavi-green/[0.06] px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-pavi-green">
+                      {tag}
+                    </span>
+                  </div>
+                  <h3 className="mt-4 text-xl font-extrabold tracking-tight text-pavi-navy">
+                    {label}
+                  </h3>
+                  <p className="mt-2 flex-1 text-[13.5px] leading-relaxed text-pavi-muted">
+                    {descripcion}
+                  </p>
+                  <span className="mt-5 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-pavi-green">
+                    Ver comité
+                    <ChevronRight
+                      className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ====== LEGADO Y DOCUMENTOS ====== */}
+      <section className="border-t border-pavi-line/60 bg-pavi-paper py-14 md:py-20">
+        <div className="pavi-container">
+          <div className="mx-auto max-w-6xl">
+            <div className="max-w-2xl">
+              <span className="inline-flex items-center gap-2 rounded-full border border-pavi-green/25 bg-white/85 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-pavi-green shadow-[0_8px_24px_rgba(11,16,51,0.05)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-pavi-green" aria-hidden="true" />
+                Legado
+              </span>
+              <h2 className="mt-5 text-3xl font-extrabold tracking-[-0.03em] text-pavi-navy md:text-5xl">
+                Todo el archivo, <span className="text-pavi-green">a mano</span>.
+              </h2>
+              <p className="mt-4 text-base leading-relaxed text-pavi-muted">
+                Staff, matrices, reglamentos, baremos y galería: los documentos que conservan la
+                memoria de la I Edición.
+              </p>
+            </div>
+
+            <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 md:gap-5">
+              {ARCHIVO_ITEMS.map(({ path, label, descripcion, Icono }) => (
+                <Link
+                  key={path}
+                  to={path}
+                  className="group flex items-center gap-4 rounded-2xl border border-pavi-line/80 bg-white p-5 shadow-[0_12px_32px_rgba(11,16,51,0.04)] transition-all duration-300 hover:-translate-y-0.5 hover:border-pavi-green/40 hover:shadow-[0_20px_44px_rgba(11,16,51,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pavi-green"
+                >
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-pavi-green/[0.08] text-pavi-green transition-colors duration-300 group-hover:bg-pavi-green group-hover:text-white">
+                    <Icono className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[15px] font-extrabold tracking-tight text-pavi-navy">
+                      {label}
+                    </span>
+                    <span className="mt-0.5 block text-[12.5px] leading-snug text-pavi-muted">
+                      {descripcion}
+                    </span>
+                  </span>
+                  <ChevronRight
+                    className="h-4 w-4 shrink-0 text-pavi-muted/60 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:text-pavi-green"
+                    aria-hidden="true"
+                  />
+                </Link>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ====== CTA: II EDICIÓN ====== */}
+      <section className="bg-pavi-paper pb-16 pt-2 md:pb-24">
+        <div className="pavi-container">
+          <div className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-pavi-navy px-6 py-9 text-white shadow-[0_28px_70px_rgba(11,16,51,0.22)] sm:px-10 sm:py-12">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-pavi-green/30 blur-3xl"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-pavi-yellow/15 blur-3xl"
+            />
+            <div className="relative">
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-pavi-yellow">
+                La historia continúa
+              </p>
+              <h2 className="mt-3 max-w-2xl text-balance text-3xl font-extrabold tracking-[-0.03em] sm:text-4xl">
+                Esto fue la I Edición. <span className="text-pavi-yellow">Viene la II.</span>
+              </h2>
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/75 md:text-base">
+                La PAVIMUN II Edición se celebra del 2 al 4 de abril de 2027 en el Colegio Pablo VI,
+                Barquisimeto. Ya puedes conocer sus comités y temas.
+              </p>
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <a
+                  href={`${MAIN_SITE_URL}/`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-pavi-yellow px-5 py-3 text-sm font-bold text-pavi-navy-deep transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                >
+                  Ir a la II Edición
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+                <a
+                  href={`${MAIN_SITE_URL}/comites`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/25 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition-colors hover:border-white/60 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pavi-yellow"
+                >
+                  Comités 2027
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ====== FOOTER ====== */}
+      <footer className="bg-pavi-navy-deep text-white">
+        <div className="pavi-container pb-20 pt-8 md:pb-8">
+          <div className="flex flex-col items-center gap-5 text-center md:flex-row md:items-center md:justify-between md:text-left">
+            <Link
+              to="/i-edicion"
+              aria-label="PAVIMUN I Edición — Inicio del archivo"
+              className="inline-flex items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pavi-yellow"
+            >
+              <img
+                src="/brand/pavimun-mark-white-512.webp"
+                alt=""
+                className="h-10 w-10 object-contain"
+              />
+              <span className="flex flex-col leading-none">
+                <span className="text-base font-extrabold tracking-tight">PAVIMUN</span>
+                <span className="mt-1 text-[10px] font-bold uppercase tracking-[0.18em] text-pavi-yellow">
+                  Archivo · I Edición
+                </span>
+              </span>
+            </Link>
+
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <a
+                href={`${MAIN_SITE_URL}/`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-white/80 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pavi-yellow"
+              >
+                II Edición 2027
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+              <a
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram de PAVIMUN"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-white/75 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pavi-yellow"
+              >
+                <Instagram className="h-[18px] w-[18px]" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+
+          <div className="mt-5 flex flex-col items-center gap-2 border-t border-white/10 pt-4 text-center md:flex-row md:items-center md:justify-between md:text-left">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70">
+              U.E. Colegio Pablo VI · Bondad · Ciencia · Paz
+            </p>
+            <p className="text-[11px] text-white/55">
+              Diseño por Samuel Agreda (@fotagreda) · © 2026 PAVIMUN
+            </p>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 };
