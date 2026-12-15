@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Volume2, VolumeX } from 'lucide-react';
-import { MUSIC_OFF_ROUTES } from '../lib/routes';
+import { MAIN_SITE_URL, MUSIC_OFF_ROUTES } from '../lib/routes';
 import { useMusicButtonHidden } from '../hooks/useHideNav';
 import { fadeAudio, onFirstGesture } from '../lib/audio';
 
@@ -108,7 +108,7 @@ const GlobalMusicPlayer = () => {
     return (
         <>
             {/* The actual audio element bound to React DOM */}
-            <audio ref={audioRef} src="/audio/musica.mp3" loop preload="none" />
+            <audio ref={audioRef} src={`${MAIN_SITE_URL}/audio/musica.mp3`} loop preload="none" />
 
             {!isCommitteePage && !forceHideButton && (
                 <button
