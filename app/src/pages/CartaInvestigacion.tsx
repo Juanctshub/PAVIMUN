@@ -37,18 +37,22 @@ const FIRMAS = [
 const CRONOLOGIA = [
   {
     fecha: '01 FEB 1959',
+    corto: 'El grupo de Ígor Dyatlov instala su última tienda en la ladera 1079.',
     texto: 'El grupo de Ígor Dyatlov instala su última tienda en la ladera 1079, camino al monte Holatchahl.',
   },
   {
     fecha: '02 FEB 1959',
+    corto: 'La tienda aparece vacía y cortada desde dentro.',
     texto: 'La tienda aparece vacía y cortada desde el interior. Las huellas se alejan hacia el bosque.',
   },
   {
     fecha: '26 FEB — 04 MAY 1959',
+    corto: 'Hallan los cuerpos en el bosque y la hondonada.',
     texto: 'Los cuerpos son hallados en el bosque y en la hondonada. Las causas siguen sin consenso.',
   },
   {
     fecha: 'ABRIL 2027',
+    corto: 'El caso se reabre en PAVIMUN II Edición.',
     texto: 'El expediente se reabre en PAVIMUN II Edición: la mesa reconstruye la noche desde cero.',
   },
 ] as const;
@@ -317,11 +321,11 @@ function Expediente() {
     <section
       id="expediente"
       aria-labelledby="t-expediente"
-      className="relative scroll-mt-16 bg-[#0a0c0a] px-4 py-16 sm:px-8 sm:py-24"
+      className="relative scroll-mt-16 bg-[#0a0c0a] py-14 sm:px-8 sm:py-24"
     >
       <div className="mx-auto w-full max-w-[46rem]">
         <article
-          className="relative border border-[#7d6c4c]/50 p-5 shadow-[0_34px_90px_rgba(0,0,0,.7)] sm:p-10"
+          className="relative border-y border-[#7d6c4c]/50 p-5 shadow-[0_34px_90px_rgba(0,0,0,.7)] sm:border sm:p-10"
           style={PAPEL}
         >
           <div
@@ -343,23 +347,32 @@ function Expediente() {
 
             <h2
               id="t-expediente"
-              className="mt-5 font-serif text-[clamp(1.9rem,7vw,3rem)] font-bold leading-[1.08] tracking-[-0.02em] text-[#1b1a17] [text-wrap:balance]"
+              className="mt-5 font-serif text-[clamp(1.85rem,8vw,3rem)] font-bold leading-[1.06] tracking-[-0.02em] text-[#1b1a17] [text-wrap:balance]"
             >
               Siete expedicionarios. Una noche sin respuesta.
             </h2>
 
-            <div className="tipo-maquina mt-6 space-y-5 text-[13.5px] leading-[1.9] text-[#25221b] sm:text-[14.5px]">
-              <p>
-                La noche del 1 al 2 de febrero de 1959, un grupo de estudiantes y egresados del
-                Instituto Politécnico de los Urales acampó en la ladera 1079, camino al monte
-                Holatchahl. Semanas después, la tienda apareció vacía y cortada desde el interior;
-                las huellas se alejaban hacia el bosque. El caso sigue abierto.
+            <div className="tipo-maquina mt-6 space-y-5 text-[13px] leading-[1.85] text-[#25221b] sm:text-[14.5px] sm:leading-[1.9]">
+              {/* Móvil: versión corta */}
+              <p className="sm:hidden">
+                La noche del 1 al 2 de febrero de 1959, nueve expedicionarios acamparon en la ladera
+                1079, en los Urales. La tienda apareció cortada desde dentro y el caso sigue abierto.
+                Su tarea: ordenar la evidencia y separar lo comprobable de lo posible.
               </p>
-              <p>
-                En esta mesa usted no dicta sentencia: conduce la reconstrucción de los hechos.
-                Ordenar la evidencia, cuestionar los testimonios y separar lo comprobable de lo
-                posible es el trabajo.
-              </p>
+              {/* Escritorio: versión completa */}
+              <div className="hidden space-y-5 sm:block">
+                <p>
+                  La noche del 1 al 2 de febrero de 1959, un grupo de estudiantes y egresados del
+                  Instituto Politécnico de los Urales acampó en la ladera 1079, camino al monte
+                  Holatchahl. Semanas después, la tienda apareció vacía y cortada desde el interior;
+                  las huellas se alejaban hacia el bosque. El caso sigue abierto.
+                </p>
+                <p>
+                  En esta mesa usted no dicta sentencia: conduce la reconstrucción de los hechos.
+                  Ordenar la evidencia, cuestionar los testimonios y separar lo comprobable de lo
+                  posible es el trabajo.
+                </p>
+              </div>
             </div>
 
             <figure className="relative mt-8 rotate-[-0.8deg] border border-black/10 bg-[#e6ddc7] p-2 pb-3 shadow-[0_14px_34px_rgba(30,20,8,.35)]">
@@ -412,7 +425,7 @@ function Comite() {
   return (
     <section
       aria-labelledby="t-comite"
-      className="relative overflow-hidden border-t border-[#b8a77c]/10 bg-[#0a0c0a] px-5 py-16 sm:px-8 sm:py-24"
+      className="relative overflow-hidden border-t border-[#b8a77c]/10 bg-[#0a0c0a] px-5 py-14 sm:px-8 sm:py-24"
     >
       <div
         aria-hidden
@@ -428,18 +441,24 @@ function Comite() {
         </p>
         <h2
           id="t-comite"
-          className="mt-4 font-serif text-[clamp(1.8rem,7vw,2.8rem)] font-bold leading-[1.08] tracking-[-0.02em] text-[#e9e2cf]"
+          className="mt-4 font-serif text-[clamp(1.85rem,8vw,2.8rem)] font-bold leading-[1.06] tracking-[-0.02em] text-[#e9e2cf]"
         >
           Comité de Investigación.
         </h2>
         <p className="mt-5 text-[15px] leading-[1.8] text-[#cfc8b6] sm:text-[17px]">
-          Durante tres días, la mesa reconstruye el incidente del paso Dyatlov: qué se sabe, qué se
-          supone y qué falta por demostrar. Los delegados trabajan el caso como un expediente vivo,
-          con documentos, peritajes y preguntas incómodas.
+          <span className="sm:hidden">
+            Tres días para reconstruir el incidente del paso Dyatlov: qué se sabe y qué falta por
+            demostrar.
+          </span>
+          <span className="hidden sm:inline">
+            Durante tres días, la mesa reconstruye el incidente del paso Dyatlov: qué se sabe, qué se
+            supone y qué falta por demostrar. Los delegados trabajan el caso como un expediente vivo,
+            con documentos, peritajes y preguntas incómodas.
+          </span>
         </p>
 
-        <div className="mt-8 grid grid-cols-5 items-end gap-3 sm:gap-5">
-          <figure className="relative col-span-3 rotate-[-1deg] border border-[#b8a77c]/25 bg-[#0f130f] p-1.5 shadow-[0_18px_40px_rgba(0,0,0,.6)]">
+        <div className="relative mt-8">
+          <figure className="relative rotate-[-1deg] border border-[#b8a77c]/25 bg-[#0f130f] p-1.5 shadow-[0_18px_40px_rgba(0,0,0,.6)]">
             <span
               aria-hidden
               className="absolute -left-2 -top-2 h-5 w-12 -rotate-6 bg-[#b8a77c]/50 shadow-sm"
@@ -454,7 +473,7 @@ function Comite() {
               Los nueve · 1959
             </figcaption>
           </figure>
-          <figure className="relative col-span-2 rotate-[1.5deg] border border-[#b8a77c]/25 bg-[#0f130f] p-1.5 shadow-[0_18px_40px_rgba(0,0,0,.6)]">
+          <figure className="relative z-10 -mt-12 ml-auto w-[62%] rotate-[2.5deg] border border-[#b8a77c]/25 bg-[#0f130f] p-1.5 shadow-[0_22px_50px_rgba(0,0,0,.8)] sm:-mt-20 sm:w-[44%]">
             <span
               aria-hidden
               className="absolute -right-2 -top-2 h-5 w-12 rotate-6 bg-[#b8a77c]/50 shadow-sm"
@@ -471,7 +490,7 @@ function Comite() {
           </figure>
         </div>
 
-        <ol className="mt-9 border-l border-[#b8a77c]/25">
+        <ol className="mt-10 border-l border-[#b8a77c]/25">
           {CRONOLOGIA.map((hito) => (
             <li key={hito.fecha} className="relative pb-6 pl-5 last:pb-0">
               <span
@@ -482,7 +501,10 @@ function Comite() {
                 <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden />
                 {hito.fecha}
               </p>
-              <p className="mt-1.5 text-[13.5px] leading-[1.65] text-[#cfc8b6]">{hito.texto}</p>
+              <p className="mt-1.5 text-[13.5px] leading-[1.65] text-[#cfc8b6]">
+                <span className="sm:hidden">{hito.corto}</span>
+                <span className="hidden sm:inline">{hito.texto}</span>
+              </p>
             </li>
           ))}
         </ol>
@@ -495,7 +517,7 @@ function Comite() {
           <p className="mt-3 font-serif text-[20px] font-bold leading-snug text-[#f1ead9] sm:text-[23px]">
             ¿Qué ocurrió en la ladera 1079 durante la noche del 1 al 2 de febrero de 1959?
           </p>
-          <p className="tipo-maquina mt-4 text-[9.5px] leading-relaxed tracking-[0.12em] text-[#b8a77c]/70">
+          <p className="tipo-maquina mt-4 hidden text-[9.5px] leading-relaxed tracking-[0.12em] text-[#b8a77c]/70 sm:block">
             HECHOS COMPROBADOS · HIPÓTESIS · VACÍOS DEL EXPEDIENTE
           </p>
         </div>
@@ -514,11 +536,11 @@ function Invitacion({ data }: { data: Invitacion }) {
     <section
       id="invitacion"
       aria-labelledby="t-invitacion"
-      className="relative scroll-mt-16 bg-[#0a0c0a] px-4 py-16 sm:px-8 sm:py-24"
+      className="relative scroll-mt-16 bg-[#0a0c0a] py-14 sm:px-8 sm:py-24"
     >
       <div className="mx-auto w-full max-w-[46rem]">
         <article
-          className="relative border border-[#7d6c4c]/50 p-5 shadow-[0_34px_90px_rgba(0,0,0,.7)] sm:p-10"
+          className="relative border-y border-[#7d6c4c]/50 p-5 shadow-[0_34px_90px_rgba(0,0,0,.7)] sm:border sm:p-10"
           style={PAPEL}
         >
           <div
@@ -536,7 +558,7 @@ function Invitacion({ data }: { data: Invitacion }) {
             </p>
             <h2
               id="t-invitacion"
-              className="mt-3 font-serif text-[clamp(1.8rem,7vw,2.8rem)] font-bold leading-[1.08] tracking-[-0.02em] text-[#1b1a17]"
+              className="mt-3 font-serif text-[clamp(1.85rem,8vw,2.8rem)] font-bold leading-[1.06] tracking-[-0.02em] text-[#1b1a17]"
             >
               La invitación.
             </h2>
@@ -552,45 +574,56 @@ function Invitacion({ data }: { data: Invitacion }) {
                   valor: 'Investigación · Incidente del paso Dyatlov',
                 },
               ].map(({ Icono, etiqueta, valor }) => (
-                <div key={etiqueta} className="flex items-start gap-3 bg-[#d2c6aa] px-4 py-3">
+                <div
+                  key={etiqueta}
+                  className="flex items-start gap-2.5 bg-[#d2c6aa] px-3.5 py-3 sm:gap-3 sm:px-4"
+                >
                   <Icono className="mt-0.5 h-4 w-4 shrink-0 text-[#6d241b]" aria-hidden />
-                  <div>
-                    <dt className="tipo-maquina text-[9px] font-bold uppercase tracking-[0.18em] text-[#4a3f2c]">
-                      {etiqueta}
-                    </dt>
-                    <dd className="tipo-maquina mt-1 text-[12px] font-bold leading-snug text-[#1b1a17]">
-                      {valor}
-                    </dd>
-                  </div>
+                  <dt className="tipo-maquina mt-0.5 w-[54px] shrink-0 text-[9px] font-bold uppercase tracking-[0.12em] text-[#4a3f2c] sm:w-[58px] sm:tracking-[0.18em]">
+                    {etiqueta}
+                  </dt>
+                  <dd className="tipo-maquina min-w-0 flex-1 text-[12px] font-bold leading-snug text-[#1b1a17]">
+                    {valor}
+                  </dd>
                 </div>
               ))}
             </dl>
 
-            <div className="tipo-maquina mt-6 space-y-5 text-[13.5px] leading-[1.9] text-[#25221b] sm:text-[14.5px]">
-              {parrafos.map((t, i) => (
-                <p key={i}>{t}</p>
-              ))}
+            <div className="tipo-maquina mt-6 space-y-5 text-[13px] leading-[1.85] text-[#25221b] sm:text-[14.5px] sm:leading-[1.9]">
+              {/* Móvil: carta resumida */}
+              <p className="sm:hidden">
+                Es un placer invitarle a formar parte de la Mesa Directiva de PAVIMUN II Edición como{' '}
+                {data.cargo} del Comité de Investigación. Quedamos atentos a su respuesta.
+              </p>
+              {/* Escritorio: carta completa */}
+              <div className="hidden space-y-5 sm:block">
+                {parrafos.map((t, i) => (
+                  <p key={i}>{t}</p>
+                ))}
+              </div>
             </div>
 
             <p className="mt-8 font-serif text-[22px] italic leading-snug text-[#1b1a17] sm:text-[26px]">
               Lo esperamos en la mesa.
             </p>
 
-            <div className="mt-10 grid grid-cols-1 gap-8 border-t border-[#1b1a17]/30 pt-8 sm:grid-cols-2 sm:gap-12">
+            <div className="mt-9 grid grid-cols-2 gap-5 border-t border-[#1b1a17]/30 pt-7 sm:mt-10 sm:gap-12 sm:pt-8">
               {FIRMAS.map((f) => (
                 <div key={f.nombre}>
-                  <div className="flex h-14 items-end sm:h-16">
+                  <div className="flex h-12 items-end sm:h-16">
                     <img
                       src={f.img}
                       alt=""
                       loading="lazy"
                       style={{ filter: 'sepia(0.28)' }}
-                      className="h-12 w-auto object-contain object-left sm:h-14"
+                      className="h-10 w-auto object-contain object-left sm:h-14"
                     />
                   </div>
-                  <div className="mt-3 border-t border-[#1b1a17]/30 pt-3">
-                    <p className="text-[14px] font-bold text-[#1b1a17] sm:text-[15px]">{f.nombre}</p>
-                    <p className="tipo-maquina mt-1 text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#4a3f2c]">
+                  <div className="mt-2.5 border-t border-[#1b1a17]/30 pt-2.5 sm:mt-3 sm:pt-3">
+                    <p className="text-[13px] font-bold leading-tight text-[#1b1a17] sm:text-[15px]">
+                      {f.nombre}
+                    </p>
+                    <p className="tipo-maquina mt-1 text-[8px] font-bold uppercase leading-relaxed tracking-[0.1em] text-[#4a3f2c] sm:text-[9.5px] sm:tracking-[0.14em]">
                       {f.cargo} · PAVIMUN
                     </p>
                   </div>
@@ -612,6 +645,7 @@ function Decision({ data, reducir }: { data: Invitacion; reducir: boolean }) {
       id: 'aceptar' as const,
       titulo: 'Cuenten conmigo',
       detalle: 'Confirmo y el equipo me escribe con los siguientes pasos.',
+      detalleCorto: 'Confirmo y el equipo me escribe.',
       url: `https://wa.me/${data.rsvp[0]}?text=${encodeURIComponent(data.mensajeAceptar)}`,
       icono: <Check className="h-5 w-5" aria-hidden />,
       canal: '+58 412-150 4444',
@@ -620,6 +654,7 @@ function Decision({ data, reducir }: { data: Invitacion; reducir: boolean }) {
       id: 'info' as const,
       titulo: 'Quiero hablarlo antes',
       detalle: 'Tengo un par de preguntas antes de decidir.',
+      detalleCorto: 'Tengo preguntas antes de decidir.',
       url: `https://wa.me/${data.rsvp[1]}?text=${encodeURIComponent(data.mensajeInfo)}`,
       icono: <MessageCircle className="h-5 w-5" aria-hidden />,
       canal: '+58 412-293 7583',
@@ -632,7 +667,7 @@ function Decision({ data, reducir }: { data: Invitacion; reducir: boolean }) {
     <section
       id="respuesta"
       aria-labelledby="t-respuesta"
-      className="relative scroll-mt-16 overflow-hidden border-t border-[#b8a77c]/10 bg-[#070908] px-5 py-16 text-[#e9e2cf] sm:px-8 sm:py-24"
+      className="relative scroll-mt-16 overflow-hidden border-t border-[#b8a77c]/10 bg-[#070908] px-5 py-14 text-[#e9e2cf] sm:px-8 sm:py-24"
     >
       <img
         src={`${BASE}/grupo.webp`}
@@ -653,7 +688,7 @@ function Decision({ data, reducir }: { data: Invitacion; reducir: boolean }) {
         </p>
         <h2
           id="t-respuesta"
-          className="mt-4 font-serif text-[clamp(1.9rem,7.4vw,3rem)] font-bold leading-[1.05] tracking-[-0.02em] text-[#f1ead9]"
+          className="mt-4 font-serif text-[clamp(1.95rem,8vw,3rem)] font-bold leading-[1.05] tracking-[-0.02em] text-[#f1ead9]"
         >
           ¿Se suma a la investigación?
         </h2>
@@ -670,7 +705,7 @@ function Decision({ data, reducir }: { data: Invitacion; reducir: boolean }) {
               rel="noopener noreferrer"
               aria-describedby={`ayuda-${o.id}`}
               onClick={() => setAbierto(o.id)}
-              className="group flex min-h-[72px] items-center gap-4 border border-[#b8a77c]/30 bg-[#0d110d]/80 px-4 py-4 transition-colors duration-200 hover:border-[#e0b84c] hover:bg-[#141a14] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e0b84c] focus-visible:ring-offset-2 focus-visible:ring-offset-[#070908] sm:px-5"
+              className="group flex min-h-[76px] items-center gap-4 border border-[#b8a77c]/30 bg-[#0d110d]/80 px-4 py-4 backdrop-blur-sm transition-colors duration-200 hover:border-[#e0b84c] hover:bg-[#141a14] active:bg-[#141a14] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e0b84c] focus-visible:ring-offset-2 focus-visible:ring-offset-[#070908] sm:px-5"
             >
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#a33427]/70 text-[#e0b84c]">
                 {o.icono}
@@ -679,7 +714,10 @@ function Decision({ data, reducir }: { data: Invitacion; reducir: boolean }) {
                 <span className="block text-[15px] font-bold tracking-tight text-[#f1ead9]">
                   {o.titulo}
                 </span>
-                <span className="mt-0.5 block text-[12px] leading-relaxed text-[#b8b09c]">
+                <span className="mt-0.5 block text-[12px] leading-relaxed text-[#b8b09c] sm:hidden">
+                  {o.detalleCorto}
+                </span>
+                <span className="mt-0.5 hidden text-[12px] leading-relaxed text-[#b8b09c] sm:block">
                   {o.detalle}
                 </span>
                 <span className="sr-only">— se abre WhatsApp en una pestaña nueva</span>
@@ -1033,7 +1071,7 @@ export default function CartaInvestigacion({
               src={`${BASE}/fotografo.webp`}
               alt=""
               aria-hidden
-              className="foto-inquieta pointer-events-none absolute inset-0 h-full w-full object-cover object-[50%_32%] opacity-50 grayscale contrast-110 brightness-75 sepia-[.3]"
+              className="foto-inquieta pointer-events-none absolute inset-0 h-full w-full object-cover object-[50%_30%] opacity-55 grayscale contrast-110 brightness-75 sepia-[.3]"
             />
             <div
               aria-hidden
@@ -1053,10 +1091,10 @@ export default function CartaInvestigacion({
                 Invitación privada · Mesa Directiva
               </p>
               <p
-                className="carta-reveal mt-5 font-mono text-[10px] uppercase tracking-[0.24em] text-[#b8a77c]"
+                className="carta-reveal mt-5 font-mono text-[9.5px] uppercase tracking-[0.22em] text-[#b8a77c]"
                 style={{ animationDelay: '0.04s' }}
               >
-                Expediente 1079 · Paso Dyatlov, Urales · 1959
+                Paso Dyatlov · Urales · 1959
               </p>
 
               <h1
@@ -1064,7 +1102,7 @@ export default function CartaInvestigacion({
                 ref={tituloRef}
                 tabIndex={-1}
                 style={{ animationDelay: '0.08s' }}
-                className="carta-reveal mt-4 break-words text-[clamp(2.75rem,12vw,6rem)] font-black leading-[0.94] tracking-[-0.04em] [text-wrap:balance] focus:outline-none"
+                className="carta-reveal mt-4 break-words text-[clamp(3rem,14vw,6rem)] font-black leading-[0.92] tracking-[-0.04em] [text-wrap:balance] focus:outline-none"
               >
                 <span className="sr-only">Invitación privada para {data.nombre}</span>
                 <span className="block text-[#f1ead9]" aria-hidden>
@@ -1076,7 +1114,7 @@ export default function CartaInvestigacion({
               </h1>
 
               <div
-                className="carta-reveal mt-8 max-w-md border-l-2 border-[#a33427] pl-4"
+                className="carta-reveal mt-7 max-w-md border-l-2 border-[#a33427] pl-4"
                 style={{ animationDelay: '0.16s' }}
               >
                 <p className="text-[15px] font-bold text-[#f1ead9] sm:text-[16px]">
@@ -1098,18 +1136,18 @@ export default function CartaInvestigacion({
               <dl
                 aria-hidden
                 style={{ animationDelay: '0.24s' }}
-                className="carta-reveal mt-10 grid max-w-md grid-cols-3 gap-3 border-t border-[#b8a77c]/20 pt-5"
+                className="carta-reveal mt-9 grid max-w-md grid-cols-3 divide-x divide-[#b8a77c]/15 border-y border-[#b8a77c]/20 py-4"
               >
                 {[
-                  ['07', 'expedicionarios'],
-                  ['01', 'noche sin respuesta'],
-                  ['1079', 'ladera · Urales'],
-                ].map(([dato, etiqueta]) => (
-                  <div key={etiqueta}>
-                    <dt className="font-mono text-[8.5px] uppercase tracking-[0.14em] text-[#b8a77c]/75">
+                  ['07', 'Expedicionarios'],
+                  ['01', 'Sin respuesta'],
+                  ['1079', 'Ladera · Urales'],
+                ].map(([dato, etiqueta], i) => (
+                  <div key={etiqueta} className={i === 0 ? 'pr-3' : i === 1 ? 'px-3' : 'pl-3'}>
+                    <dt className="font-mono text-[8px] uppercase tracking-[0.12em] text-[#b8a77c]/75">
                       {etiqueta}
                     </dt>
-                    <dd className="mt-1 font-mono text-[20px] font-bold leading-none text-[#f1ead9] sm:text-[24px]">
+                    <dd className="mt-1.5 font-mono text-[22px] font-bold leading-none text-[#f1ead9] sm:text-[26px]">
                       {dato}
                     </dd>
                   </div>
@@ -1118,13 +1156,13 @@ export default function CartaInvestigacion({
             </div>
 
             <div
-              className="carta-reveal relative mx-auto mt-10 flex w-full max-w-[42rem] items-end justify-between gap-4 sm:mt-0"
+              className="carta-reveal relative mx-auto mt-10 w-full max-w-[42rem] sm:mt-0"
               style={{ animationDelay: '0.32s' }}
             >
               <button
                 type="button"
                 onClick={() => irA('expediente')}
-                className="group inline-flex min-h-12 items-center gap-2 px-1 font-mono text-[10.5px] font-bold tracking-[0.22em] text-[#d9d2bf]/80 transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e0b84c]"
+                className="group inline-flex min-h-[52px] w-full items-center justify-between gap-3 border border-[#b8a77c]/40 bg-black/40 px-5 py-3.5 font-mono text-[11px] font-bold tracking-[0.24em] text-[#f1ead9] backdrop-blur-sm transition-colors duration-200 hover:border-[#e0b84c] hover:text-[#e0b84c] active:bg-black/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e0b84c] sm:w-auto sm:justify-center sm:px-6"
               >
                 VER EL EXPEDIENTE
                 <ArrowDown
@@ -1132,11 +1170,6 @@ export default function CartaInvestigacion({
                   aria-hidden
                 />
               </button>
-              <p className="text-right font-mono text-[9px] leading-relaxed tracking-[0.18em] text-[#b8a77c]/70">
-                {data.evento}
-                <br />
-                COLEGIO PABLO VI
-              </p>
             </div>
           </section>
 
